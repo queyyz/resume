@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Resume</title>
+<!-- แม่แบบ PDF หนึ่งหน้า คอลัมน์เดียว ให้ระบบคัดกรอง (ATS) อ่านตามลำดับได้ ข้อความมาจาก data.js -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Noto+Sans+Thai+Looped:wght@400;700&family=Noto+Serif+Thai:wght@600;700&family=Sarabun:wght@400;600;700&display=block">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff}
+body{margin:0 auto;width:210mm;min-height:296.500mm;background:#fff;color:#2b1019;font:10pt/1.4 Sarabun,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,p,ul{margin:0}p,li{text-wrap:pretty}a{color:inherit;text-decoration:none}
+header{position:relative;isolation:isolate;min-height:41mm;padding:7mm 16mm 4mm;background:#ffe6f0;overflow:hidden}
+header img.tree{position:absolute;z-index:-1;right:-8mm;bottom:-1mm;width:86mm;transform:scaleX(-1)}
+header img.photo{position:absolute;right:16mm;top:4mm;width:32mm;height:32mm;object-fit:cover;border-radius:50%;border:1mm solid #fff}
+header div{width:116mm}
+h1{font:700 23pt/1.25 Gelasio,"Noto Serif Thai",serif}
+.role{font:700 14pt/1.35 Gelasio,serif;color:#a31c54}
+.con{margin-top:2.500mm;font-size:9.500pt;line-height:1.55}
+main{position:relative;padding:4mm 16mm 0}
+h2{font:700 13pt/1.3 Gelasio,"Noto Serif Thai",serif;color:#a31c54;border-bottom:.3mm solid #f0a9c6;padding-bottom:.6mm;margin:3mm 0 1.300mm}
+main>h2:first-child{margin-top:0}
+h3{font:700 10.500pt/1.4 Sarabun,sans-serif}h3 span{font-weight:400;font-size:9.500pt;color:#6b3a4e}
+.p{margin-bottom:1.700mm;break-inside:avoid}.p ul{padding-left:4.500mm}.p li::marker{color:#d84f87}
+.s{font-size:9.200pt;color:#6b3a4e}
+/* ปิดการสลับรูปสระและวรรณยุกต์ของฟอนต์ ไม่อย่างนั้นข้อความไทยที่คัดลอกจาก PDF จะหายบางตัว ต้องอยู่ท้ายสุดเพราะ font: ล้างค่านี้ */
+html:lang(th) body{font:9.400pt/1.52 "Noto Sans Thai Looped",sans-serif}html:lang(th) h3{font-family:"Noto Sans Thai Looped",sans-serif;font-size:10pt}html:lang(th) :is(.s,h3 span){font-size:8.800pt}
+*{font-feature-settings:"ccmp" 0,"liga" 0,"calt" 0!important}
+</style>
+</head>
+<body><script src="data.js"></script><script>
+{
+const D=window.DATA,W=D.web,l=new URLSearchParams(location.search).get("lang")==="en"?"en":"th",th=l==="th";
+const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),v=o=>e(o[l]);
+const A=(u,s)=>`<a href="${e(u)}">${e(s)}</a>`,git=u=>A(u,u.replace("https://","")),site=(D.website||"").replace(/^https?:\/\//,"");
+const job=(p,lead,points)=>`<div class="p"><h3>${e(p.title)} <span>${v(p.meta)}</span></h3><p>${v(lead)}</p>${points?`<ul>${points[l].map(x=>`<li>${e(x)}</li>`).join("")}</ul>`:""}<p class="s">${e(p.stack)} | ${git(p.url)}</p></div>`;
+document.documentElement.lang=l;document.title=D.name.en+" - "+W.position;
+document.body.insertAdjacentHTML("afterbegin",`<header><img class="tree" src="img/sakura-tree.svg" alt="">${D.photo?`<img class="photo" src="${e(D.photo)}" alt="">`:""}<div>
+<h1>${v(D.name)}</h1><p class="role">${e(W.position)}</p>
+<p class="con">${[A("mailto:"+D.email,D.email),D.phone&&e(D.phone),v(D.city)].filter(Boolean).join(" | ")}<br>${A("https://"+D.github,D.github)}${site?" | "+A("https://"+site,site):""}<br>${A("https://www."+D.linkedin,D.linkedin)}</p></div></header>
+<main><h2>${th?"เกี่ยวกับ":"Profile"}</h2><p>${v(W.summary)}<br><b>${v(W.period)}</b></p>
+<h2>${th?"ทักษะ":"Skills"}</h2>${W.skills.map(([k,,items])=>`<p><b>${v(k)}:</b> ${e(items.map(i=>i[1]).join(", "))}</p>`).join("")}
+<h2>${th?"ผลงาน":"Projects"}</h2>${job(D.vr,W.vr.lead,W.vr.points)}${job(D.flame,W.flame.lead,W.flame.points)}${job(D.fire,W.fire.lead)}${D.more.map(p=>job(p,p.text)).join("")}
+<h2>${th?"การศึกษา":"Education"}</h2><p><b>${v(D.edu.degree)}</b></p><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),D.studyStart[l]&&v(D.studyStart),v(D.edu.end),D.gpa&&`${th?"เกรดเฉลี่ย":"GPA"} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p>
+<h2>${th?"ใบรับรอง":"Certifications"}</h2>${D.certs.map(([n,b])=>`<p><b>${e(n)}</b>, ${v(b)}</p>`).join("")}</main>`);
+}
+</script></body></html>

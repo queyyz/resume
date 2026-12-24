@@ -1,0 +1,436 @@
+{
+const D = window.DATA, W = D.web, root = document.documentElement;
+const LANGS = { th: ["ไทย", "th"], en: ["EN", "en"], zh: ["中文", "zh-Hans"], ja: ["日本語", "ja"] }, ORDER = Object.keys(LANGS);
+// ลำดับ: ไทย อังกฤษ จีน ญี่ปุ่น
+const T = {
+  skip: ["ข้ามไปที่เนื้อหา", "Skip to content", "跳到正文", "本文へ移動"], nav: ["เมนูหลัก", "Main", "主菜单", "メインメニュー"], langs: ["ภาษา", "Language", "语言", "言語"],
+  about: ["แนะนำตัว", "About me", "自我介绍", "自己紹介"], scroll: ["เลื่อนลงเพื่อเดินเข้าสวน", "Scroll to enter", "向下滚动进入", "スクロールして進む"],
+  work: ["ผลงาน", "Work", "作品", "作品"], skills: ["ทักษะ", "Skills", "技能", "スキル"], edu: ["การศึกษา", "Education", "教育背景", "学歴"], contact: ["ติดต่อ", "Contact", "联系", "連絡先"], email: ["อีเมล", "Email", "邮箱", "メール"],
+  seeWork: ["ดูผลงาน", "See my work", "查看作品", "作品を見る"], cv: ["ดาวน์โหลด Resume (PDF)", "Download resume (PDF)", "下载英文简历 (PDF)", "英語版履歴書 (PDF)"], code: ["ดูโค้ด", "View code", "查看代码", "コードを見る"],
+  more: ["ผลงานอื่น", "More work", "其他作品", "その他の作品"], certs: ["ใบรับรอง", "Certifications", "证书", "資格"], play: ["ดาวน์โหลดเกม", "Download the game", "下载游戏", "ゲームをダウンロード"],
+  built: ["สร้างด้วย", "Built with", "使用技术", "使用技術"], gpa: ["เกรดเฉลี่ย", "GPA", "GPA", "GPA"], home: ["กลับไปด้านบน", "Back to top", "回到顶部", "ページの先頭へ"],
+  shake: ["เรียกลม", "Call the wind", "唤风", "風を呼ぶ"], pause: ["หยุดภาพเคลื่อนไหว", "Pause motion", "暂停动画", "動きを止める"], resume: ["เล่นภาพเคลื่อนไหว", "Play motion", "播放动画", "動きを再生"],
+  soundOn: ["เปิดเสียง", "Sound on", "开启声音", "音を出す"], soundOff: ["ปิดเสียง", "Sound off", "关闭声音", "音を消す"], tour: ["เดินชมอัตโนมัติ", "Walk for me", "自动游览", "自動で歩く"], tourStop: ["หยุดเดิน", "Stop walking", "停止游览", "歩くのを止める"],
+  quick: ["อ่านแบบเร็ว", "Quick read", "快速阅读", "シンプル表示"], full: ["กลับเข้าฉาก", "Back to the scene", "返回场景", "シーンに戻る"], menu: ["เมนู", "Menu", "菜单", "メニュー"], close: ["ปิด", "Close", "关闭", "閉じる"],
+  main: ["Main Quest", "Main Quest", "主线任务", "メインクエスト"], side: ["Side Quest", "Side Quest", "支线任务", "サブクエスト"],
+  path: ["โคมไฟบอกตำแหน่ง", "Lanterns: page sections", "灯笼：页面章节", "灯籠：ページの章"], allLit: ["จุดโคมครบทุกดวงแล้ว โคมลอยกำลังขึ้นฟ้า", "Every lantern is lit. Watch the sky lanterns rise.", "灯笼已全部点亮，天灯正在升起。", "すべての灯籠に火がともり、天灯が昇り始めました。"],
+  big: ["ดูภาพใหญ่", "View larger", "查看大图", "拡大表示"], prev: ["ภาพก่อนหน้า", "Previous image", "上一张", "前の画像"], next: ["ภาพถัดไป", "Next image", "下一张", "次の画像"],
+  hire: ["ชวนไปฝึกงานได้เลย", "Get in touch", "欢迎联系我", "お気軽にご連絡ください"], direct: ["ช่องทางอื่น", "Other ways to reach me", "其他联系方式", "その他の連絡方法"],
+  fName: ["ชื่อผู้ติดต่อ", "Your name", "您的姓名", "お名前"], fEmail: ["อีเมลของคุณ", "Your email", "您的邮箱", "メールアドレス"], fSubject: ["หัวข้อ", "Subject", "主题", "件名"], fMessage: ["ข้อความ", "Message", "留言", "メッセージ"],
+  send: ["เปิดแอปอีเมล", "Open email app", "打开邮件应用", "メールアプリを開く"], copy: ["คัดลอกข้อความ", "Copy message", "复制留言", "メッセージをコピー"],
+  hint: ["ปุ่มนี้จะเปิดแอปอีเมลพร้อมข้อความที่พิมพ์ไว้ แล้วกดส่งจากแอปได้เลย", "This opens your email app with the message filled in. Send it from there.", "此按钮会打开您的邮件应用并填好内容，请在应用中发送。", "入力内容が入った状態でメールアプリが開きます。送信はアプリから行ってください。"],
+  opened: ["ถ้าแอปอีเมลไม่เปิด กดคัดลอกข้อความ แล้วส่งมาที่ ", "If your email app did not open, copy the message and send it to ", "如果邮件应用没有打开，请复制留言并发送至 ", "メールアプリが開かない場合は、メッセージをコピーして次の宛先へお送りください: "],
+  long: ["ข้อความยาวเกินกว่าจะส่งเข้าแอปอีเมลได้ เราคัดลอกไว้ให้แล้ว วางในอีเมลที่เปิดขึ้นมาได้เลย", "The message is too long to pass to your email app, so it has been copied. Paste it into the email that opens.", "留言过长，无法直接传入邮件应用，已为您复制。请粘贴到打开的邮件中。", "メッセージが長いため、メールアプリへ直接渡せません。コピーしましたので、開いたメールに貼り付けてください。"],
+  longFail: ["ข้อความยาวเกินกว่าจะส่งเข้าแอปอีเมลได้ กรุณาคัดลอกข้อความแล้วส่งมาที่ ", "The message is too long to pass to your email app. Please copy it and send it to ", "留言过长，无法传入邮件应用。请复制后发送至 ", "メッセージが長いため、メールアプリへ渡せません。コピーして次の宛先へお送りください: "],
+  paste: ["[วางข้อความที่คัดลอกไว้ตรงนี้]", "[Paste the copied message here]", "[请在此粘贴已复制的留言]", "[コピーしたメッセージをここに貼り付けてください]"],
+  copied: ["คัดลอกข้อความแล้ว", "Message copied", "留言已复制", "メッセージをコピーしました"], copyFail: ["คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง", "Could not copy. Please select the text and copy it yourself.", "无法复制，请手动选择并复制文字。", "コピーできませんでした。文字を選択してコピーしてください。"]
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const keep = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const asked = new URLSearchParams(location.search).get("lang");
+let lang = [asked, keep.get("lang")].find(l => ORDER.includes(l)) || "th";
+const t = k => T[k][ORDER.indexOf(lang)] ?? T[k][1];
+const pick = o => o[lang] ?? o.en;
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia("(max-width: 900px)");
+
+// ฉาก 3D อยู่หลังเนื้อหาทั้งหน้า และอยู่นอก #app เปลี่ยนภาษาแล้วจึงไม่ต้องโหลดใหม่
+const make = (c, html = "") => { const e = document.createElement("div"); e.className = c; e.innerHTML = html; return e; };
+const stage = make("stage", '<img class="tree" src="img/sakura-tree.svg" alt="">'), dimmer = make("dim"), grain = make("grain"), ring = make("ring"), load = make("load", '<b>TANAPOL</b><i></i>');
+for (const e of [grain, ring, load]) e.setAttribute("aria-hidden", "true");
+document.body.prepend(stage, dimmer);
+document.body.append(grain, ring);
+// โคมไฟหนึ่งดวงต่อหนึ่งส่วน ลำดับต้องตรงกับหน้าเว็บ ช่องสุดท้ายคือตัวอักษรประดับแนวตั้ง
+const PATH = [["about", "about", "自己紹介"], ["skills", "skills", "技芸"], ["work", D.vr.title, "防火"], ["flame", D.flame.title, "炎"], ["fire", D.fire.title, "救難"], ["more", "more", "余録"], ["edu", "edu", "学び"], ["contact", "contact", "ご縁"]];
+const lit = new Set();
+let plain = keep.get("plain") === "1", scene = null, cuts = null, watch = null, rise = null;
+
+function fonts() {
+  const f = { zh: "Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@700", ja: "Noto+Sans+JP:wght@400;600;700&family=Noto+Serif+JP:wght@700" }[lang];
+  if (!f || document.getElementById("font-" + lang)) return;
+  const l = document.createElement("link");
+  l.id = "font-" + lang; l.rel = "stylesheet"; l.href = `https://fonts.googleapis.com/css2?family=${f}&display=swap`;
+  document.head.append(l);
+}
+
+function render() {
+  const kept = [...document.querySelectorAll("#mail [name]")].map(f => [f.name, f.value]);
+  const v = o => esc(pick(o));
+  const list = a => `<ul class="points">${pick(a).map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
+  const code = (u, n) => `<a class="btn" href="${esc(u)}">${t("code")}<span class="sr"> ${esc(n)}</span></a>`;
+  const stack = s => `<p class="stack"><b>${t("built")}</b> ${esc(s)}</p>`;
+  const pdf = `pdf/Tanapol-Treerattananupap-Resume${lang === "th" ? "-TH" : ""}.pdf`;
+  const other = lang === "th" ? "en" : "th";
+  const langs = head => ORDER.map(l => `<button type="button"${head ? ` id="lang-${l}"` : ""} data-lang="${l}" lang="${LANGS[l][1]}" aria-pressed="${l === lang}">${LANGS[l][0]}</button>`).join("");
+  const links = `<a href="#about">${t("about")}</a><a href="#skills">${t("skills")}</a><a href="#work">${t("work")}</a><a href="#edu">${t("edu")}</a><a href="#contact">${t("contact")}</a>`;
+  const shot = (s, i, all) => `<div class="shot">${pic(...s)}<p class="cap" aria-hidden="true"><span>${v(s[3])}</span><span>0${i + 1} / 0${all.length}</span></p></div>`;
+  const pic = (f, w, h, a, c = "") => `<figure class="tilt ${c}"><button type="button" data-big="img/${f}" aria-label="${t("big")}: ${v(a)}"><img src="img/${f}" width="${w}" height="${h}" alt="${v(a)}"></button></figure>`;
+  const open = (id, cls = "") => {
+    const n = PATH.findIndex(p => p[0] === id);
+    return `<section class="ch" data-id="${id}"><div id="${id}" class="pane ${cls}"><span class="kanji rise" lang="ja" aria-hidden="true">${PATH[n][2]}</span>`;
+  };
+  // ปลายบท: กิ่งกับโคมเข้าฝั่งหนึ่ง พุ่มไม้เข้าอีกฝั่ง
+  const cut = side => `</div><img class="cut bough ${side}" data-cut="bough" alt="" hidden><img class="cut bush ${side === "l" ? "r" : "l"}" data-cut="bush" alt="" hidden></section>`;
+  const h2 = s => `<h2 class="rise">${s}</h2>`;
+  root.lang = LANGS[lang][1];
+  document.title = `${pick(D.name)} | Resume`;
+  fonts();
+  document.getElementById("app").innerHTML = `
+<a class="skip" href="#main">${t("skip")}</a>
+<header><nav aria-label="${t("nav")}">
+  <a class="brand" href="#top" aria-label="Tanapol, ${t("home")}"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="17" r="8" fill="#ff7fb0"/><path d="M3 8c8 2 18 2 26 0M6 14h20M9 9v18M23 9v18" fill="none" stroke="#fff0f6" stroke-width="2.200" stroke-linecap="round"/></svg>Tanapol</a>
+  <div class="links">${links}</div>
+  <button type="button" class="quick" id="quick" aria-pressed="${plain}">${t(plain ? "full" : "quick")}</button>
+  <div class="lang" role="group" aria-label="${t("langs")}">${langs(true)}</div>
+  <button type="button" class="burger" id="burger" aria-haspopup="dialog" aria-label="${t("menu")}"><i></i><i></i></button>
+</nav></header>
+<main id="main" tabindex="-1">
+<section class="hero" id="top">
+  <img class="twig" data-cut="twig" data-k="0.14" alt="" hidden>
+  <p class="headline" lang="en"><small>Resume</small>${esc(W.position)}</p>
+  <span class="kanji" lang="ja" aria-hidden="true">桜の道</span>
+  <div class="enter"><p>${t("scroll")}</p><ol>${["about", "skills", "work", "contact"].map((id, i) => `<li><a href="#${id}"><b>0${i + 1}</b>${t(id)}</a></li>`).join("")}</ol></div>
+  <div class="toys" hidden><button type="button" id="tour" class="tour"><img data-cut="peek" alt="" hidden><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg><span></span></button><button type="button" id="shake">${t("shake")}</button><button type="button" id="sound"></button><button type="button" id="motion"></button></div>
+</section>
+${open("about", "me")}
+    ${D.photo ? `<img class="photo" src="${esc(D.photo)}" alt="${v(D.name)}">` : ""}
+    <h1 class="rise">${v(D.name)}</h1>
+    <div class="rise"><p class="alt" lang="${other}">${esc(D.name[other])}</p>
+    <p class="position" lang="en">${esc(W.position)}</p>
+    <p class="sum">${v(W.summary)}<br><b>${v(W.period)}</b></p>
+    <p class="acts"><a class="btn fill" href="#work">${t("seeWork")}</a><a class="btn" href="${pdf}">${t("cv")}</a></p>
+    <ul class="reach"><li>${v(D.city)}</li><li><a href="mailto:${esc(D.email)}">${t("email")}</a></li><li><a href="https://${esc(D.github)}">GitHub</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li></ul></div>
+${cut("l")}
+${open("skills")}${h2(t("skills"))}
+  <dl class="stats rise">${W.stats.map(([n, l]) => `<div><dt>${v(l)}</dt><dd data-n="${n}">${n}</dd></div>`).join("")}</dl>
+  ${W.skills.map(([k, note, items]) => `<div class="kit rise"><div><h3>${v(k)}</h3><p>${v(note)}</p></div><ul>${items.map(([f, n]) => `<li class="tilt"><img src="img/skills/${f}.svg" width="36" height="36" alt="">${esc(n)}</li>`).join("")}</ul></div>`).join("")}
+${cut("r")}
+${open("work")}<p class="quest rise">${t("main")}</p>${h2(esc(D.vr.title))}
+  <div class="two rise"><div><p class="meta">${v(D.vr.meta)}</p><p class="lead">${v(W.vr.lead)}</p></div><div>${stack(D.vr.stack)}<p class="acts">${code(D.vr.url, D.vr.title)}</p></div></div>
+  <div class="shots rise">${D.vr.shots.map(shot).join("")}</div>
+  <ol class="steps rise">${D.vr.steps.map(s => `<li><b lang="en">${s.k}</b><span>${v(s)}</span></li>`).join("")}</ol>
+  <div class="rise">${list(W.vr.points)}</div>
+${cut("l")}
+${open("flame", "pair")}<div class="rise">${pic(D.flame.img[0], 1280, 720, D.flame.img[1])}</div>
+  <div><p class="quest rise">${t("side")}</p>${h2(esc(D.flame.title))}<div class="rise"><p class="meta">${v(D.flame.meta)}</p><p class="lead">${v(W.flame.lead)}</p>${list(W.flame.points)}${stack(D.flame.stack)}<p class="acts"><a class="btn fill" href="${esc(D.flame.download)}">${t("play")}</a>${code(D.flame.url, D.flame.title)}</p></div></div>
+${cut("r")}
+${open("fire", "pair even")}<div><p class="quest rise">${t("side")}</p>${h2(esc(D.fire.title))}<div class="rise"><p class="meta">${v(D.fire.meta)}</p><p class="lead">${v(W.fire.lead)}</p>${stack(D.fire.stack)}<p class="note">${v(D.fire.note)}</p><p class="acts">${code(D.fire.url, D.fire.title)}</p></div></div>
+  <div class="phones rise">${D.fire.shots.map(([f, a]) => pic(f, 515, 1145, a)).join("")}</div>
+${cut("l")}
+${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${code(p.url, p.title)}</p></article>`).join("")}</div>
+${cut("r")}
+${open("edu", "cells-wrap")}<div class="cells rise"><div class="cell"><h2>${t("edu")}</h2><h3>${v(D.edu.degree)}</h3><p>${v(D.edu.school)}</p><p>${[v(D.edu.year), D.studyStart[lang] && v(D.studyStart), v(D.edu.end), D.gpa && `${t("gpa")} ${esc(D.gpa)}`].filter(Boolean).join({ zh: "，", ja: "、" }[lang] || ", ")}</p></div>
+  <div class="cell"><h2>${t("certs")}</h2>${D.certs.map(([n, b]) => `<h3>${esc(n)}</h3><p>${v(b)}</p>`).join("")}</div></div>
+${cut("l")}
+${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)}<br>${v(W.period)}</p>
+  <form id="mail" class="rise">
+    <p><label for="f-name">${t("fName")}</label><input id="f-name" name="name" autocomplete="name" maxlength="100" required></p>
+    <p><label for="f-email">${t("fEmail")}</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></p>
+    <p class="wide"><label for="f-subject">${t("fSubject")}</label><input id="f-subject" name="subject" maxlength="150" required></p>
+    <p class="wide"><label for="f-message">${t("fMessage")}</label><textarea id="f-message" name="message" rows="6" aria-describedby="f-hint" required></textarea></p>
+    <p class="wide hint" id="f-hint">${t("hint")}</p>
+    <div class="wide send"><button class="btn go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button><button class="btn" type="button" id="copy">${t("copy")}</button></div>
+    <p class="wide status" role="status"></p>
+  </form>
+  <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li><li><a href="${pdf}">${t("cv")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
+</div></section>
+</main>
+<nav class="path" aria-label="${t("path")}">${PATH.map(([id, k]) => `<a href="#${id}" data-to="${id}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2v3M8 5h8M7 8c-1.500 3-1.500 6 0 9h10c1.500-3 1.500-6 0-9ZM8 20h8M12 20v2"/></svg><span>${T[k] ? t(k) : esc(k)}</span></a>`).join("")}</nav>
+<p class="toast" role="status"></p>
+<dialog id="menu" aria-label="${t("menu")}"><button type="button" class="x" data-close>${t("close")}</button><svg class="defs" width="0" height="0" aria-hidden="true"><clipPath id="warp" clipPathUnits="objectBoundingBox"><path d="M.018 .012C.3 .03 .7 .024 .985 .004Q1 .006 .998 .03C.988 .3 .984 .7 .998 .965Q1 .992 .98 .99C.7 .975 .35 .978 .02 .998Q.002 .996 .004 .97C.014 .7 .018 .3 .004 .04Q.002 .014 .018 .012Z"/></clipPath></svg><div class="big">${links}</div><div class="lang" role="group" aria-label="${t("langs")}">${langs(false)}</div></dialog>
+<dialog id="view" aria-label="${t("big")}"><img alt=""><p></p><div><button type="button" class="btn" data-step="-1">${t("prev")}</button><button type="button" class="btn" data-step="1">${t("next")}</button><button type="button" class="btn fill" data-close>${t("close")}</button></div></dialog>`;
+  const form = document.getElementById("mail");
+  for (const [n, x] of kept) form.elements[n].value = x;
+  dress();
+  toys();
+  follow();
+}
+
+// ภาพฉากหน้าที่ sakura3d.js วาดให้
+function dress() {
+  if (!cuts) return;
+  document.querySelectorAll("[data-cut]").forEach(i => { i.src = cuts[i.dataset.cut]; i.hidden = false; });
+}
+function toys() {
+  if (!scene) return;
+  document.querySelector(".toys").hidden = false;
+  document.getElementById("motion").textContent = t(scene.playing ? "pause" : "resume");
+  document.getElementById("sound").textContent = t(sound.on ? "soundOff" : "soundOn");
+  document.querySelector("#tour span").textContent = t(tour.on ? "tourStop" : "tour");
+}
+
+// ส่วนไหนอยู่กลางจอ โคมของส่วนนั้นจะติด
+function follow() {
+  watch?.disconnect();
+  rise?.disconnect();
+  const mark = () => document.querySelectorAll(".path a").forEach(a => a.classList.toggle("lit", lit.has(a.dataset.to)));
+  watch = new IntersectionObserver(list => {
+    for (const e of list) {
+      const id = e.target.dataset.id, n = PATH.findIndex(p => p[0] === id), link = document.querySelector(`.path [data-to="${id}"]`);
+      if (!e.isIntersecting) { link?.removeAttribute("aria-current"); continue; }
+      link?.setAttribute("aria-current", "true");
+      scene?.side(narrow.matches ? 0 : id === "about" ? 0.2 : id === "contact" ? 0.25 : 0);
+      if (n < 0 || lit.has(id)) continue;
+      lit.add(id);
+      scene?.light(n);
+      sound.bell(n);
+      mark();
+      if (lit.size === PATH.length) {
+        scene?.finale();
+        if (scene && !plain) { const el = document.querySelector(".toast"); el.textContent = t("allLit"); setTimeout(() => { el.textContent = ""; }, 6000); }
+      }
+    }
+  }, { rootMargin: "-42% 0px -42% 0px" });
+  document.querySelectorAll(".hero, .pane").forEach(s => { if (s.id !== "top") s.dataset.id = s.id; watch.observe(s); });
+  rise = new IntersectionObserver(list => {
+    for (const e of list) if (e.isIntersecting) { e.target.classList.add("on"); rise.unobserve(e.target); if (e.target.matches(".stats")) count(e.target); }
+  }, { rootMargin: "0px 0px -9% 0px" });
+  document.querySelectorAll(".rise").forEach(e => rise.observe(e));
+  mark();
+  measure();
+}
+let counted = false;
+function count(box) {
+  if (counted || !scene?.playing || plain) return;
+  counted = true;
+  const from = performance.now(), all = [...box.querySelectorAll("[data-n]")];
+  const step = now => {
+    const k = Math.min(1, (now - from) / 1400), e = 1 - Math.pow(1 - k, 3);
+    for (const d of all) d.textContent = Math.round(d.dataset.n * e);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ตำแหน่งเลื่อน -> บทที่กล้องอยู่ ความมืดของฉาก และการเลื่อนของภาพฉากหน้า
+let panes = [], layers = [], queued = false;
+function measure() {
+  panes = PATH.map(([id]) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
+  // กิ่งไม้เลื่อนไปกับหน้า ส่วนโคมกับกำแพงโผล่จากขอบล่างของจอตอนอยู่ระหว่างบท
+  layers = [...document.querySelectorAll(".cut, .twig")].map(el => { const r = el.parentNode.getBoundingClientRect(), hang = el.matches(".twig"); return { el, hang, side: el.classList.contains("r") ? 1 : -1, at: r.bottom + scrollY + (hang ? 0 : innerHeight * 0.44), k: +el.dataset.k }; });
+  scrolled();
+}
+const unit = x => Math.min(1, Math.max(0, x));
+function scrolled() {
+  queued = false;
+  if (plain) return;
+  const y = scrollY, h = innerHeight;
+  let u = 0, dark = 0, from = 0, was = 0;
+  panes.forEach(([top, bottom], i) => {
+    const n = i + 1, a = Math.max(from + 1, top - h * 0.45), b = Math.max(a + 1, bottom - h * 0.7), hi = n === PATH.length ? n : n + 0.12;
+    if (y >= a) u = n - 0.12 + (hi - n + 0.12) * unit((y - a) / (b - a)); else if (y > from) u = was + (n - 0.12 - was) * unit((y - from) / (a - from));
+    from = b; was = hi;
+    dark = Math.max(dark, unit((h * 0.92 - (top - y)) / (h * 0.42)) * unit((bottom - y - h * 0.12) / (h * 0.32)));
+  });
+  scene?.walk(u);
+  root.classList.toggle("start", y < h * 0.5);
+  dimmer.style.opacity = dark;
+  for (const l of layers) {
+    const d = (l.at - y - h / 2) / h;
+    if (l.hang) { if (scene?.playing && Math.abs(d) < 1.6) l.el.style.translate = `0 ${(d * h * l.k).toFixed(1)}px`; continue; }
+    const out = unit((Math.abs(d) - 0.16) / 0.46), e = out * out;
+    l.el.style.visibility = out < 1 ? "visible" : "hidden";
+    l.el.style.translate = `${(l.side * e * 45).toFixed(1)}% ${(e * 105).toFixed(1)}%`;
+  }
+}
+addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(scrolled); } }, { passive: true });
+new ResizeObserver(measure).observe(document.getElementById("app"));
+
+function setPlain(v) {
+  plain = v;
+  if (v) { tour.stop(); sound.set(false); }
+  root.classList.toggle("plain", v);
+  scene?.hide(v);
+  keep.set("plain", v ? "1" : "0");
+}
+function setLang(l) {
+  lang = l;
+  keep.set("lang", lang);
+  const u = new URL(location.href);
+  u.searchParams.set("lang", lang);
+  try { history.replaceState(null, "", u); } catch {}
+  // อยู่บทไหนก็กลับมาบทเดิม เพราะความยาวข้อความแต่ละภาษาไม่เท่ากัน
+  const here = [...document.querySelectorAll(".pane")].reverse().find(p => p.getBoundingClientRect().top < innerHeight * 0.6), off = here?.getBoundingClientRect().top;
+  render();
+  if (here) scrollBy({ top: document.getElementById(here.id).getBoundingClientRect().top - Math.max(off, -200), behavior: "instant" });
+  const b = document.getElementById("lang-" + lang);
+  (b.offsetParent ? b : document.getElementById("burger")).focus({ preventScroll: true });
+}
+
+// เดินชมอัตโนมัติ หยุดเมื่อผู้ใช้เลื่อน แตะ หรือกดปุ่ม
+const tour = {
+  on: false,
+  start() {
+    if (!scene) return;
+    if (!scene.playing) scene.toggle();
+    tour.on = true;
+    let last = performance.now(), pos = scrollY;
+    const step = now => {
+      if (!tour.on) return;
+      const text = +dimmer.style.opacity > 0.6;
+      pos += ((now - last) / 1000) * innerHeight * (text ? 0.16 : 0.34);
+      last = now;
+      scrollTo({ top: pos, behavior: "instant" });
+      if (pos >= root.scrollHeight - innerHeight) tour.stop(); else requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    toys();
+  },
+  stop() { if (tour.on) { tour.on = false; toys(); } }
+};
+for (const e of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(e, x => { if (!x.target.closest?.("#tour")) tour.stop(); }, { passive: true });
+
+// เสียงลมและระฆัง สังเคราะห์ในเบราว์เซอร์ ปิดไว้ก่อนเสมอ
+const sound = {
+  on: false, ctx: null, out: null, timer: 0,
+  set(v) {
+    if (v === sound.on) return;
+    sound.on = v;
+    if (v && !sound.ctx) {
+      const c = sound.ctx = new AudioContext(), n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = b.getChannelData(0), f = c.createBiquadFilter(), g = c.createGain(), slow = c.createOscillator(), depth = c.createGain();
+      let x = 0;
+      for (let i = 0; i < d.length; i++) { x = x * 0.985 + (Math.random() * 2 - 1) * 0.05; d[i] = x * Math.min(1, i / 9000, (d.length - i) / 9000); }
+      n.buffer = b; n.loop = true;
+      f.type = "lowpass"; f.frequency.value = 520; slow.frequency.value = 0.09; depth.gain.value = 260; g.gain.value = 0.5;
+      sound.out = c.createGain(); sound.out.gain.value = 0;
+      slow.connect(depth).connect(f.frequency); n.connect(f).connect(g).connect(sound.out).connect(c.destination);
+      n.start(); slow.start();
+    }
+    if (v) sound.ctx.resume();
+    sound.out?.gain.setTargetAtTime(v ? 0.55 : 0, sound.ctx.currentTime, 0.4);
+    clearTimeout(sound.timer);
+    if (v) { sound.bell(0); sound.wait(); } else setTimeout(() => { if (!sound.on) sound.ctx?.suspend(); }, 2000);
+    toys();
+  },
+  wait() { sound.timer = setTimeout(() => { sound.bell((Math.random() * 7) | 0); sound.wait(); }, 7000 + Math.random() * 9000); },
+  bell(i) {
+    if (!sound.on) return;
+    const c = sound.ctx, now = c.currentTime, base = [392, 440, 523.25, 587.33, 659.25, 783.99, 880][i];
+    [[1, 0.16, 3.6], [2.76, 0.06, 1.8], [5.4, 0.025, 0.8]].forEach(([k, a, len]) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = base * k;
+      g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(a, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+      o.connect(g).connect(sound.out); o.start(now); o.stop(now + len);
+    });
+  }
+};
+document.addEventListener("visibilitychange", () => { if (sound.on) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
+
+// วงแหวนตามเมาส์ และการ์ดที่เอียงตามเมาส์
+const spot = { x: 0, y: 0, rx: 0, ry: 0, raf: 0, tilt: null };
+function glide() {
+  spot.rx += (spot.x - spot.rx) * 0.2; spot.ry += (spot.y - spot.ry) * 0.2;
+  ring.style.transform = `translate(${spot.rx}px,${spot.ry}px)`;
+  spot.raf = Math.abs(spot.x - spot.rx) + Math.abs(spot.y - spot.ry) > 0.3 ? requestAnimationFrame(glide) : 0;
+}
+const flat = c => { if (c) for (const p of ["--rx", "--ry"]) c.style.setProperty(p, "0deg"); };
+addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || plain || calm.matches) return;
+  spot.x = e.clientX; spot.y = e.clientY;
+  ring.classList.add("show");
+  ring.classList.toggle("wide", !!e.target.closest?.("a,button,input,textarea"));
+  if (!spot.raf) spot.raf = requestAnimationFrame(glide);
+  const c = e.target.closest?.(".tilt");
+  if (c !== spot.tilt) { flat(spot.tilt); spot.tilt = c; }
+  if (!c) return;
+  const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  c.style.setProperty("--ry", ((x - 0.5) * 9).toFixed(2) + "deg"); c.style.setProperty("--rx", ((0.5 - y) * 9).toFixed(2) + "deg");
+  c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+}, { passive: true });
+root.addEventListener("mouseleave", () => ring.classList.remove("show"));
+
+// ภาพใหญ่ เลื่อนดูภาพในส่วนเดียวกันได้
+let album = [], shown = 0;
+function show(i) {
+  shown = (i + album.length) % album.length;
+  const box = document.getElementById("view"), src = album[shown].querySelector("img");
+  box.querySelector("img").src = src.src; box.querySelector("img").alt = src.alt; box.querySelector("p").textContent = src.alt;
+  box.querySelectorAll("[data-step]").forEach(b => { b.hidden = album.length < 2; });
+  if (!box.open) box.showModal();
+}
+addEventListener("keydown", e => {
+  const box = document.getElementById("view");
+  if (box?.open && album.length > 1 && /^Arrow(Left|Right)$/.test(e.key)) show(shown + (e.key === "ArrowRight" ? 1 : -1));
+});
+
+// หน้าโหลด: รอฟอนต์กับฉาก ไม่เกิน 6 วินาที แล้วกล้องจึงลดตัวลงมาที่ประตู
+let entered = false;
+function enter() {
+  if (entered) return;
+  entered = true;
+  load.classList.add("done");
+  setTimeout(() => load.remove(), 900);
+  scene?.begin();
+}
+if (!plain) {
+  document.body.append(load);
+  setTimeout(enter, 6000);
+  const page = new Promise(r => { document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }); });
+  Promise.all([page, document.fonts?.ready]).then(enter, enter);
+}
+
+window.sakuraStage = stage;
+// sakura3d.js เรียกเมื่อฉากพร้อม
+window.sakuraReady = s => {
+  scene = s;
+  cuts = s.cuts || cuts;
+  root.classList.add("live");
+  PATH.forEach(([id], i) => { if (lit.has(id)) s.light(i); });
+  if (entered || plain) s.begin();
+  if (plain) s.hide(true);
+  dress();
+  toys();
+  follow();
+};
+window.sakuraLost = () => { tour.stop(); scene = null; root.classList.remove("live"); document.querySelector(".toys").hidden = true; };
+
+// ฟอร์มติดต่อ: ไม่มีเซิร์ฟเวอร์ เปิดแอปอีเมลของผู้ติดต่อพร้อมข้อความ
+// Windows เปิดลิงก์ mailto ที่ยาวกว่าราว 2,000 ตัวอักษรไม่ได้ (อักษรไทย 1 ตัวนับเป็น 9)
+const LIMIT = /Win/.test(navigator.platform) ? 1900 : 8000;
+const say = s => { document.querySelector("#mail .status").textContent = s; };
+const read = () => Object.fromEntries([...new FormData(document.getElementById("mail"))].map(([k, x]) => [k, x.trim()]));
+const letter = f => `${f.message}\n\n${f.name}\n${f.email}`;
+const mailto = (s, b) => `mailto:${D.email}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b.replace(/\r?\n/g, "\r\n"))}`;
+const copy = async s => {
+  try { await navigator.clipboard.writeText(s); return true; } catch { return false; }
+};
+const openMail = u => { const a = document.createElement("a"); a.href = u; document.body.append(a); a.click(); a.remove(); };
+// ช่องที่มีแต่เว้นวรรคถือว่ายังไม่ได้กรอก
+function filled() {
+  const form = document.getElementById("mail"), f = read(), blank = Object.keys(f).find(k => !f[k]);
+  if (blank) form.elements[blank].value = "";
+  return form.reportValidity();
+}
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "mail") return;
+  e.preventDefault();
+  if (!filled()) return;
+  const f = read();
+  const full = mailto(f.subject, letter(f));
+  if (full.length <= LIMIT) { openMail(full); say(t("opened") + D.email); return; }
+  const ok = await copy(letter(f));
+  say(ok ? t("long") : t("longFail") + D.email);
+  if (ok) openMail(mailto(f.subject, t("paste")));
+});
+setPlain(plain);
+render();
+document.addEventListener("click", e => {
+  const hit = s => e.target.closest(s);
+  if (hit("#copy")) { if (filled()) copy(letter(read())).then(ok => say(t(ok ? "copied" : "copyFail"))); return; }
+  if (hit("#quick")) { setPlain(!plain); render(); if (scene && !plain) scene.begin(); document.getElementById("quick").focus({ preventScroll: true }); scrollTo({ top: 0, behavior: "instant" }); return; }
+  if (hit("#burger")) { document.getElementById("menu").showModal(); return; }
+  if (hit("#sound")) { sound.set(!sound.on); return; }
+  if (hit("#tour")) { tour.on ? tour.stop() : tour.start(); return; }
+  if (scene && hit("#shake")) { scene.shake(); sound.bell(4); toys(); return; }
+  if (scene && hit("#motion")) { scene.toggle(); if (!scene.playing) tour.stop(); toys(); return; }
+  const big = hit("[data-big]");
+  if (big) { album = [...big.closest(".pane").querySelectorAll("[data-big]")]; show(album.indexOf(big)); return; }
+  const step = hit("[data-step]");
+  if (step) { show(shown + +step.dataset.step); return; }
+  // ปิดหน้าต่างเมื่อกดปุ่มปิด ลิงก์ในเมนู หรือพื้นที่ว่าง
+  const box = hit("dialog");
+  if (box && (e.target === box || hit("[data-close], .big a"))) box.close();
+  const b = hit("[data-lang]");
+  if (b && b.dataset.lang !== lang) setLang(b.dataset.lang); else if (b) box?.close();
+});
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}

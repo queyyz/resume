@@ -1,0 +1,142 @@
+// ข้อมูลทั้งหมดของเว็บและ Resume อยู่ไฟล์นี้ไฟล์เดียว
+// ช่องที่เป็น "" จะไม่แสดง เติมแล้วจะขึ้นเองทั้งบนเว็บและใน PDF (เบอร์โทรขึ้นเฉพาะใน PDF)
+// เว็บกับ PDF ใช้ข้อความชุดเดียวกัน ภาษา: th ไทย, en อังกฤษ, zh จีนตัวย่อ, ja ญี่ปุ่น (PDF มีเฉพาะ th กับ en)
+// ช่องไหนไม่มี zh หรือ ja เว็บจะใช้ภาษาอังกฤษแทน
+// แก้เสร็จแล้วสร้าง PDF ใหม่ด้วยคำสั่ง: node make-pdf.mjs
+window.DATA = {
+  name: { th: "ธนพล ตรีรัตนานุภาพ", en: "Tanapol Treerattananupap", zh: "Tanapol Treerattananupap", ja: "Tanapol Treerattananupap" },
+  photo: "",            // เช่น "img/photo.jpg"
+  phone: "",            // ขึ้นเฉพาะใน PDF ไม่ขึ้นบนเว็บ
+  gpa: "",              // เช่น "3.25"
+  studyStart: { th: "", en: "" }, // เช่น { th: "เริ่ม มิ.ย. 2567", en: "started Jun 2024" }
+  website: "queyyz.github.io/resume", // ขึ้นใน PDF
+  email: "melovekamisatoayaka@gmail.com",
+  github: "github.com/queyyz",
+  linkedin: "linkedin.com/in/tanapol-treerattananupap-5a3042455",
+  city: { th: "เชียงใหม่", en: "Chiang Mai, Thailand", zh: "泰国清迈", ja: "タイ・チェンマイ" },
+  web: {
+    stats: [
+      [7, { th: "ด่านฝึกใน VR", en: "VR training levels", zh: "VR 训练关卡", ja: "VR 訓練ステージ" }],
+      [30, { th: "ข้อตรวจกฎใน VR", en: "VR rule checks", zh: "VR 规则检查", ja: "VR ルールの自動チェック" }],
+      [24, { th: "คู่ไฟกับถังใน FlameMatch", en: "FlameMatch pairings", zh: "FlameMatch 组合", ja: "FlameMatch の組み合わせ" }],
+      [10, { th: "เทสต์ใน FireSOSS", en: "FireSOSS tests", zh: "FireSOSS 测试", ja: "FireSOSS のテスト" }]
+    ],
+    position: "Game Dev Intern",
+    summary: {
+      th: "นักศึกษาวิศวกรรมซอฟต์แวร์ ชั้นปีที่ 3 มทร.ล้านนา ถนัดพัฒนาเกมและ VR ด้วย Unity และ C#",
+      en: "Third-year Software Engineering student at RMUTL, focused on game and VR development with Unity and C#.",
+      zh: "泰国兰纳皇家理工大学（RMUTL）软件工程专业三年级学生，专注于使用 Unity 和 C# 开发游戏与 VR。",
+      ja: "ラジャマンガラ工科大学ランナー校（RMUTL）ソフトウェア工学科3年。Unity と C# によるゲーム・VR開発が得意です。"
+    },
+    period: { th: "พร้อมฝึกงานตั้งแต่ มิ.ย. 2570 ประมาณ 8 เดือน", en: "Available for an internship from June 2027, for about 8 months.", zh: "可从 2027 年 6 月起实习，为期约 8 个月。", ja: "2027年6月から約8か月間、インターンシップに参加できます。" },
+    // [กลุ่ม, รายละเอียด, [[ไฟล์ใน img/skills, ชื่อ], ...]]
+    skills: [
+      [{ th: "เกมและ VR", en: "Game & VR", zh: "游戏与 VR", ja: "ゲーム・VR" }, { th: "ใช้ใน VR Fire Safety และ FlameMatch ร่วมกับ XR Interaction Toolkit และ URP", en: "Used in VR Fire Safety and FlameMatch, with XR Interaction Toolkit and URP", zh: "用于 VR Fire Safety 和 FlameMatch，并搭配 XR Interaction Toolkit 与 URP", ja: "VR Fire Safety と FlameMatch で使用。XR Interaction Toolkit と URP も併用" },
+        [["unity", "Unity 6"], ["csharp", "C#"], ["vr", "OpenXR"]]],
+      [{ th: "แอปมือถือ", en: "Mobile apps", zh: "移动应用", ja: "モバイルアプリ" }, { th: "ใช้ใน FireSOSS", en: "Used in FireSOSS", zh: "用于 FireSOSS", ja: "FireSOSS で使用" },
+        [["flutter", "Flutter"], ["dart", "Dart"], ["kotlin", "Kotlin"]]],
+      [{ th: "แบ็กเอนด์", en: "Backend", zh: "后端", ja: "バックエンド" }, { th: "ใช้ใน Agent Wallboard API", en: "Used in Agent Wallboard API", zh: "用于 Agent Wallboard API", ja: "Agent Wallboard API で使用" },
+        [["javascript", "JavaScript"], ["nodejs", "Node.js"], ["express", "Express"]]],
+      [{ th: "AI", en: "AI", zh: "AI", ja: "AI" }, { th: "ใช้ใน AI_YOLO ร่วมกับ Label Studio", en: "Used in AI_YOLO, with Label Studio", zh: "用于 AI_YOLO，并搭配 Label Studio", ja: "AI_YOLO で使用。Label Studio も併用" },
+        [["python", "Python"], ["opencv", "OpenCV"], ["ultralytics", "Ultralytics YOLO"]]],
+      [{ th: "เครื่องมือ", en: "Tools", zh: "工具", ja: "ツール" }, { th: "ใช้กับทุกผลงาน", en: "Used in every project", zh: "用于所有项目", ja: "すべてのプロジェクトで使用" },
+        [["git", "Git"], ["github", "GitHub"]]]
+    ],
+    // เขียนตามสูตร X-Y-Z: ทำอะไรสำเร็จ วัดด้วยอะไร ทำอย่างไร
+    vr: {
+      lead: {
+        th: "สร้างระบบฝึกรับมือไฟไหม้ที่เล่นได้ครบ 7 ด่าน กฎการฝึกผ่านชุดตรวจอัตโนมัติ 30 ข้อ โดยออกแบบและพัฒนาคนเดียวด้วย Unity และ C#",
+        en: "Built a fire response trainer with 7 playable levels, whose training rules pass 30 automated checks, by designing and developing it alone in Unity and C#.",
+      zh: "使用 Unity 和 C# 独立设计并开发了一套火灾应对训练系统，共 7 个可玩关卡，训练规则通过 30 项自动化检查。",
+      ja: "Unity と C# を使い、一人で設計・開発した火災対応トレーニングです。全7ステージをプレイでき、訓練ルールは30項目の自動チェックに合格しています。"
+      },
+      points: {
+        th: ["มี 4 ด่านดับเพลิงและ 3 ด่านอพยพ ในห้องเรียน หอพัก และสำนักงาน",
+             "ออกแบบสำหรับ Meta Quest 2 และเล่นบนคอมพิวเตอร์ได้",
+             "จบด่านแล้วแสดงคะแนนรายหัวข้อและสิ่งที่ควรปรับ พร้อมบันทึกผลเป็น JSON และ CSV"],
+        en: ["4 firefighting and 3 evacuation levels in a classroom, a dormitory and an office",
+             "Designed for Meta Quest 2 and playable on a computer",
+             "Ends each level with a score by topic and advice, and saves results as JSON and CSV"],
+        zh: ["包含教室、宿舍和办公室场景，共 4 个灭火关卡和 3 个疏散关卡", "为 Meta Quest 2 设计，也可在电脑上游玩", "每关结束后显示分项得分与改进建议，并将结果保存为 JSON 和 CSV"],
+        ja: ["教室・寮・オフィスを舞台に、消火4ステージと避難3ステージ", "Meta Quest 2 向けに設計し、PC でもプレイ可能", "ステージ終了時に項目別スコアと改善点を表示し、結果を JSON と CSV で保存"]
+      }
+    },
+    flame: {
+      lead: {
+        th: "สร้างเกมเลือกถังดับเพลิงบน Windows ที่ดาวน์โหลดไปเล่นได้ ครอบคลุมไฟกับถังครบ 24 คู่ โดยพัฒนาคนเดียวด้วย Unity และ C#",
+        en: "Released a downloadable Windows game about choosing fire extinguishers, covering all 24 fire and extinguisher pairings, by developing it alone in Unity and C#.",
+      zh: "使用 Unity 和 C# 独立开发并发布了一款可下载的 Windows 游戏，主题是选择正确的灭火器，涵盖火灾类型与灭火器的全部 24 种组合。",
+      ja: "Unity と C# を使い、一人で開発・公開した Windows ゲームです。正しい消火器を選ぶ内容で、火災と消火器の全24通りの組み合わせに対応しています。"
+      },
+      points: {
+        th: ["ตรวจการใช้ถังทีละขั้น และอธิบายหลังจบรอบว่าถังไหนใช้ได้เพราะอะไร",
+             "แยกกฎเกมออกจาก Unity จึงตรวจกฎ 24 ข้อได้โดยไม่ต้องเปิดเกม"],
+        en: ["Checks each step of using the extinguisher and explains the outcome after the round",
+             "Keeps the game rules separate from Unity, so 24 rule checks run without opening the game"],
+        zh: ["逐步检查灭火器的使用过程，并在每局结束后说明结果", "游戏规则与 Unity 分离，无需打开游戏即可运行 24 项规则检查"],
+        ja: ["消火器の使い方を手順ごとに確認し、ラウンド後に結果を解説", "ゲームのルールを Unity から分離し、ゲームを起動せずに24項目のルールを確認可能"]
+      }
+    },
+    fire: {
+      lead: {
+        th: "สร้างแอป Android ต้นแบบที่ร่าง SMS พร้อมพิกัดและหาสถานีดับเพลิงในรัศมี 100 กม. มีเทสต์อัตโนมัติ 10 กรณี ด้วย Flutter และ OpenStreetMap",
+        en: "Built an Android prototype that drafts an SMS with your location and finds fire stations within 100 km, covered by 10 automated tests, using Flutter and OpenStreetMap.",
+      zh: "使用 Flutter 和 OpenStreetMap 开发了一款 Android 原型应用，可起草附带位置的短信，并查找 100 公里内的消防站，配有 10 项自动化测试。",
+      ja: "Flutter と OpenStreetMap で開発した Android の試作アプリです。現在地入りの SMS を下書きし、100km 以内の消防署を検索できます。自動テストは10件です。"
+      }
+    }
+  },
+  vr: {
+    title: "VR Fire Safety Training System",
+    meta: { th: "โครงงานเดี่ยว · เสร็จแล้ว", en: "Solo project · Completed", zh: "个人项目 · 已完成", ja: "個人制作 · 完成" },
+    steps: [
+      { k: "Pull", th: "ดึงสลัก", en: "Pull the pin", zh: "拔出保险销", ja: "安全ピンを抜く" },
+      { k: "Aim", th: "เล็งที่ฐานไฟ", en: "Aim at the base", zh: "对准火焰根部", ja: "火元を狙う" },
+      { k: "Squeeze", th: "บีบคันฉีด", en: "Squeeze the lever", zh: "压下手柄", ja: "レバーを握る" },
+      { k: "Sweep", th: "ส่ายซ้ายขวา", en: "Sweep side to side", zh: "左右扫射", ja: "左右に掃く" }
+    ],
+    stack: "Unity 6.3, C#, XR Interaction Toolkit, OpenXR",
+    url: "https://github.com/queyyz/VirtualRealityFireSafetyTrainingSystem",
+    shots: [["vr-play.jpg", 1625, 949, { th: "ฉีดถังสารเคมีเปียกใส่กระทะน้ำมันที่ไฟไหม้ในครัวหอพัก", en: "Spraying a wet chemical extinguisher at a burning pan in the dormitory kitchen", zh: "在宿舍厨房用湿化学灭火器扑灭着火的油锅", ja: "寮のキッチンで燃えるフライパンに強化液消火器を噴射する場面" }],
+            ["vr-evacuate.jpg", 1100, 642, { th: "จุดรวมพลในด่านอพยพ", en: "The assembly point in an evacuation level", zh: "疏散关卡中的集合点", ja: "避難ステージの集合場所" }],
+            ["vr-result.jpg", 1100, 642, { th: "หน้าผลคะแนนพร้อมสิ่งที่ควรปรับ", en: "Result screen with a score and advice", zh: "显示得分与建议的结果画面", ja: "スコアとアドバイスが表示される結果画面" }]]
+  },
+  flame: {
+    title: "FlameMatch",
+    meta: { th: "เกม Windows · งานเดี่ยว · เสร็จแล้ว", en: "Windows game · Solo project · Completed", zh: "Windows 游戏 · 个人项目 · 已完成", ja: "Windows ゲーム · 個人制作 · 完成" },
+    stack: "Unity 6.3, C#, Universal Render Pipeline",
+    url: "https://github.com/queyyz/FlameMatch",
+    download: "https://github.com/queyyz/FlameMatch/releases/latest",
+    img: ["flamematch.jpg", { th: "ดับไฟน้ำมันในกระทะด้วยถังสารเคมีเปียกใน FlameMatch", en: "Putting out a pan fire with a wet chemical extinguisher in FlameMatch", zh: "在 FlameMatch 中用湿化学灭火器扑灭油锅火灾", ja: "FlameMatch でフライパンの火を強化液消火器で消す場面" }]
+  },
+  fire: {
+    title: "FireSOSS",
+    meta: { th: "แอป Android ต้นแบบสำหรับสาธิต", en: "Android prototype for demonstration", zh: "用于演示的 Android 原型", ja: "デモ用の Android 試作アプリ" },
+    note: { th: "ใช้สาธิตเท่านั้น แอปไม่ได้แจ้งหน่วยฉุกเฉิน ชื่อสถานีในภาพเป็นข้อมูลตัวอย่าง", en: "Demonstration only: the app does not alert emergency services. Station names shown are sample data.", zh: "仅供演示：本应用不会通知紧急救援机构。图中的消防站名称为示例数据。", ja: "デモ専用です。緊急機関への通報は行いません。画像内の消防署名はサンプルデータです。" },
+    stack: "Flutter, Dart, Kotlin, OpenStreetMap",
+    url: "https://github.com/queyyz/FireSOSS",
+    shots: [["home.png", { th: "หน้า SOS ของ FireSOSS", en: "FireSOSS home screen with the SOS button", zh: "带有 SOS 按钮的 FireSOSS 主页", ja: "SOS ボタンのある FireSOSS のホーム画面" }],
+            ["sos.png", { th: "หน้าต่างหลังกด SOS", en: "Dialog shown after confirming SOS", zh: "确认 SOS 后显示的对话框", ja: "SOS を確定した後のダイアログ" }],
+            ["stations.png", { th: "รายการสถานีดับเพลิงใกล้เคียง", en: "List of nearby fire stations", zh: "附近消防站列表", ja: "近くの消防署の一覧" }]]
+  },
+  more: [
+    { title: "AI_YOLO", meta: { th: "ตรวจจับวัตถุ", en: "Object detection", zh: "目标检测", ja: "物体検出" },
+      text: { th: "โมเดลตรวจจับเครื่องดื่ม 3 ชนิด ตั้งแต่แปลงข้อมูลจาก Label Studio ฝึกโมเดล จนถึงทดสอบกับภาพ วิดีโอ และกล้องสด",
+              en: "A detector for three drinks, from converting Label Studio annotations to training and testing on images, video and a live camera.", zh: "可识别三种饮料的检测模型，工作涵盖转换 Label Studio 标注、训练模型，以及用图片、视频和实时摄像头进行测试。", ja: "3種類の飲み物を検出するモデルです。Label Studio のアノテーション変換から学習、画像・動画・カメラ映像でのテストまで行いました。" },
+      stack: "Python, YOLO26, OpenCV, Label Studio", url: "https://github.com/queyyz/AI_YOLO" },
+    { title: "Agent Wallboard API", meta: { th: "งานทีม", en: "Team project", zh: "团队项目", ja: "チーム制作" },
+      text: { th: "REST API ติดตามสถานะพนักงานคอลเซ็นเตอร์ ส่วนที่รับผิดชอบคือแก้การตรวจข้อมูลเข้า การจัดการข้อผิดพลาด อัปเดต dependency และเขียนเทสต์ API",
+              en: "A REST API that tracks call center agents and their status. My commits cover input validation fixes, error handling, dependency updates and automated API tests.", zh: "用于跟踪呼叫中心客服人员状态的 REST API。我负责修复输入校验、错误处理、更新依赖以及编写 API 自动化测试。", ja: "コールセンターのオペレーターの状態を管理する REST API です。入力検証の修正、エラー処理、依存関係の更新、API の自動テストを担当しました。" },
+      stack: "Node.js, Express, Joi", url: "https://github.com/queyyz/Agent_Wallboard_Team" }
+  ],
+  edu: {
+    school: { th: "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา เชียงใหม่", en: "Rajamangala University of Technology Lanna, Chiang Mai", zh: "兰纳皇家理工大学（RMUTL），清迈", ja: "ラジャマンガラ工科大学ランナー校（RMUTL）、チェンマイ" },
+    degree: { th: "วิศวกรรมศาสตรบัณฑิต สาขาวิศวกรรมซอฟต์แวร์", en: "Bachelor of Engineering, Software Engineering", zh: "工学学士，软件工程专业", ja: "工学士（ソフトウェア工学）" },
+    year: { th: "ชั้นปีที่ 3", en: "Year 3", zh: "三年级", ja: "3年次" },
+    end: { th: "คาดว่าจะจบปี 2571", en: "expected to graduate in 2028", zh: "预计 2028 年毕业", ja: "2028年卒業予定" }
+  },
+  certs: [
+    ["IC3 Digital Literacy Certification, GS6 Level 1", { th: "Certiport, 23 ม.ค. 2569", en: "Certiport, 23 Jan 2026", zh: "Certiport，2026 年 1 月 23 日", ja: "Certiport、2026年1月23日" }],
+    ["Fortinet NSE 2, Network Security Expert Level 2", { th: "Fortinet", en: "Fortinet", zh: "Fortinet", ja: "Fortinet" }]
+  ]
+};
