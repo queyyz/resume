@@ -301,9 +301,9 @@ const tour = {
 };
 for (const e of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(e, x => { if (!x.target.closest?.("#tour")) tour.stop(); }, { passive: true });
 
-// เสียงลมและระฆัง สังเคราะห์ในเบราว์เซอร์ ปิดไว้ก่อนเสมอ
+// เพลงบรรเลงที่แต่งเอง (โน้ตอยู่ใน src/music.js) กับเสียงลม ปิดไว้ก่อนเสมอ เพลงโหลดเมื่อกดเปิดครั้งแรก
 const sound = {
-  on: false, ctx: null, out: null, timer: 0,
+  on: false, ctx: null, out: null, song: null,
   set(v) {
     if (v === sound.on) return;
     sound.on = v;
@@ -312,22 +312,33 @@ const sound = {
       let x = 0;
       for (let i = 0; i < d.length; i++) { x = x * 0.985 + (Math.random() * 2 - 1) * 0.05; d[i] = x * Math.min(1, i / 9000, (d.length - i) / 9000); }
       n.buffer = b; n.loop = true;
-      f.type = "lowpass"; f.frequency.value = 520; slow.frequency.value = 0.09; depth.gain.value = 260; g.gain.value = 0.5;
+      f.type = "lowpass"; f.frequency.value = 520; slow.frequency.value = 0.09; depth.gain.value = 260; g.gain.value = 0.14;
       sound.out = c.createGain(); sound.out.gain.value = 0;
       slow.connect(depth).connect(f.frequency); n.connect(f).connect(g).connect(sound.out).connect(c.destination);
       n.start(); slow.start();
     }
     if (v) sound.ctx.resume();
     sound.out?.gain.setTargetAtTime(v ? 0.55 : 0, sound.ctx.currentTime, 0.4);
-    clearTimeout(sound.timer);
-    if (v) { sound.bell(0); sound.wait(); } else setTimeout(() => { if (!sound.on) sound.ctx?.suspend(); }, 2000);
+    if (v) { sound.play(); sound.bell(0); } else setTimeout(() => { if (!sound.on) sound.ctx?.suspend(); }, 2000);
     toys();
   },
-  wait() { sound.timer = setTimeout(() => { sound.bell((Math.random() * 7) | 0); sound.wait(); }, 7000 + Math.random() * 9000); },
+  // วนช่วง 80 วินาทีตรงกลางไฟล์ หัวกับท้ายซ้อนกันจึงไม่สะดุด โหลดไม่ได้ก็เหลือเสียงลม กดเปิดใหม่จะลองอีกครั้ง
+  async play() {
+    if (sound.song) return;
+    const s = sound.song = sound.ctx.createBufferSource();
+    try {
+      const r = await fetch("audio/sakura.mp3");
+      if (!r.ok) throw r.status;
+      s.buffer = await sound.ctx.decodeAudioData(await r.arrayBuffer());
+      s.loop = true; s.loopStart = 0.5; s.loopEnd = 80.5;
+      s.connect(sound.out); s.start();
+    } catch { sound.song = null; }
+  },
+  // ระฆังใช้โน้ตในบันไดเสียงเดียวกับเพลง หนึ่งโน้ตต่อหนึ่งบท
   bell(i) {
     if (!sound.on) return;
-    const c = sound.ctx, now = c.currentTime, base = [392, 440, 523.25, 587.33, 659.25, 783.99, 880][i];
-    [[1, 0.16, 3.6], [2.76, 0.06, 1.8], [5.4, 0.025, 0.8]].forEach(([k, a, len]) => {
+    const c = sound.ctx, now = c.currentTime, base = [392, 466.16, 587.33, 783.99, 932.33, 1174.66, 1567.98, 1864.66][i];
+    [[1, 0.11, 3.6], [2.76, 0.04, 1.8], [5.4, 0.015, 0.8]].forEach(([k, a, len]) => {
       const o = c.createOscillator(), g = c.createGain();
       o.frequency.value = base * k;
       g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(a, now + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, now + len);
