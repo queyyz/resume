@@ -95,7 +95,7 @@ function render() {
   document.getElementById("app").innerHTML = `
 <a class="skip" href="#main">${t("skip")}</a>
 <header><nav aria-label="${t("nav")}">
-  <a class="brand" href="#top" aria-label="Tanapol, ${t("home")}"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="17" r="8" fill="#ff7fb0"/><path d="M3 8c8 2 18 2 26 0M6 14h20M9 9v18M23 9v18" fill="none" stroke="#fff0f6" stroke-width="2.200" stroke-linecap="round"/></svg>Tanapol</a>
+  <a class="brand" href="#top" aria-label="ゆう (Tanapol), ${t("home")}"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="17" r="8" fill="#ff7fb0"/><path d="M3 8c8 2 18 2 26 0M6 14h20M9 9v18M23 9v18" fill="none" stroke="#fff0f6" stroke-width="2.200" stroke-linecap="round"/></svg><span lang="ja">ゆう</span></a>
   <div class="links">${links}</div>
   <button type="button" class="quick" id="quick" aria-pressed="${plain}">${t(plain ? "full" : "quick")}</button>
   <div class="lang" role="group" aria-label="${t("langs")}">${langs(true)}</div>
