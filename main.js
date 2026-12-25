@@ -40,6 +40,16 @@ document.body.prepend(stage, dimmer);
 document.body.append(grain, ring);
 // โคมไฟหนึ่งดวงต่อหนึ่งส่วน ลำดับต้องตรงกับหน้าเว็บ ช่องสุดท้ายคือตัวอักษรประดับแนวตั้ง
 const PATH = [["about", "about", "自己紹介"], ["skills", "skills", "技芸"], ["work", D.vr.title, "防火"], ["flame", D.flame.title, "炎"], ["fire", D.fire.title, "救難"], ["more", "more", "余録"], ["edu", "edu", "学び"], ["contact", "contact", "ご縁"]];
+// ภาพฉากหน้าของแต่ละช่วงระหว่างบท: [ภาพใน img/scene, คลาส, ท่าเคลื่อนไหวใน MOVES, จังหวะเหลื่อม, ตำแหน่ง]
+const CUTS = {
+  grove: [["bough", "bough l", "corner"], ["bush", "bush r", "corner"]],
+  doors: [["door", "door l", "slide"], ["door", "door r", "slide"]],
+  lamps: [[3, 15, 0.02], [17, 10, 0.09], [68, 9, 0.12], [80, 10, 0.05], [91.5, 8, 0]].map(([x, wide, lag], i) => ["chochin", `hang n${i}`, "drop", lag, `--x:${x}vw;--w:${wide}vw;--t:${-1.1 * i}s`]),
+  shade: [["parasol", "parasol l", "roll"], ["parasol", "parasol small r", "roll"]],
+  cranes: [[20, 66, 0], [12, 72, 0.13], [15, 48, -0.12], [8, 60, 0.2], [9, 64, -0.2], [6, 42, 0.08]].map(([wide, y, lag], i) => [i % 2 ? "crane2" : "crane", "crane", "fly", lag, `--w:${wide}vw;top:${y}vh`]),
+  veil: [["veil", "veil l", "part"], ["veil", "veil r", "part"]],
+  shrine: [["rope", "rope", "drop", 0], ["bell", "hang bell", "drop", 0.08, "--x:66vw;--w:10vw;--t:0s"]]
+};
 const lit = new Set();
 let plain = keep.get("plain") === "1", scene = null, cuts = null, watch = null, rise = null;
 
@@ -67,8 +77,7 @@ function render() {
     const n = PATH.findIndex(p => p[0] === id);
     return `<section class="ch" data-id="${id}"><div id="${id}" class="pane ${cls}"><span class="kanji rise" lang="ja" aria-hidden="true">${PATH[n][2]}</span>`;
   };
-  // ปลายบท: กิ่งกับโคมเข้าฝั่งหนึ่ง พุ่มไม้เข้าอีกฝั่ง
-  const cut = side => `</div><img class="cut bough ${side}" data-cut="bough" alt="" hidden><img class="cut bush ${side === "l" ? "r" : "l"}" data-cut="bush" alt="" hidden></section>`;
+  const cut = k => `</div>${CUTS[k].map(([img, cls, move, lag = 0, css = ""]) => `<img class="cut ${cls}" data-cut="${img}" data-move="${move}" data-lag="${lag}" style="${css}" alt="" hidden>`).join("")}</section>`;
   const h2 = s => `<h2 class="rise">${s}</h2>`;
   root.lang = LANGS[lang][1];
   document.title = `${pick(D.name)} | Resume`;
@@ -98,29 +107,29 @@ ${open("about", "me")}
     <p class="sum">${v(W.summary)}</p><p class="avail">${v(W.period)}</p>
     <p class="acts"><a class="btn fill" href="#work">${t("seeWork")}</a><a class="btn" href="${pdf}">${t("cv")}</a><a class="btn" href="${folio}">${t("folio")}</a></p>
     <ul class="reach"><li>${v(D.city)}</li><li><a href="mailto:${esc(D.email)}">${t("email")}</a></li><li><a href="https://${esc(D.github)}">GitHub</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li></ul></div>
-${cut("l")}
+${cut("grove")}
 ${open("skills")}${h2(t("skills"))}
   <dl class="stats rise">${W.stats.map(([n, l]) => `<div><dt>${v(l)}</dt><dd data-n="${n}">${n}</dd></div>`).join("")}</dl>
   ${W.skills.map(([k, note, items]) => `<div class="kit rise"><div><h3>${v(k)}</h3><p>${v(note)}</p></div><ul>${items.map(([f, n]) => `<li class="tilt"><img src="img/skills/${f}.svg" width="36" height="36" alt="">${esc(n)}</li>`).join("")}</ul></div>`).join("")}
-${cut("r")}
+${cut("doors")}
 ${open("work")}<p class="quest rise">${t("main")}</p>${h2(esc(D.vr.title))}
   <div class="two rise"><div><p class="meta">${v(D.vr.meta)}</p><p class="lead">${v(W.vr.lead)}</p></div><div>${stack(D.vr.stack)}<p class="acts">${code(D.vr.url, D.vr.title)}</p></div></div>
   <div class="shots rise">${D.vr.shots.map(shot).join("")}</div>
   <ol class="steps rise">${D.vr.steps.map(s => `<li><b lang="en">${s.k}</b><span>${v(s)}</span></li>`).join("")}</ol>
   <div class="rise">${list(W.vr.points)}</div>
-${cut("l")}
+${cut("lamps")}
 ${open("flame", "pair")}<div class="rise">${pic(D.flame.img[0], 1280, 720, D.flame.img[1])}</div>
   <div><p class="quest rise">${t("side")}</p>${h2(esc(D.flame.title))}<div class="rise"><p class="meta">${v(D.flame.meta)}</p><p class="lead">${v(W.flame.lead)}</p>${list(W.flame.points)}${stack(D.flame.stack)}<p class="acts"><a class="btn fill" href="${esc(D.flame.download)}">${t("play")}</a>${code(D.flame.url, D.flame.title)}</p></div></div>
-${cut("r")}
+${cut("shade")}
 ${open("fire", "pair even")}<div><p class="quest rise">${t("side")}</p>${h2(esc(D.fire.title))}<div class="rise"><p class="meta">${v(D.fire.meta)}</p><p class="lead">${v(W.fire.lead)}</p>${stack(D.fire.stack)}<p class="note">${v(D.fire.note)}</p><p class="acts">${code(D.fire.url, D.fire.title)}</p></div></div>
   <div class="phones rise">${D.fire.shots.map(([f, a]) => pic(f, 515, 1145, a)).join("")}</div>
-${cut("l")}
+${cut("cranes")}
 ${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${code(p.url, p.title)}</p></article>`).join("")}</div>
-${cut("r")}
+${cut("veil")}
 ${open("edu", "cells-wrap")}<div class="cells rise"><div class="cell"><h2>${t("edu")}</h2><h3>${v(D.edu.degree)}</h3><p>${v(D.edu.school)}</p><p>${[v(D.edu.year), D.studyStart[lang] && v(D.studyStart), v(D.edu.end), D.gpa && `${t("gpa")} ${esc(D.gpa)}`].filter(Boolean).join({ zh: "，", ja: "、" }[lang] || ", ")}</p>
     <h2 class="next">${t("spoken")}</h2><dl class="spoken">${D.spoken.map(([n, b]) => `<div><dt>${v(n)}</dt><dd>${v(b)}</dd></div>`).join("")}</dl></div>
   <div class="cell"><h2>${t("certs")}</h2>${D.certs.map(([n, b, img]) => `<div class="cert">${img ? pic(...img, { en: n }) : ""}<div><h3>${esc(n)}</h3><p>${v(b)}</p></div></div>`).join("")}</div></div>
-${cut("l")}
+${cut("shrine")}
 ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)}</p><div class="rise"><p class="avail">${v(W.period)}</p></div>
   <form id="mail" class="rise">
     <p><label for="f-name">${t("fName")}</label><input id="f-name" name="name" autocomplete="name" maxlength="100" required></p>
@@ -145,14 +154,13 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
   follow();
 }
 
-// ภาพฉากหน้าที่ sakura3d.js วาดให้
-function dress() {
-  if (!cuts) return;
-  document.querySelectorAll("[data-cut]").forEach(i => { i.src = cuts[i.dataset.cut]; i.hidden = false; });
-}
+// ภาพฉากหน้าขึ้นเมื่อฉาก 3D พร้อม ภาพระหว่างบทโหลดตอนใกล้ถึง (ดู scrolled)
+function wear(i) { i.src = cuts[i.dataset.cut] || `img/scene/${i.dataset.cut}.webp`; i.hidden = false; }
+function dress() { if (cuts) document.querySelectorAll("[data-cut]:not(.cut)").forEach(wear); }
 function toys() {
   if (!scene) return;
   document.querySelector(".toys").hidden = false;
+  root.classList.toggle("still", !scene.playing);
   document.getElementById("motion").textContent = t(scene.playing ? "pause" : "resume");
   document.getElementById("sound").textContent = t(sound.on ? "soundOff" : "soundOn");
   document.querySelector("#tour span").textContent = t(tour.on ? "tourStop" : "tour");
@@ -206,10 +214,21 @@ let panes = [], layers = [], queued = false;
 function measure() {
   panes = PATH.map(([id]) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.top + scrollY, r.bottom + scrollY]; });
   // กิ่งไม้เลื่อนไปกับหน้า ส่วนโคมกับกำแพงโผล่จากขอบล่างของจอตอนอยู่ระหว่างบท
-  layers = [...document.querySelectorAll(".cut, .twig")].map(el => { const r = el.parentNode.getBoundingClientRect(), hang = el.matches(".twig"); return { el, hang, side: el.classList.contains("r") ? 1 : -1, at: r.bottom + scrollY + (hang ? 0 : innerHeight * 0.44), k: +el.dataset.k }; });
+  layers = [...document.querySelectorAll(".cut, .twig")].map(el => { const r = el.parentNode.getBoundingClientRect(), hang = el.matches(".twig"); return { el, hang, side: el.classList.contains("r") ? 1 : -1, at: r.bottom + scrollY + (hang ? 0 : innerHeight * 0.44), k: +el.dataset.k, move: MOVES[el.dataset.move], lag: +el.dataset.lag }; });
   scrolled();
 }
 const unit = x => Math.min(1, Math.max(0, x));
+// ท่าเข้าออกของภาพฉากหน้า d คือระยะจากกลางช่วง (บวก = ยังไม่ถึง ลบ = ผ่านแล้ว) คืน [เลื่อน, หมุน] หรือ null เมื่ออยู่นอกจอ
+const pct = (x, y) => `${x.toFixed(1)}% ${y.toFixed(1)}%`;
+const ease = (v, a, b) => { const k = unit((v - a) / (b - a)); return k * k; };
+const MOVES = {
+  corner(d, s) { const e = ease(Math.abs(d), 0.16, 0.62); return e < 1 ? [pct(s * e * 45, e * 105)] : null; },
+  slide(d, s) { const e = d > 0 ? ease(d, 0.06, 0.42) : ease(-d, 0.02, 0.32); return e < 1 ? [pct(s * e * 102, 0)] : null; },
+  drop(d, s, lag) { const e = d > 0 ? ease(d, 0.04 + lag, 0.34 + lag) : ease(-d, 0.24 - lag, 0.52 - lag); return e < 1 ? [pct(0, -e * 104)] : null; },
+  roll(d, s) { const e = d > 0 ? ease(d, 0.08, 0.46) : ease(-d, 0.02, 0.34); return e < 1 ? [pct(s * e * 115, e * 30), s * d * 300] : null; },
+  fly(d, s, lag) { const k = 0.5 - (d + lag) / 1.05; return k > 0 && k < 1 ? [`${(k * 150 - 30).toFixed(1)}vw ${(-26 * k - 9 * Math.sin(k * 7 + lag * 20)).toFixed(1)}vh`, Math.cos(k * 7 + lag * 20) * -9] : null; },
+  part(d, s) { const e = ease(Math.abs(d), 0.12, 0.5); return e < 1 ? [pct(s * e * 60, -e * 100)] : null; }
+};
 function scrolled() {
   queued = false;
   if (plain) return;
@@ -227,9 +246,12 @@ function scrolled() {
   for (const l of layers) {
     const d = (l.at - y - h / 2) / h;
     if (l.hang) { if (scene?.playing && Math.abs(d) < 1.6) l.el.style.translate = `0 ${(d * h * l.k).toFixed(1)}px`; continue; }
-    const out = unit((Math.abs(d) - 0.16) / 0.46), e = out * out;
-    l.el.style.visibility = out < 1 ? "visible" : "hidden";
-    l.el.style.translate = `${(l.side * e * 45).toFixed(1)}% ${(e * 105).toFixed(1)}%`;
+    if (l.el.hidden && cuts && Math.abs(d) < 3.5) wear(l.el);
+    const at = l.move(d, l.side, l.lag);
+    l.el.style.visibility = at ? "visible" : "hidden";
+    if (!at) continue;
+    l.el.style.translate = at[0];
+    if (at[1] !== undefined) l.el.style.rotate = at[1].toFixed(1) + "deg";
   }
 }
 addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(scrolled); } }, { passive: true });

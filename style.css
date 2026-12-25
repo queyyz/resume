@@ -102,8 +102,15 @@ label{display:block;font-weight:700;margin-bottom:6px}input,textarea{width:100%;
 
 /* ภาพฉากหน้า เลื่อนคนละจังหวะกับเนื้อหา */
 .cut{position:fixed;bottom:0;z-index:2;pointer-events:none;max-width:none;visibility:hidden}
+.cut.l{left:0}.cut.r{right:0}
 .cut.bough{width:min(860px,60vw)}.cut.bush{width:min(640px,46vw)}
-.cut.l{left:0}.cut.r{right:0}.cut.bough.r,.cut.bush.l{scale:-1 1}
+.cut.door{height:100vh;height:100lvh;width:min(36vw,70vh);object-fit:cover;filter:drop-shadow(0 0 30px #0b0509)}.cut.door.l{object-position:100% 50%}.cut.door.r{scale:-1 1;object-position:100% 50%}
+.cut.hang{top:-3vh;bottom:auto;left:var(--x);width:var(--w);min-width:74px;transform-origin:50% 0;animation:sway 4.5s var(--t) ease-in-out infinite alternate}@keyframes sway{from{transform:rotate(-2.200deg)}to{transform:rotate(2.200deg)}}
+.cut.parasol{width:min(58vw,88vh);bottom:-16vh}.cut.parasol.l{left:-9vw}.cut.parasol.small{width:min(34vw,52vh);bottom:auto;top:4vh;right:-5vw}
+.cut.crane{left:0;bottom:auto;width:var(--w);min-width:64px;filter:drop-shadow(0 14px 14px #0b050966)}
+.cut.veil{top:-2vh;bottom:auto;width:min(56vw,125vh);transform-origin:50% 0;animation:breeze 6s ease-in-out infinite alternate}.cut.veil.r{scale:-1 1}@keyframes breeze{from{transform:skewX(-1.500deg)}to{transform:skewX(2.500deg)}}
+.cut.rope{top:-7vh;bottom:auto;left:-2vw;width:104vw}
+.still .cut{animation-play-state:paused}
 
 /* โคมบอกตำแหน่ง */
 .path{position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:5;display:none;flex-direction:column;padding:4px 0;background:#0b0509b3;border-radius:24px}.live .path{display:flex}
@@ -127,13 +134,13 @@ dialog{color:var(--text);border:0;padding:0;background:none;max-width:none;max-h
 @media(max-width:1180px){header .links{display:none}.burger{display:block}}
 @media(max-width:900px){html{scroll-padding-top:84px}header .lang{display:none}
 .hero{min-height:600px}.twig{width:92vw;right:-22vw}.enter{bottom:142px}.toys{left:max(16px,3vw);right:max(16px,3vw);bottom:20px;max-width:none;flex-flow:row wrap}.toys .tour{width:auto;aspect-ratio:auto;padding:8px 16px;border:1px solid var(--gold);border-radius:22px;color:var(--gold);font-size:15px}.tour img,.tour svg{display:none}.tour span{position:static;padding:0;background:none}.live .path{display:none}
-.ch{padding-top:78vh}.two,.pair,.pair.even,.kit{grid-template-columns:minmax(0,1fr)}.kit{margin-top:26px}.pane .kanji,.pane.pair .kanji,#work .kanji,.cells-wrap .kanji{right:0;left:auto;top:auto;bottom:calc(100% + 34vh)}.me .kanji{display:none}.cut.bough{width:92vw}.cut.bush{width:62vw}}
+.ch{padding-top:78vh}.two,.pair,.pair.even,.kit{grid-template-columns:minmax(0,1fr)}.kit{margin-top:26px}.pane .kanji,.pane.pair .kanji,#work .kanji,.cells-wrap .kanji{right:0;left:auto;top:auto;bottom:calc(100% + 34vh)}.me .kanji{display:none}.cut.bough{width:92vw}.cut.bush{width:62vw}.cut.door{width:33vw}.cut.n0{width:25vw}.cut.n1,.cut.n4{display:none}.cut.n2{left:46vw}.cut.n3{left:75vw;width:21vw}.cut.parasol{width:92vw;bottom:-6vh}.cut.parasol.l{left:-30vw}.cut.parasol.small{width:56vw;right:-18vw;top:9vh}.cut.veil{width:88vw}.cut.veil.r{width:70vw}.cut.rope{width:170vw;left:-35vw;top:0}.cut.crane{width:calc(var(--w)*1.900)}.cut.bell{left:62vw;width:24vw}}
 @media(max-width:640px){header nav{gap:4px 10px}.brand{font-size:21px}.sum{font-size:17px}.hero .kanji{display:block;font-size:34px}
 .stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-left:0;padding-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}
 .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shot:first-child{grid-column:1/-1;grid-row:auto}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.cells,form{grid-template-columns:minmax(0,1fr)}.cells>*+*{border-left:0;border-top:1px solid var(--line)}.phones{gap:8px}.phones figure{border-radius:12px}
 .kit ul{gap:8px}.kit li{flex-direction:column;gap:8px;min-height:104px;padding:12px 4px;font-size:16px;text-align:center}}
 @media(max-width:360px){.brand{font-size:18px}.toys button{padding:8px 11px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain,.load i{animation:none}.ring{display:none}.live .rise{opacity:1;filter:none;transform:none;transition:none}.tilt{transform:none}figure img,.btn,.path svg,.load{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain,.load i{animation:none}.ring{display:none}.cut{animation:none!important}.live .rise{opacity:1;filter:none;transform:none;transition:none}.tilt{transform:none}figure img,.btn,.path svg,.load{transition:none}}
 /* คันจิอยู่คนละฝั่งกับโคมและกำแพงฉากหน้า */
 .pane .kanji{z-index:3}#work .kanji,#fire .kanji,#edu .kanji{right:auto;left:0}
 #work .kanji,.pane.pair .kanji,#edu .kanji{color:var(--text);text-shadow:0 0 18px #0b0509,0 0 5px #0b0509}
