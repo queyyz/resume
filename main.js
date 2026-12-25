@@ -374,7 +374,7 @@ const sound = {
 };
 document.addEventListener("visibilitychange", () => { if (sound.on) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
 
-// วงแหวนตามเมาส์ และการ์ดที่เอียงตามเมาส์
+// กลีบซากุระหมุนตามเมาส์ และการ์ดที่เอียงตามเมาส์
 const spot = { x: 0, y: 0, rx: 0, ry: 0, raf: 0, tilt: null };
 function glide() {
   spot.rx += (spot.x - spot.rx) * 0.2; spot.ry += (spot.y - spot.ry) * 0.2;
