@@ -113,11 +113,16 @@ label{display:block;font-weight:700;margin-bottom:6px}input,textarea{width:100%;
 .still .cut{animation-play-state:paused}
 
 /* โคมบอกตำแหน่ง */
-.path{position:fixed;right:6px;top:50%;transform:translateY(-50%);z-index:5;display:none;flex-direction:column;padding:4px 0;background:#0b0509b3;border-radius:24px}.live .path{display:flex}
-.path a{position:relative;display:grid;place-items:center;width:44px;height:44px;color:#e3a9c3;border-radius:50%}
-.path svg{fill:#0b0509b3;stroke:currentColor;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round;transition:fill .6s,filter .6s,scale .3s}
-.path .lit{color:#ffd9a8}.path .lit svg{fill:#ff8f45;filter:drop-shadow(0 0 7px #ff8f45)}.path [aria-current] svg{scale:1.350}
-.path span{position:absolute;right:48px;white-space:nowrap;background:var(--night);padding:5px 12px;border-radius:6px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .15s}.path a:hover span,.path a:focus-visible span{opacity:1}
+.path{--at:0;position:fixed;right:8px;top:calc(50% + 28px);transform:translateY(-50%);z-index:5;display:none;flex-direction:column;align-items:center;padding:0 0 10px;background:radial-gradient(50% 54% at 50% 50%,#0b0509a6 45%,transparent)}.live .path{display:flex}
+.beam{display:block;overflow:visible;margin-bottom:-4px;position:relative;z-index:1;filter:drop-shadow(0 2px 4px #0b0509)}
+/* เชือกร้อยโคม ส่วนที่เดินผ่านแล้วเป็นสีทอง */
+.path::before,.path::after{content:"";position:absolute;left:50%;top:14px;width:2px;margin-left:-1px;height:calc(100% - 44px);background:#8d4a66}.path::after{height:calc(var(--at)*46px + 14px);background:linear-gradient(#e8b06a,#ffdf9e);box-shadow:0 0 6px #ff9a4a;transition:height .8s cubic-bezier(.2,.7,.2,1)}
+.path a{position:relative;z-index:1;display:grid;place-items:center;width:48px;height:46px;border-radius:12px}
+.path a svg{overflow:visible;transform-origin:50% 8%;transition:scale .4s,filter .6s}
+.paper{fill:#35121f;stroke:#a45c7b;stroke-width:1}.fire{opacity:0;transition:opacity .8s}.ribs{fill:none;stroke:#8d4a66;stroke-width:.9;transition:stroke .8s}.caps{fill:#8a6458;transition:fill .8s}.tassel{fill:#8d4a66;stroke:#8d4a66;stroke-width:1;transition:fill .8s,stroke .8s}
+.lit .fire{opacity:1}.lit .paper{stroke:#ff8f5c}.lit .ribs{stroke:#a3202f80}.lit .caps{fill:#f0bf74}.lit .tassel{fill:#e2354f;stroke:#e2354f}.path .lit svg{filter:drop-shadow(0 0 5px #ff8f45b3)}
+.path a:hover svg{scale:1.120}.path [aria-current] svg{scale:1.280;filter:drop-shadow(0 0 11px #ffa04f);animation:hang 3.2s ease-in-out infinite alternate}@keyframes hang{from{rotate:-5deg}to{rotate:5deg}}.still .path svg{animation-play-state:paused}
+.path span{position:absolute;right:56px;white-space:nowrap;background:var(--night);padding:5px 12px;border-radius:6px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .15s}.path a:hover span,.path a:focus-visible span{opacity:1}
 .toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:6;background:var(--night);color:#ffd9a8;font-weight:600;padding:12px 22px;border-radius:26px;border:1px solid #ff8f45;width:max-content;max-width:calc(100vw - 32px);text-align:center}.toast:empty{display:none}
 
 dialog{color:var(--text);border:0;padding:0;background:none;max-width:none;max-height:none}dialog::backdrop{background:#0b0509f0}
@@ -140,7 +145,7 @@ dialog{color:var(--text);border:0;padding:0;background:none;max-width:none;max-h
 .shots{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shot:first-child{grid-column:1/-1;grid-row:auto}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.cells,form{grid-template-columns:minmax(0,1fr)}.cells>*+*{border-left:0;border-top:1px solid var(--line)}.phones{gap:8px}.phones figure{border-radius:12px}
 .kit ul{gap:8px}.kit li{flex-direction:column;gap:8px;min-height:104px;padding:12px 4px;font-size:16px;text-align:center}}
 @media(max-width:360px){.brand{font-size:18px}.toys button{padding:8px 11px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain,.load i{animation:none}.ring{display:none}.cut{animation:none!important}.live .rise{opacity:1;filter:none;transform:none;transition:none}.tilt{transform:none}figure img,.btn,.path svg,.load{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain,.load i{animation:none}.ring{display:none}.cut{animation:none!important}.live .rise{opacity:1;filter:none;transform:none;transition:none}.tilt{transform:none}.path a svg{animation:none!important}figure img,.btn,.path svg,.path svg *,.path::after,.load{transition:none}}
 /* คันจิอยู่คนละฝั่งกับโคมและกำแพงฉากหน้า */
 .pane .kanji{z-index:3}#work .kanji,#fire .kanji,#edu .kanji{right:auto;left:0}
 #work .kanji,.pane.pair .kanji,#edu .kanji{color:var(--text);text-shadow:0 0 18px #0b0509,0 0 5px #0b0509}
