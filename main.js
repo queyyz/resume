@@ -34,7 +34,17 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia
 
 // ฉาก 3D อยู่หลังเนื้อหาทั้งหน้า และอยู่นอก #app เปลี่ยนภาษาแล้วจึงไม่ต้องโหลดใหม่
 const make = (c, html = "") => { const e = document.createElement("div"); e.className = c; e.innerHTML = html; return e; };
-const stage = make("stage", '<img class="tree" src="img/sakura-tree.svg" alt="">'), dimmer = make("dim"), grain = make("grain"), trail = make("trail", '<svg viewBox="-5 -5.500 10 11"><path d="M0 5C-4.600 2-4.200-3-1.300-5L0-3.300 1.300-5C4.200-3 4.600 2 0 5Z"/><path d="M0 4V0"/></svg>'.repeat(36)), load = make("load", '<b>TANAPOL</b><i></i>');
+// หน้าโหลด: ลายใบป่าน คลื่น ตราดอกซากุระ และกลีบร่วง ทั้งหมดเป็นเส้นวาด ไม่ต้องรอโหลดรูป
+const PETAL = "M0 0C-7-4-6.500-12-2-14L0-11.500 2-14C6.500-12 7-4 0 0Z", FIVE = [0, 72, 144, 216, 288];
+const bloom = FIVE.map(a => `<path d="${PETAL}" transform="rotate(${a})"/>`).join("");
+const LOAD = '<s class="hemp"></s><s class="wave"></s>'
+  + `<svg class="nook" viewBox="0 0 120 120"><path d="M4 116V30H30V4H116M14 116V40H40V14H116"/><g transform="translate(17 17) scale(.9)">${bloom}</g></svg>`.repeat(4)
+  + '<div class="mon"><s></s><svg class="turn" viewBox="-100 -100 200 200"><circle r="97"/><circle r="91" stroke-dasharray="1.500 8.027" stroke-width="4"/>'
+  + FIVE.map(a => `<path d="${PETAL}" transform="rotate(${a + 36}) translate(0 -78) scale(.8)"/>`).join("") + "</svg>"
+  + FIVE.map((a, i) => `<svg class="leaf" style="--n:${i}" viewBox="-100 -100 200 200"><g transform="rotate(${a})"><path d="${PETAL}" transform="scale(5.600)" stroke-width=".22"/><path d="M0-14V-44M-3-14-13-40M3-14 13-40"/><circle cy="-46" r="1.800"/><circle cx="-14" cy="-42" r="1.800"/><circle cx="14" cy="-42" r="1.800"/></g></svg>`).join("") + "</div>"
+  + Array.from({ length: 14 }, (_, i) => `<svg class="drift" style="left:${(i * 37 + 5) % 100}%;width:${12 + i * 5 % 13}px;--t:${-(i * 1.700 % 7)}s;--d:${6 + i % 4}s" viewBox="-7 -14.500 14 15"><path d="${PETAL}"/></svg>`).join("")
+  + '<b>TANAPOL</b><i><svg viewBox="-15 -15 30 30">' + bloom + '<circle r="2.600"/></svg></i><em>桜の道</em>';
+const stage = make("stage", '<img class="tree" src="img/sakura-tree.svg" alt="">'), dimmer = make("dim"), grain = make("grain"), trail = make("trail", '<svg viewBox="-5 -5.500 10 11"><path d="M0 5C-4.600 2-4.200-3-1.300-5L0-3.300 1.300-5C4.200-3 4.600 2 0 5Z"/><path d="M0 4V0"/></svg>'.repeat(36)), load = make("load", LOAD);
 for (const e of [grain, trail, load]) e.setAttribute("aria-hidden", "true");
 document.body.prepend(stage, dimmer);
 document.body.append(grain, trail);
@@ -424,6 +434,7 @@ addEventListener("keydown", e => {
 });
 
 // หน้าโหลด: รอฟอนต์กับฉาก ไม่เกิน 6 วินาที แล้วกล้องจึงลดตัวลงมาที่ประตู
+// เปิดครั้งแรกค้างไว้อย่างน้อย 1.8 วินาทีให้ลายบานครบ เปิดซ้ำในแท็บเดิมไม่ต้องรอ
 let entered = false;
 function enter() {
   if (entered) return;
@@ -436,7 +447,10 @@ if (!plain) {
   document.body.append(load);
   setTimeout(enter, 6000);
   const page = new Promise(r => { document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }); });
-  Promise.all([page, document.fonts?.ready]).then(enter, enter);
+  let seen = true;
+  try { seen = !!sessionStorage.seen; sessionStorage.seen = 1; } catch { /* เบราว์เซอร์ปิดที่เก็บข้อมูลไว้ */ }
+  const bloomed = new Promise(r => setTimeout(r, seen || calm.matches ? 0 : 1800 - performance.now()));
+  Promise.all([page, document.fonts?.ready, bloomed]).then(enter, enter);
 }
 
 window.sakuraStage = stage;
