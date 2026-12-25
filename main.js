@@ -9,7 +9,7 @@ const T = {
   seeWork: ["ดูผลงาน", "See my work", "查看作品", "作品を見る"], cv: ["ดาวน์โหลด Resume (PDF)", "Download resume (PDF)", "下载英文简历 (PDF)", "英語版履歴書 (PDF)"], folio: ["Portfolio (PDF)", "Portfolio (PDF)", "英文作品集 (PDF)", "英語版ポートフォリオ (PDF)"], code: ["ดูโค้ด", "View code", "查看代码", "コードを見る"],
   more: ["ผลงานอื่น", "More work", "其他作品", "その他の作品"], certs: ["ใบรับรอง", "Certifications", "证书", "資格"], spoken: ["ภาษา", "Languages", "语言能力", "語学"], play: ["ดาวน์โหลดเกม", "Download the game", "下载游戏", "ゲームをダウンロード"],
   built: ["สร้างด้วย", "Built with", "使用技术", "使用技術"], gpa: ["เกรดเฉลี่ย (GPA)", "GPA", "GPA", "GPA"], home: ["กลับไปด้านบน", "Back to top", "回到顶部", "ページの先頭へ"],
-  shake: ["เรียกลม", "Call the wind", "唤风", "風を呼ぶ"], pause: ["หยุดภาพเคลื่อนไหว", "Pause motion", "暂停动画", "動きを止める"], resume: ["เล่นภาพเคลื่อนไหว", "Play motion", "播放动画", "動きを再生"],
+  hanabi: ["จุดพลุ", "Fireworks", "放烟花", "花火"], aim: ["แตะบนท้องฟ้าเพื่อจุดพลุเอง", "Tap the sky to launch your own", "点击夜空，亲手放烟花", "夜空をタップして花火を打ち上げよう"], pause: ["หยุดภาพเคลื่อนไหว", "Pause motion", "暂停动画", "動きを止める"], resume: ["เล่นภาพเคลื่อนไหว", "Play motion", "播放动画", "動きを再生"],
   soundOn: ["เปิดเสียง", "Sound on", "开启声音", "音を出す"], soundOff: ["ปิดเสียง", "Sound off", "关闭声音", "音を消す"], tour: ["เดินชมอัตโนมัติ", "Walk for me", "自动游览", "自動で歩く"], tourStop: ["หยุดเดิน", "Stop walking", "停止游览", "歩くのを止める"],
   quick: ["อ่านแบบเร็ว", "Quick read", "快速阅读", "シンプル表示"], full: ["กลับเข้าฉาก", "Back to the scene", "返回场景", "シーンに戻る"], menu: ["เมนู", "Menu", "菜单", "メニュー"], close: ["ปิด", "Close", "关闭", "閉じる"],
   main: ["Main Quest", "Main Quest", "主线任务", "メインクエスト"], side: ["Side Quest", "Side Quest", "支线任务", "サブクエスト"],
@@ -97,7 +97,7 @@ function render() {
   <p class="headline" lang="en"><small>Resume</small>${esc(W.position)}</p>
   <span class="kanji" lang="ja" aria-hidden="true">桜の道</span>
   <div class="enter"><p>${t("scroll")}</p><ol>${["about", "skills", "work", "contact"].map((id, i) => `<li><a href="#${id}"><b>0${i + 1}</b>${t(id)}</a></li>`).join("")}</ol></div>
-  <div class="toys" hidden><button type="button" id="tour" class="tour"><img data-cut="peek" alt="" hidden><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg><span></span></button><button type="button" id="shake">${t("shake")}</button><button type="button" id="sound"></button><button type="button" id="motion"></button></div>
+  <div class="toys" hidden><button type="button" id="tour" class="tour"><img data-cut="peek" alt="" hidden><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg><span></span></button><button type="button" id="hanabi">${t("hanabi")}</button><button type="button" id="sound"></button><button type="button" id="motion"></button></div>
 </section>
 ${open("about", "me")}
     ${D.photo ? `<img class="photo" src="${esc(D.photo)}" alt="${v(D.name)}">` : ""}
@@ -184,7 +184,7 @@ function follow() {
       mark();
       if (lit.size === PATH.length) {
         scene?.finale();
-        if (scene && !plain) { const el = document.querySelector(".toast"); el.textContent = t("allLit"); setTimeout(() => { el.textContent = ""; }, 6000); }
+        if (scene && !plain) { tell("allLit"); }
       }
     }
   }, { rootMargin: "-42% 0px -42% 0px" });
@@ -195,6 +195,13 @@ function follow() {
   document.querySelectorAll(".rise").forEach(e => rise.observe(e));
   mark();
   measure();
+}
+let hush = 0;
+function tell(k) {
+  const el = document.querySelector(".toast");
+  el.textContent = t(k);
+  clearTimeout(hush);
+  hush = setTimeout(() => { document.querySelector(".toast").textContent = ""; }, 6000);
 }
 let counted = false;
 function count(box) {
@@ -334,6 +341,24 @@ const sound = {
       s.connect(sound.out); s.start();
     } catch { sound.song = null; }
   },
+  // เสียงพลุแตก: ตุ้มต่ำ ลมอัด แล้วเสียงแตกพรายของพลุหลิว
+  boom(form, big, pan) {
+    if (!sound.on) return;
+    const c = sound.ctx, now = c.currentTime, p = c.createStereoPanner(), low = c.createOscillator(), g = c.createGain();
+    if (!sound.hiss) { sound.hiss = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = sound.hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    p.pan.value = pan * 0.6; p.connect(sound.out);
+    low.frequency.setValueAtTime(95, now); low.frequency.exponentialRampToValueAtTime(38, now + 0.35);
+    g.gain.setValueAtTime(0.34 * big, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+    low.connect(g).connect(p); low.start(now); low.stop(now + 0.8);
+    const puff = (at, len, type, hz, vol) => {
+      const n = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain();
+      n.buffer = sound.hiss; n.loop = true; f.type = type; f.frequency.value = hz;
+      v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(0.0001, at + len);
+      n.connect(f).connect(v).connect(p); n.start(at, Math.random()); n.stop(at + len);
+    };
+    puff(now, 0.7, "lowpass", 620, 0.3 * big);
+    if (form === "willow") for (let i = 0; i < 22; i++) puff(now + 0.5 + Math.random() * 1.6, 0.03, "highpass", 3200, 0.05);
+  },
   // ระฆังใช้โน้ตในบันไดเสียงเดียวกับเพลง หนึ่งโน้ตต่อหนึ่งบท
   bell(i) {
     if (!sound.on) return;
@@ -406,6 +431,7 @@ window.sakuraStage = stage;
 window.sakuraReady = s => {
   scene = s;
   cuts = s.cuts || cuts;
+  s.boom = sound.boom;
   root.classList.add("live");
   PATH.forEach(([id], i) => { if (lit.has(id)) s.light(i); });
   if (entered || plain) s.begin();
@@ -444,6 +470,7 @@ document.addEventListener("submit", async e => {
   say(ok ? t("long") : t("longFail") + D.email);
   if (ok) openMail(mailto(f.subject, t("paste")));
 });
+let aimed = false;
 setPlain(plain);
 render();
 document.addEventListener("click", e => {
@@ -452,7 +479,9 @@ document.addEventListener("click", e => {
   if (hit("#burger")) { document.getElementById("menu").showModal(); return; }
   if (hit("#sound")) { sound.set(!sound.on); return; }
   if (hit("#tour")) { tour.on ? tour.stop() : tour.start(); return; }
-  if (scene && hit("#shake")) { scene.shake(); sound.bell(4); toys(); return; }
+  if (scene && hit("#hanabi")) { scene.show(); toys(); if (!aimed) { aimed = true; tell("aim"); } return; }
+  // จุดพลุปุ่มแรกแล้ว แตะที่ว่างบนหน้าแรกเพื่อจุดเองได้
+  if (scene && aimed && hit(".hero") && !hit("a, button")) { scene.spark((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); return; }
   if (scene && hit("#motion")) { scene.toggle(); if (!scene.playing) tour.stop(); toys(); return; }
   const big = hit("[data-big]");
   if (big) { album = [...big.closest(".pane").querySelectorAll("[data-big]")]; show(album.indexOf(big)); return; }

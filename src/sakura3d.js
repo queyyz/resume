@@ -4,7 +4,7 @@
 //   npx esbuild src/sakura3d.js --bundle --minify --format=iife --outfile=sakura3d.js
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HalfFloatType, HemisphereLight,
-  InstancedMesh, LatheGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget
+  InstancedMesh, LatheGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
@@ -104,7 +104,8 @@ function start() {
     g.addColorStop(0, "#07030a"); g.addColorStop(0.3, "#1a0716"); g.addColorStop(0.56, "#4a1636"); g.addColorStop(0.7, "#35102a"); g.addColorStop(1, "#35102a");
     c.fillStyle = g; c.fillRect(0, 0, w, h);
   });
-  scene.add(new HemisphereLight(0xffc4dc, 0x32101f, 1.5));
+  const sky = new HemisphereLight(0xffc4dc, 0x32101f, 1.5);
+  scene.add(sky);
   const key = new DirectionalLight(0xffd9e8, 2.2);
   key.position.set(4, 9, 8);
   scene.add(key);
@@ -726,13 +727,102 @@ function start() {
   }
   scene.add(air);
 
+  // พลุ (花火): ทุกดวงคำนวณในการ์ดจอจากเวลาที่เกิด ฝั่ง JS จึงทำงานเฉพาะตอนจุด
+  const STARS = few ? 12600 : 18000, TAIL = few ? 3 : 4, shell = { position: 3, speed: 3, tone: 3, life: 4, fall: 1 }, fire = new BufferGeometry();
+  for (const k in shell) fire.setAttribute(k, new BufferAttribute(new Float32Array(STARS * shell[k]).fill(k === "life" ? -99 : 0), shell[k]));
+  const hanabi = new Points(fire, new ShaderMaterial({
+    transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { now: { value: 0 }, scale: { value: 1 } },
+    vertexShader: `
+      attribute vec3 speed, tone; attribute vec4 life; attribute float fall;
+      uniform float now, scale; varying vec3 ink;
+      void main() {
+        // life = เวลาเกิด, อายุ, ขนาด, ระยะที่หางตามหลังหัว
+        float age = now - life.x, a = age / life.y, t = max(0., age - life.w), k = 1.9;
+        if (age < life.w || a < 0. || a > 1.) { gl_Position = vec4(0., 0., 2., 1.); gl_PointSize = 0.; ink = vec3(0.); return; }
+        vec3 p = position + speed * (1. - exp(-k * t)) / k;
+        p.y -= fall * (t / k - (1. - exp(-k * t)) / (k * k));
+        vec4 v = modelViewMatrix * vec4(p, 1.);
+        gl_Position = projectionMatrix * v;
+        gl_PointSize = max(1.5, life.z * scale / -v.z * (1. - a * .45));
+        float flick = a > .5 ? .55 + .45 * sin(now * 34. + position.x * 7. + speed.x * 91.) : 1.;
+        ink = (life.z > 9. ? tone : mix(vec3(1.5), tone, smoothstep(0., .16, a))) * pow(1. - a, 1.3) * flick * (1. - life.w * 3.2);
+      }`,
+    fragmentShader: `
+      varying vec3 ink;
+      void main() {
+        float d = length(gl_PointCoord - .5) * 2.;
+        if (d > 1.) discard;
+        gl_FragColor = vec4(ink * (exp(-d * d * 5.) - .0067) * (1. - d), 1.);
+        #include <colorspace_fragment>
+      }`
+  }));
+  hanabi.frustumCulled = false;
+  scene.add(hanabi);
+  const SKY = [[0xff6fa6, 0xffd9e6], [0xffb347, 0xfff0c0], [0xb48bff, 0xff8fd0], [0x63d8ff, 0xe6fbff], [0xff4f6d, 0xffc46b], [0x8dffb8, 0xfff3b0]], shells = [];
+  let nextStar = 0, flash = 0, kindAt = 0, combo = 0, comboAt = -99;
+  const star = (p, v, color, birth, life, size, fall, tails, light = 1.3) => {
+    tint.setHex(color);
+    for (let i = 0; i < tails; i++) {
+      const n = nextStar, g = fire.attributes;
+      nextStar = (nextStar + 1) % STARS;
+      g.position.setXYZ(n, p.x, p.y, p.z); g.speed.setXYZ(n, v[0], v[1], v[2]);
+      g.tone.setXYZ(n, tint.r * light, tint.g * light, tint.b * light);
+      g.life.setXYZW(n, birth, life, size, i * 0.05); g.fall.setX(n, fall);
+    }
+  };
+  const any = a => a[(Math.random() * a.length) | 0], rand = (a, b) => a + (b - a) * Math.random();
+  // ทิศของดาวแต่ละดวงในพลุหนึ่งลูก: ทรงกลม วงแหวน ดอกซากุระ หัวใจ หลิวทอง
+  const ball = n => Array.from({ length: n }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996; return [q * Math.cos(a), y, q * Math.sin(a)]; });
+  const FORMS = {
+    peony: () => [...ball(84).map(v => [v, 0]), ...ball(30).map(v => [v.map(x => x * 0.45), 1])],
+    ring: () => { const c = rand(-0.9, 0.9), q = rand(0.35, 0.9); return [...Array.from({ length: 52 }, (_, i) => { const a = (i / 52) * 6.283, x = Math.cos(a), y = Math.sin(a) * q; return [[x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c), Math.sin(a) * 0.5], 0]; }), ...ball(34).map(v => [v.map(x => x * 0.5), 1])]; },
+    sakura: () => { const turn = rand(-0.2, 0.2), out = []; for (let p = 0; p < 5; p++) for (let i = 0; i < 20; i++) { const u = i / 20, s = u * 2 - 1, a = 1.5708 + turn + (p / 5) * 6.283 + s * 0.6, d = 0.42 + 0.58 * Math.pow(Math.cos(s * 1.5708), 0.55) - 0.2 * Math.max(0, 1 - Math.abs(s) * 5); out.push([[Math.cos(a) * d, Math.sin(a) * d, 0], 0]); } for (let i = 0; i < 20; i++) out.push([[Math.cos(i * 2.4) * 0.06 * Math.sqrt(i), Math.sin(i * 2.4) * 0.06 * Math.sqrt(i), 0], 1]); return out; },
+    heart: () => Array.from({ length: 72 }, (_, i) => { const a = (i / 72) * 6.283; return [[Math.pow(Math.sin(a), 3) * 0.95, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17, 0], i % 3 ? 0 : 1]; }),
+    willow: () => ball(76).map(v => [[v[0], v[1] * 0.7 + 0.35, v[2]], 0])
+  };
+  // จุดหนึ่งลูกที่ตำแหน่งบนจอ (-1 ถึง 1) พลุอยู่หน้าศาลเจ้า หลังเสาต้นแรก
+  function launch(nx, ny, wait, form, big = 1) {
+    camera.updateMatrixWorld();
+    const depth = 53, p = ray.set(nx, ny, 0.5).unproject(camera).sub(camera.position), aim = p.multiplyScalar(-depth / p.z).add(camera.position).clone();
+    aim.y = Math.max(aim.y, 5);
+    const birth = time + wait, rise = 0.75 + aim.y * 0.018, lean = rand(-2.5, 2.5), [main, core] = form === "willow" ? [0xffbe5c, 0xffe2a0] : form === "sakura" ? [0xff7fb0, 0xffe08a] : form === "heart" ? [0xff4f7d, 0xffb3d0] : any(SKY);
+    const R = (form === "willow" ? 7.5 : 6.6) * big * Math.min(1, 0.5 + camera.aspect * 0.42);
+    for (let i = 0; i < 34; i++) { const u = i / 34, q = u * (2 - u); star(off.set(aim.x + lean * (1 - q), aim.y * q, aim.z), [rand(-0.4, 0.4), rand(-1.2, 0), 0], 0xffc98a, birth + u * rise, 0.45, 0.42, 1, 1, 0.9); }
+    const t = birth + rise, hold = form === "willow" ? 3.1 : 1.9;
+    star(aim, [0, 0, 0], main, t, 0.75, 17 * big, 0, 1, 0.34);
+    for (const [v, c] of FORMS[form]()) { const k = 1.9 * R * (form === "peony" || form === "willow" ? rand(0.88, 1.06) : 1); star(aim, [v[0] * k, v[1] * k, v[2] * k], c ? core : main, t, hold * rand(0.85, 1.1), form === "willow" ? 0.5 : 0.62, form === "willow" ? 5 : form === "peony" ? 3 : 1.6, TAIL); }
+    for (const k in shell) fire.attributes[k].needsUpdate = true;
+    shells.push({ t, form, big, pan: Math.max(-1, Math.min(1, nx)) });
+  }
+  const DECK = ["sakura", "peony", "ring", "willow", "heart"];
+  // กดซ้ำเร็ว ๆ พลุจะเยอะขึ้นเรื่อย ๆ ครั้งที่ห้าเป็นชุดใหญ่
+  function show() {
+    combo = time - comboAt < 7 ? combo + 1 : 1;
+    comboAt = time;
+    // กันกดรัวไม่หยุด ที่เก็บประกายรับได้ราว 36 ลูกพร้อมกัน
+    if (shells.length > 19) return;
+    const wide = camera.aspect < 0.8 ? 0.62 : 0.8;
+    if (combo >= 5) {
+      combo = 0;
+      for (let i = 0; i < 5; i++) launch((i - 2) * wide * 0.48, 0.42 + 0.14 * (2 - Math.abs(i - 2)), Math.abs(i - 2) * 0.28, "sakura", i === 2 ? 1.35 : 0.85);
+      for (let i = 0; i < 8; i++) launch(rand(-wide, wide), rand(0.46, 0.84), 1.5 + i * 0.22, DECK[1 + (i % 4)]);
+      for (const x of [-0.7, 0, 0.7]) launch(x * wide, 0.72, 3.7, "willow", 1.3);
+      return;
+    }
+    for (let i = 0; i < 2 + combo; i++) launch((i % 2 ? 1 : -1) * rand(0.12, 1) * wide, rand(0.5, 0.84), i * 0.3, DECK[kindAt++ % DECK.length]);
+  }
+
   const mouse = { x: 0, y: 0, sx: 0, sy: 0, wind: 0 };
   let time = 0, swing = 0, push = 0, gust = 0, finale = false, at = 0, goal = 0, enter = calm.matches ? 1 : 0, side = 0, sideGoal = 0, w = 1, h = 1, raf = 0, last = 0, dead = false, hidden = false, slow = 0, ratio = 1.5, moved = false, begun = false;
   const ray = new Vector3(), trail = { x: 0, y: 0, next: 0 };
   const api = {
     playing: !calm.matches,
     toggle() { api.playing = !api.playing; wake(); },
-    shake() { api.playing = true; push = 2.4; gust = 1; wake(); },
+    // boom(ทรง, ขนาด, ซ้ายขวา) ถูกเรียกตอนพลุแตก หน้าเว็บเอาไปทำเสียง
+    boom: null,
+    show() { api.playing = true; wake(); show(); },
+    // แตะต่ำกว่ายอดไม้ก็ให้ขึ้นไปแตกบนฟ้าตรงแนวนั้น
+    spark(x, y) { if (!api.playing || shells.length > 24) return; launch(x, Math.max(y, 0.5), 0, DECK[kindAt++ % DECK.length]); },
     side(v) { sideGoal = v; wake(); },
     walk(u) { goal = u; if (!moved) { moved = true; at = u; } wake(); },
     begin() { begun = true; wake(); },
@@ -783,6 +873,7 @@ function start() {
     camera.position.set(x + mouse.sx * 0.5, y - mouse.sy * 0.25 + start * 5.5, z);
     camera.lookAt(lx + mouse.sx * 0.9, ly - mouse.sy * 0.3 + start * 1.5, z - 13);
     camera.setViewOffset(w, h, -side * w, 0, w, h);
+    hanabi.material.uniforms.scale.value = canvas.height / (2 * Math.tan((fov * Math.PI) / 360));
     far.position.set(camera.position.x, camera.position.y * 0.8 - 1.7, z - 13);
     const half = Math.tan((45 * Math.PI) / 360), broad = 2 * half * (w / h);
     moon.position.set(3 + walk * walk * 19 + first * Math.min(27, broad * 28), 21 + walk * walk * 9 + first * 19, -110);
@@ -830,6 +921,19 @@ function start() {
       f.m.material.opacity += (Math.min(1, Math.max(0, f.y / 2)) * Math.min(1, Math.max(0, (17 - f.y) / 4)) - f.m.material.opacity) * Math.min(1, dt * 2);
     });
   }
+  function embers(dt) {
+    hanabi.material.uniforms.now.value = time;
+    for (let i = shells.length - 1; i >= 0; i--) {
+      const s = shells[i];
+      if (time < s.t) continue;
+      shells.splice(i, 1);
+      flash = Math.min(1, flash + 0.45 * s.big);
+      gust = Math.max(gust, 0.22); push += (s.pan > 0 ? -1 : 1) * 0.25 * s.big;
+      api.boom?.(s.form, s.big, s.pan);
+    }
+    flash *= Math.exp(-dt * 2.6);
+    sky.intensity = 1.5 + flash * 1.1;
+  }
   function frame(now) {
     raf = 0;
     if (dead || hidden) return;
@@ -846,6 +950,7 @@ function start() {
       if (begun) enter += (1 - enter) * Math.min(1, dt * 1.5);
       at += (goal - at) * ease * 0.7;
       extras(dt);
+      embers(dt);
       side += (sideGoal - side) * ease * 0.6;
       mouse.sx += (mouse.x - mouse.sx) * ease * 0.6;
       mouse.sy += (mouse.y - mouse.sy) * ease * 0.6;
