@@ -1,40 +1,37 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=1280"><meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Portfolio</title>
-<!-- แม่แบบ Portfolio PDF แนวนอน 8 หน้า ข้อความและภาพมาจาก data.js ถ้าหน้าไหนยาวเกิน make-pdf.mjs จะแจ้งและไม่ทับไฟล์เดิม -->
+<!-- แม่แบบ Portfolio PDF แนวตั้ง A4 5 หน้า ข้อความและภาพมาจาก data.js ถ้าหน้าไหนยาวเกิน make-pdf.mjs จะแจ้งและไม่ทับไฟล์เดิม -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&family=Noto+Sans+Thai+Looped:wght@400;700&family=Noto+Serif+Thai:wght@600;700&family=Sarabun:wght@400;600;700&display=block">
 <style>
-@page{size:1280px 720px;margin:0}
+@page{size:A4;margin:0}
 *{box-sizing:border-box;min-width:0}
 html{background:#fff}
-body{margin:0;width:1280px;color:#2b1019;font:18px/1.55 Sarabun,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-h1,h2,h3,p,ul,ol,dl,dd{margin:0}ul,ol{padding:0}p,li{text-wrap:pretty}a{color:inherit;text-decoration:none}img{display:block}
-section{position:relative;min-height:720px;padding:52px 64px 64px;background:#fff6fa;break-after:page;break-inside:avoid;display:flex;flex-direction:column}
+body{margin:0 auto;width:210mm;color:#2b1019;font:10.500pt/1.45 Sarabun,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}p,li{text-wrap:pretty}a{color:#a31c54;text-decoration:none;overflow-wrap:anywhere}img{display:block}
+section{position:relative;min-height:296.500mm;padding:13mm 16mm 14mm;background:#fff;break-after:page;break-inside:avoid;display:flex;flex-direction:column;gap:4.300mm}
 section:last-of-type{break-after:auto}
 h1,h2,h3{font-family:Gelasio,"Noto Serif Thai",serif}
-h2{font-size:44px;line-height:1.25;color:#a31c54}h3{font-size:24px;line-height:1.35}
-.meta{font-size:17px;color:#6b3a4e;margin-top:2px}
-.foot{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;font-size:14px;color:#6b3a4e}
-.lead{font-size:20px}.stack{font-size:16px;color:#6b3a4e}.link{font-weight:700;color:#a31c54;overflow-wrap:anywhere}
-.pts{padding-left:20px}.pts li{margin-top:8px}.pts li::marker{color:#d84f87}
-.shot{border-radius:10px;width:100%;height:auto}.cap{font-size:15px;color:#6b3a4e;margin-top:8px}
-.body{flex:1;display:grid;gap:48px;align-items:center}.col{display:flex;flex-direction:column;gap:18px}
-.cover{background:#12060d center/cover url(img/portfolio-cover.jpg);color:#fff0f6}
-.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 0 0,#0b0509e6,#0b050980 45%,transparent 72%)}
-.cover>*{position:relative}.cover{padding-top:34px}.cover h1{font-size:88px;line-height:1.05}.cover .who{font:700 30px/1.35 Gelasio,"Noto Serif Thai",serif;margin-top:6px}.cover .role{font:700 23px/1.3 Gelasio,serif;color:#ffb3d0}
-.kit{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #f0a9c6}.kit:last-child{border-bottom:1px solid #f0a9c6}.kit h3{font-size:20px}
-.kit ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 26px}.kit li{display:flex;align-items:center;gap:10px}.kit img{width:30px;height:30px}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.steps li{background:#ffc4dc;padding:10px 8px 10px 38px;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%,18px 50%)}
-.steps li:first-child{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%);padding-left:22px}
-.steps b{display:block;font:700 22px/1.25 Gelasio,serif}.steps span{font-size:16px}
-.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.phones img{width:100%;height:auto;border-radius:16px;border:1px solid #f0a9c6}
-.split{border-left:1px solid #f0a9c6;padding-left:48px}
-.cert{display:flex;gap:18px;align-items:center}.cert img{flex:none;width:150px;height:auto}.top .body{align-items:start}.low .body{padding-top:90px}.wide .body{gap:32px}html:lang(en) .name{font-size:35px}h3{text-wrap:balance}.cert h3{font-size:19px}
+h1{font-size:25pt;line-height:1.3}h2{font-size:23pt;line-height:1.3}h3{font-size:12.500pt;line-height:1.4;color:#a31c54}
+.role{font:700 14.500pt/1.35 Gelasio,serif;color:#a31c54}.kick{font-weight:700;color:#a31c54}.meta,.cap{color:#6b3a4e}.cap{font-size:9.200pt;margin-top:1.200mm}
+.band{position:relative;isolation:isolate;overflow:hidden;margin:-13mm -16mm 0;padding:9mm 16mm 7mm;background:#ffe6f0}
+.band .tree{position:absolute;z-index:-1;right:-8mm;bottom:-1mm;width:86mm;transform:scaleX(-1)}
+.con{display:grid;grid-template-columns:auto auto;justify-content:start;gap:.6mm 9mm;margin-top:2.500mm}.con b{margin-right:1.500mm}.con p{white-space:nowrap}.air{gap:8mm}.wide{display:grid;grid-template-columns:122mm 1fr;gap:6mm;align-items:center}.wide li+li{margin-top:3mm}
+.shot{width:100%;object-fit:cover;border-radius:2.500mm}.pair{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.top{border-bottom:.5mm solid #d84f87;padding-bottom:3.500mm}
+.study{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}.study div{border-top:.5mm solid #d84f87;padding-top:1.800mm}
+.tools{margin-top:auto;border-top:.25mm solid #f0a9c6;padding-top:2.500mm}.tools b{color:#a31c54}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1mm}
+.steps li{background:#ffd3e4;padding:2mm 2mm 2mm 7.500mm;clip-path:polygon(0 0,calc(100% - 4mm) 0,100% 50%,calc(100% - 4mm) 100%,0 100%,4mm 50%);display:flex;flex-direction:column;justify-content:center}
+.steps li:first-child{clip-path:polygon(0 0,calc(100% - 4mm) 0,100% 50%,calc(100% - 4mm) 100%,0 100%);padding-left:4mm}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;background:#ffe6f0;border-radius:2.500mm;padding:5mm}.phones img{width:100%;border-radius:3mm}
+.mini{height:49mm;overflow:hidden;padding:4mm 7mm 0;gap:4mm}.mini img{border-radius:2mm}
+.row{display:grid;grid-template-columns:34mm 1fr;align-items:center;padding:2mm 0;border-top:.25mm solid #f0a9c6}.row ul{display:flex;flex-wrap:wrap;gap:1mm 7mm}.row li{display:flex;align-items:center;gap:2mm}.row img{width:5.500mm;height:5.500mm}
+.pair h3.t{color:inherit}.cert{display:flex;gap:4mm;align-items:center}.cert img{flex:none;width:34mm;border:.25mm solid #f0a9c6}
 /* ปิดการสลับรูปสระของฟอนต์ เพื่อให้คัดลอกข้อความไทยจาก PDF ได้ครบ ต้องอยู่ท้ายสุด */
-html:lang(th) body{font:17px/1.65 "Noto Sans Thai Looped",sans-serif}html:lang(th) .lead{font-size:19px}
+html:lang(th) body{font:9.800pt/1.6 "Noto Sans Thai Looped",sans-serif}html:lang(th) .cap{font-size:8.800pt}
 *{font-feature-settings:"ccmp" 0,"liga" 0,"calt" 0!important}
 </style>
 </head>
@@ -42,33 +39,28 @@ html:lang(th) body{font:17px/1.65 "Noto Sans Thai Looped",sans-serif}html:lang(t
 {
 const D=window.DATA,W=D.web,l=new URLSearchParams(location.search).get("lang")==="en"?"en":"th",T=(a,b)=>l==="th"?a:b;
 const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),v=o=>e(o[l]).replaceAll("สถานี",'<span style="white-space:nowrap">สถานี</span>');
-const link=(u,s=u.replace(/^(https?:\/\/|mailto:)(www\.)?/,""))=>`<a class="link" href="${e(u)}">${e(s).replace(/\/(?=[^/]+$)/,"/<wbr>")}</a>`;
-const img=(f,a)=>`<img class="shot" src="img/${f}" alt="${e(a[l])}">`,fig=(f,a)=>`<div>${img(f,a)}<p class="cap">${v(a)}</p></div>`;
-const pts=a=>`<ul class="pts">${a[l].map(x=>`<li>${e(x)}</li>`).join("")}</ul>`,stack=s=>`<p class="stack"><b>${T("สร้างด้วย","Built with")}</b> ${e(s)}</p>`;
-const head=p=>`<h2>${e(p.title)}</h2><p class="meta">${v(p.meta)}</p>`;
-const body=(cols,html)=>`<div class="body" style="grid-template-columns:${cols}">${html}</div>`;
-const site="https://"+D.website.replace(/^https?:\/\//,"");
-const contact=`<p>${link("mailto:"+D.email)}</p><p>${link("https://"+D.github)}</p><p>${link("https://www."+D.linkedin)}</p><p>${link(site)}</p>`;
-const pages=[
-// 2 แนะนำตัวและทักษะ
-body("5fr 6fr",`<div class="col"><div><h2 class="name">${v(D.name)}</h2><p class="meta">${e(W.position)} · ${v(D.city)}</p></div><p class="lead">${v(W.summary)}</p><p><b>${v(W.period)}</b></p><div>${contact}</div></div>
-<div><h3 style="margin-bottom:14px">${T("ทักษะ","Skills")}</h3>${W.skills.map(([k,,items])=>`<div class="kit"><h3>${v(k)}</h3><ul>${items.map(([f,n])=>`<li><img src="img/skills/${f}.svg" alt="">${e(n)}</li>`).join("")}</ul></div>`).join("")}</div>`),
-// 3-4 VR
-head(D.vr)+body("8fr 4fr",`${fig(D.vr.shots[0][0],D.vr.shots[0][3])}<div class="col"><p class="lead">${v(W.vr.lead)}</p>${stack(D.vr.stack)}<p>${link(D.vr.url)}</p></div>`),
-head(D.vr)+body("4fr 4fr 3fr",`${D.vr.shots.slice(1).map(s=>fig(s[0],s[3])).join("")}<div>${pts(W.vr.points)}</div>`)+`<ol class="steps">${D.vr.steps.map(s=>`<li><b>${e(s.k)}</b><span>${v(s)}</span></li>`).join("")}</ol>`,
-// 5 FlameMatch
-head(D.flame)+body("7fr 5fr",`${fig(...D.flame.img)}<div class="col"><p class="lead">${v(W.flame.lead)}</p>${pts(W.flame.points)}${stack(D.flame.stack)}<p>${T("ดาวน์โหลดเกมและดูโค้ด","Download and code")}<br>${link(D.flame.url)}</p></div>`),
-// 6 FireSOSS
-body("5fr 7fr",`<div class="col"><div>${head(D.fire)}</div><p class="lead">${v(W.fire.lead)}</p>${stack(D.fire.stack)}<p class="stack">${v(D.fire.note)}</p><p>${link(D.fire.url)}</p></div><div class="phones">${D.fire.shots.map(([f,a])=>`<img src="img/${f}" alt="${e(a[l])}">`).join("")}</div>`),
-// 7 ผลงานอื่น
-`<h2>${T("ผลงานอื่น","More work")}</h2>`+body("1fr 1fr",D.more.map((p,i)=>`<div class="col${i?" split":""}"><div><h3 style="font-size:32px">${e(p.title)}</h3><p class="meta">${v(p.meta)}</p></div><p class="lead">${v(p.text)}</p>${stack(p.stack)}<p>${link(p.url)}</p></div>`).join("")),
-// 8 การศึกษา ใบรับรอง ภาษา ติดต่อ
-body("1fr 1fr",`<div class="col"><div><h2 style="font-size:34px">${T("การศึกษา","Education")}</h2><h3>${v(D.edu.degree)}</h3><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),v(D.edu.end),D.gpa&&`${T("เกรดเฉลี่ย (GPA)","GPA")} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p></div>
-<div><h2 style="font-size:34px">${T("ภาษา","Languages")}</h2>${D.spoken.map(([n,b])=>`<p><b>${v(n)}</b> ${v(b)}</p>`).join("")}</div><div><h2 style="font-size:34px">${T("ติดต่อ","Contact")}</h2><p><b>${v(W.period)}</b></p>${contact}</div></div>
-<div class="col split"><h2 style="font-size:34px">${T("ใบรับรอง","Certifications")}</h2>${D.certs.map(([n,b,i])=>`<div class="cert">${i?`<img src="img/${i[0]}" alt="">`:""}<div><h3>${e(n)}</h3><p>${v(b)}</p></div></div>`).join("")}</div>`)
-];
+const link=(u,s=u.replace(/^(https?:\/\/|mailto:)(www\.)?/,""))=>`<a href="${e(u)}">${e(s)}</a>`,site="https://"+D.website.replace(/^https?:\/\//,"");
+const fig=(f,a,h)=>`<div><img class="shot" style="height:${h}mm" src="img/${f}" alt=""><p class="cap">${v(a)}</p></div>`;
+const phones=c=>`<div class="phones ${c}">${D.fire.shots.map(s=>`<img src="img/${s[0]}" alt="">`).join("")}</div>`;
+const steps=a=>`<ol class="steps">${a.map(s=>`<li>${s.k?`<b>${e(s.k)}</b>`:""}<span>${s.k?v(s):`<b>${v(s)}</b>`}</span></li>`).join("")}</ol>`;
+let n=0;
+const project=(p,main,rest)=>`<section><div class="top"><p class="kick">${T("ผลงานที่","Project")} ${++n}</p><h2>${e(p.title)}</h2><p class="meta">${v(p.meta)}</p><p>${p.download?T("โค้ดและไฟล์เกม","Code and download"):T("โค้ด","Code")} ${link(p.url)}</p></div>${main}
+<div class="study">${p.study.map((s,i)=>`<div><h3>${[T("ปัญหา","Problem"),T("ออกแบบ","Design"),T("ผลลัพธ์","Result")][i]}</h3><p>${v(s)}</p></div>`).join("")}</div>${rest}
+<p class="tools"><b>${T("เครื่องมือที่ใช้","Built with")}</b> ${e(p.stack)}</p></section>`;
+const [play,evac,result]=D.vr.shots,flame=D.flame.img;
 document.documentElement.lang=l;document.title=D.name.en+" - Portfolio";
-document.body.insertAdjacentHTML("afterbegin",`<section class="cover"><h1>Portfolio</h1><p class="who">${v(D.name)}</p><p class="role">${e(W.position)}</p></section>`
-+pages.map((p,i)=>`<section class="${{2:"wide",5:"top low",6:"top"}[i]||""}">${p}<p class="foot"><span>${v(D.name)}</span><span>${i+2} / ${pages.length+1}</span></p></section>`).join(""));
+document.body.insertAdjacentHTML("afterbegin",
+`<section class="air"><div class="band"><img class="tree" src="img/sakura-tree.svg" alt=""><p class="kick">Portfolio</p><h1>${v(D.name)}</h1><p class="role">${e(W.position)}</p></div>
+<div><p>${v(W.summary)}</p><p><b>${v(W.period)}</b></p><div class="con"><p><b>${T("อีเมล","Email")}</b>${link("mailto:"+D.email)}</p><p><b>${T("เว็บไซต์","Website")}</b>${link(site)}</p><p><b>GitHub</b>${link("https://"+D.github)}</p><p><b>LinkedIn</b>${link("https://www."+D.linkedin)}</p></div></div>
+<div><img class="shot" style="height:104mm" src="img/${play[0]}" alt=""><p class="cap">${e(D.vr.title)}</p></div>
+<div class="pair"><div><img class="shot" style="height:49mm" src="img/${flame[0]}" alt=""><p class="cap">FlameMatch</p></div><div>${phones("mini")}<p class="cap">FireSOSS</p></div></div></section>`
++project(D.vr,fig(play[0],play[3],102),`<div class="pair">${fig(evac[0],evac[3],50)}${fig(result[0],result[3],50)}</div>${steps(D.vr.steps)}`)
++project(D.flame,fig(...flame,100),`<div class="wide">${fig(...D.flame.more,68.6)}<ul>${W.flame.points[l].map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>`)
++project(D.fire,`<div>${phones("")}<p class="cap">${v(D.fire.note)}</p></div>`,steps(D.fire.flow))
++`<section class="air"><h2 style="margin-bottom:-5mm">${T("ผลงานอื่น","More work")}</h2><div class="pair">${D.more.map(p=>`<div><h3>${e(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p><p class="meta">${e(p.stack)}</p><p>${link(p.url)}</p></div>`).join("")}</div>
+<div><h2>${T("ทักษะ","Skills")}</h2>${W.skills.map(([k,,items])=>`<div class="row"><b>${v(k)}</b><ul>${items.map(([f,x])=>`<li><img src="img/skills/${f}.svg" alt="">${e(x)}</li>`).join("")}</ul></div>`).join("")}</div>
+<div class="pair"><div><h2>${T("การศึกษา","Education")}</h2><p><b>${v(D.edu.degree)}</b></p><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),v(D.edu.end),D.gpa&&`${T("เกรดเฉลี่ย (GPA)","GPA")} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p></div><div><h2>${T("ภาษา","Languages")}</h2>${D.spoken.map(([a,b])=>`<p><b>${v(a)}</b> ${v(b)}</p>`).join("")}</div></div>
+<div><h2>${T("ใบรับรอง","Certifications")}</h2><div class="pair" style="margin-top:2mm">${D.certs.map(([a,b,i])=>`<div class="cert">${i?`<img src="img/${i[0]}" alt="">`:""}<div><b>${e(a)}</b><p>${v(b)}</p></div></div>`).join("")}</div></div>
+<p class="tools"><b>${T("ติดต่อ","Contact")}</b> ${link("mailto:"+D.email)}</p></section>`);
 }
 </script></body></html>

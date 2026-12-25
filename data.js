@@ -88,6 +88,10 @@ window.DATA = {
   },
   vr: {
     title: "VR Fire Safety Training System",
+    // ปัญหา, ออกแบบ, ผลลัพธ์ (ใช้ใน Portfolio PDF เท่านั้น)
+    study: [{ th: "เจ้าหน้าที่ดับเพลิงพบว่าหลายคนใช้ถังไม่ตรงกับชนิดของไฟ ส่วนการฝึกกับไฟจริงต้องเตรียมสถานที่และคุมความเสี่ยง", en: "Fire officers often see the wrong extinguisher used. Training with real fire needs a prepared site and risk control." },
+            { th: "มี 4 ด่านดับเพลิงและ 3 ด่านอพยพ ในห้องเรียน หอพัก และสำนักงาน จบด่านแล้วบอกคะแนนและสิ่งที่ควรปรับ", en: "4 firefighting and 3 evacuation levels in a classroom, dormitory and office, each ending with a score and advice." },
+            { th: "เล่นได้ครบ 7 ด่านบนคอมพิวเตอร์ กฎการฝึกผ่านชุดตรวจอัตโนมัติ 30 ข้อ เหลือทดสอบบน Meta Quest 2", en: "All 7 levels play on a computer. The rules pass 30 automated checks. Not yet tested on Meta Quest 2." }],
     meta: { th: "โครงงานเดี่ยว · เสร็จแล้ว", en: "Solo project · Completed", zh: "个人项目 · 已完成", ja: "個人制作 · 完成" },
     steps: [
       { k: "Pull", th: "ดึงสลัก", en: "Pull the pin", zh: "拔出保险销", ja: "安全ピンを抜く" },
@@ -103,6 +107,10 @@ window.DATA = {
   },
   flame: {
     title: "FlameMatch",
+    study: [{ th: "ไฟแต่ละประเภทใช้ถังดับเพลิงไม่เหมือนกัน ถ้าเลือกผิด ไฟอาจลามหรือเป็นอันตรายกับคนใช้", en: "Each class of fire needs a different extinguisher. The wrong one can spread the fire or put the user in danger." },
+            { th: "ผู้เล่นดูว่าอะไรกำลังไหม้ เลือกถัง แล้วใช้ตามขั้นตอน PASS จบรอบแล้วเกมอธิบายว่าถังไหนใช้ได้", en: "Players judge what is burning, pick an extinguisher and follow PASS. The game then explains what would have worked." },
+            { th: "เปิดให้ดาวน์โหลดบน Windows แล้ว มีไฟกับถังครบ 24 คู่ และตรวจกฎ 24 ข้อได้โดยไม่ต้องเปิดเกม", en: "Released for Windows with all 24 pairings. 24 rule checks run without opening the game." }],
+    more: ["flame-places.jpg", { th: "สถานที่ฝึก 4 แบบ: โรงนา โรงรถ ห้องแล็บ และห้องครัว", en: "Four places to practise: a barn, a garage, a lab and a kitchen" }],
     meta: { th: "เกม Windows · งานเดี่ยว · เสร็จแล้ว", en: "Windows game · Solo project · Completed", zh: "Windows 游戏 · 个人项目 · 已完成", ja: "Windows ゲーム · 個人制作 · 完成" },
     stack: "Unity 6.3, C#, Universal Render Pipeline",
     url: "https://github.com/queyyz/FlameMatch",
@@ -111,6 +119,10 @@ window.DATA = {
   },
   fire: {
     title: "FireSOSS",
+    study: [{ th: "ตอนเกิดเหตุฉุกเฉิน การบอกตำแหน่งของตัวเองทางโทรศัพท์ทำได้ยาก", en: "In an emergency, it is hard to describe where you are over the phone." },
+            { th: "ปุ่ม SOS ปุ่มเดียว ยืนยันแล้วแอปหาพิกัดและร่าง SMS พร้อมลิงก์แผนที่ ผู้ใช้ตรวจแล้วกดส่งเอง", en: "One SOS button. Once confirmed, the app finds the location and drafts an SMS with a map link for the user to check and send." },
+            { th: "ต้นแบบบน Android ที่ค้นหาสถานีดับเพลิงในรัศมี 100 กม. ได้ และมีเทสต์อัตโนมัติ 10 กรณี", en: "An Android prototype that finds fire stations within 100 km, covered by 10 automated tests." }],
+    flow: [{ th: "ยืนยัน SOS", en: "Confirm SOS" }, { th: "ตรวจตำแหน่ง", en: "Check location" }, { th: "เลือกผู้รับ", en: "Pick a contact" }, { th: "ส่ง SMS เอง", en: "Send the SMS" }],
     meta: { th: "แอป Android ต้นแบบสำหรับสาธิต", en: "Android prototype for demonstration", zh: "用于演示的 Android 原型", ja: "デモ用の Android 試作アプリ" },
     note: { th: "ใช้สาธิตเท่านั้น แอปไม่ได้แจ้งหน่วยฉุกเฉิน ชื่อสถานีในภาพเป็นข้อมูลตัวอย่าง", en: "Demonstration only: the app does not alert emergency services. Station names shown are sample data.", zh: "仅供演示：本应用不会通知紧急救援机构。图中的消防站名称为示例数据。", ja: "デモ専用です。緊急機関への通報は行いません。画像内の消防署名はサンプルデータです。" },
     stack: "Flutter, Dart, Kotlin, OpenStreetMap",
