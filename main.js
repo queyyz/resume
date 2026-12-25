@@ -109,7 +109,7 @@ function render() {
   <p class="headline" lang="en"><small>Resume</small>${esc(W.position)}</p>
   <span class="kanji" lang="ja" aria-hidden="true">彼岸花</span>
   <div class="enter"><p>${t("scroll")}</p><ol>${["about", "skills", "work", "contact"].map((id, i) => `<li><a href="#${id}"><b>0${i + 1}</b>${t(id)}</a></li>`).join("")}</ol></div>
-  <div class="toys" hidden><button type="button" id="tour" class="tour"><img data-cut="peek" alt="" hidden><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg><span></span></button><button type="button" id="hanabi">${t("hanabi")}</button><button type="button" id="sound"></button><button type="button" id="motion"></button></div>
+  <div class="toys" hidden><button type="button" id="tour" class="tour"><img data-cut="peek" alt="" hidden><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg><span></span></button><button type="button" id="hanabi" class="launch"><svg viewBox="-20 -22 40 42" fill="currentColor" aria-hidden="true"><g class="burst">${bloom}</g><path class="rise-up" d="M0 4Q1.500 11-1 19.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg><span>${t("hanabi")}</span></button><button type="button" id="sound"></button><button type="button" id="motion"></button></div>
 </section>
 ${open("about", "me")}
     ${D.photo ? `<img class="photo" src="${esc(D.photo)}" alt="${v(D.name)}">` : ""}
@@ -169,12 +169,15 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
 // ภาพฉากหน้าขึ้นเมื่อฉาก 3D พร้อม ภาพระหว่างบทโหลดตอนใกล้ถึง (ดู scrolled)
 function wear(i) { i.src = cuts[i.dataset.cut] || `img/scene/${i.dataset.cut}.webp`; i.hidden = false; }
 function dress() { if (cuts) document.querySelectorAll("[data-cut]:not(.cut)").forEach(wear); }
+// ไอคอนปุ่ม: กระดิ่งศาลเจ้า กลีบคู่แทนปุ่มหยุด และกลีบเดียวแทนปุ่มเล่น
+const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, label = (id, d, k) => { document.getElementById(id).innerHTML = icon(d) + `<span>${t(k)}</span>`; };
+const BELL = '<path d="M12 2.500v2.500M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14ZM5.200 11.200H18.800M9 15.400H15"/>';
 function toys() {
   if (!scene) return;
   document.querySelector(".toys").hidden = false;
   root.classList.toggle("still", !scene.playing);
-  document.getElementById("motion").textContent = t(scene.playing ? "pause" : "resume");
-  document.getElementById("sound").textContent = t(sound.on ? "soundOff" : "soundOn");
+  label("motion", scene.playing ? '<path d="M9 3.500C5.500 8 5.500 16 9 20.500C10.600 16 10.600 8 9 3.500ZM16 3.500C12.500 8 12.500 16 16 20.500C17.600 16 17.600 8 16 3.500Z" fill="currentColor" stroke="none"/>' : '<path d="M6 3.500C9 8.500 15 11 21 12C15 13 9 15.500 6 20.500C5 15 5 9 6 3.500Z" fill="currentColor" stroke="none"/>', scene.playing ? "pause" : "resume");
+  label("sound", BELL + (sound.on ? '<path d="M3 3L21 21"/>' : '<path d="M2 7.500Q.500 12 2 16.500M22 7.500Q23.500 12 22 16.500"/>'), sound.on ? "soundOff" : "soundOn");
   document.querySelector("#tour span").textContent = t(tour.on ? "tourStop" : "tour");
 }
 
