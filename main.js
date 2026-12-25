@@ -17,13 +17,12 @@ const T = {
   big: ["ดูภาพใหญ่", "View larger", "查看大图", "拡大表示"], prev: ["ภาพก่อนหน้า", "Previous image", "上一张", "前の画像"], next: ["ภาพถัดไป", "Next image", "下一张", "次の画像"],
   hire: ["ชวนไปฝึกงานได้เลย", "Get in touch", "欢迎联系我", "お気軽にご連絡ください"], direct: ["ช่องทางอื่น", "Other ways to reach me", "其他联系方式", "その他の連絡方法"],
   fName: ["ชื่อผู้ติดต่อ", "Your name", "您的姓名", "お名前"], fEmail: ["อีเมลของคุณ", "Your email", "您的邮箱", "メールアドレス"], fSubject: ["หัวข้อ", "Subject", "主题", "件名"], fMessage: ["ข้อความ", "Message", "留言", "メッセージ"],
-  send: ["เปิดแอปอีเมล", "Open email app", "打开邮件应用", "メールアプリを開く"], copy: ["คัดลอกข้อความ", "Copy message", "复制留言", "メッセージをコピー"],
+  send: ["เปิดแอปอีเมล", "Open email app", "打开邮件应用", "メールアプリを開く"],
   hint: ["ปุ่มนี้จะเปิดแอปอีเมลพร้อมข้อความที่พิมพ์ไว้ แล้วกดส่งจากแอปได้เลย", "This opens your email app with the message filled in. Send it from there.", "此按钮会打开您的邮件应用并填好内容，请在应用中发送。", "入力内容が入った状態でメールアプリが開きます。送信はアプリから行ってください。"],
-  opened: ["ถ้าแอปอีเมลไม่เปิด กดคัดลอกข้อความ แล้วส่งมาที่ ", "If your email app did not open, copy the message and send it to ", "如果邮件应用没有打开，请复制留言并发送至 ", "メールアプリが開かない場合は、メッセージをコピーして次の宛先へお送りください: "],
+  opened: ["ถ้าแอปอีเมลไม่เปิด ให้คัดลอกข้อความแล้วส่งมาที่ ", "If your email app did not open, copy the message and send it to ", "如果邮件应用没有打开，请复制留言并发送至 ", "メールアプリが開かない場合は、メッセージをコピーして次の宛先へお送りください: "],
   long: ["ข้อความยาวเกินกว่าจะส่งเข้าแอปอีเมลได้ เราคัดลอกไว้ให้แล้ว วางในอีเมลที่เปิดขึ้นมาได้เลย", "The message is too long to pass to your email app, so it has been copied. Paste it into the email that opens.", "留言过长，无法直接传入邮件应用，已为您复制。请粘贴到打开的邮件中。", "メッセージが長いため、メールアプリへ直接渡せません。コピーしましたので、開いたメールに貼り付けてください。"],
   longFail: ["ข้อความยาวเกินกว่าจะส่งเข้าแอปอีเมลได้ กรุณาคัดลอกข้อความแล้วส่งมาที่ ", "The message is too long to pass to your email app. Please copy it and send it to ", "留言过长，无法传入邮件应用。请复制后发送至 ", "メッセージが長いため、メールアプリへ渡せません。コピーして次の宛先へお送りください: "],
-  paste: ["[วางข้อความที่คัดลอกไว้ตรงนี้]", "[Paste the copied message here]", "[请在此粘贴已复制的留言]", "[コピーしたメッセージをここに貼り付けてください]"],
-  copied: ["คัดลอกข้อความแล้ว", "Message copied", "留言已复制", "メッセージをコピーしました"], copyFail: ["คัดลอกไม่ได้ กรุณาเลือกข้อความแล้วคัดลอกเอง", "Could not copy. Please select the text and copy it yourself.", "无法复制，请手动选择并复制文字。", "コピーできませんでした。文字を選択してコピーしてください。"]
+  paste: ["[วางข้อความที่คัดลอกไว้ตรงนี้]", "[Paste the copied message here]", "[请在此粘贴已复制的留言]", "[コピーしたメッセージをここに貼り付けてください]"]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const keep = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -129,7 +128,7 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
     <p class="wide"><label for="f-subject">${t("fSubject")}</label><input id="f-subject" name="subject" maxlength="150" required></p>
     <p class="wide"><label for="f-message">${t("fMessage")}</label><textarea id="f-message" name="message" rows="6" aria-describedby="f-hint" required></textarea></p>
     <p class="wide hint" id="f-hint">${t("hint")}</p>
-    <div class="wide send"><button class="btn go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button><button class="btn" type="button" id="copy">${t("copy")}</button></div>
+    <div class="wide send"><button class="btn go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button></div>
     <p class="wide status" role="status"></p>
   </form>
   <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li><li><a href="${pdf}">${t("cv")}</a></li><li><a href="${folio}">${t("folio")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
@@ -416,7 +415,6 @@ setPlain(plain);
 render();
 document.addEventListener("click", e => {
   const hit = s => e.target.closest(s);
-  if (hit("#copy")) { if (filled()) copy(letter(read())).then(ok => say(t(ok ? "copied" : "copyFail"))); return; }
   if (hit("#quick")) { setPlain(!plain); render(); if (scene && !plain) scene.begin(); document.getElementById("quick").focus({ preventScroll: true }); scrollTo({ top: 0, behavior: "instant" }); return; }
   if (hit("#burger")) { document.getElementById("menu").showModal(); return; }
   if (hit("#sound")) { sound.set(!sound.on); return; }
