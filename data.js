@@ -28,7 +28,7 @@ window.DATA = {
       zh: "泰国兰纳皇家理工大学（RMUTL）软件工程专业三年级学生，专注于使用 Unity 和 C# 开发游戏与 VR。",
       ja: "ラジャマンガラ工科大学ランナー校（RMUTL）ソフトウェア工学科3年。Unity と C# によるゲーム・VR開発が得意です。"
     },
-    period: { th: "พร้อมฝึกงาน มิ.ย. 2570 – มี.ค. 2571", en: "Available for an internship from June 2027 to March 2028.", zh: "可实习时间：2027 年 6 月至 2028 年 3 月。", ja: "2027年6月から2028年3月まで、インターンシップに参加できます。" },
+    period: { th: "สมัครฝึกงาน/สหกิจ ประมาณ 9 เดือน ตั้งแต่ มิ.ย. 2570 ถึง มี.ค. 2571", en: "Seeking an internship or co-op of about 9 months, June 2027 to March 2028", zh: "寻求实习或合作教育岗位，约 9 个月（2027 年 6 月至 2028 年 3 月）", ja: "インターンシップ・コーオプ教育を希望：2027年6月から2028年3月まで、約9か月" },
     // [กลุ่ม, รายละเอียด, [[ไฟล์ใน img/skills, ชื่อ], ...]]
     skills: [
       [{ th: "เกมและ VR", en: "Game & VR", zh: "游戏与 VR", ja: "ゲーム・VR" }, { th: "ใช้ใน VR Fire Safety และ FlameMatch ร่วมกับ XR Interaction Toolkit และ URP", en: "Used in VR Fire Safety and FlameMatch, with XR Interaction Toolkit and URP", zh: "用于 VR Fire Safety 和 FlameMatch，并搭配 XR Interaction Toolkit 与 URP", ja: "VR Fire Safety と FlameMatch で使用。XR Interaction Toolkit と URP も併用" },

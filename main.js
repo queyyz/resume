@@ -95,7 +95,7 @@ ${open("about", "me")}
     <h1 class="rise">${v(D.name)}</h1>
     <div class="rise"><p class="alt" lang="${other}">${esc(D.name[other])}</p>
     <p class="position" lang="en">${esc(W.position)}</p>
-    <p class="sum">${v(W.summary)}<br><b>${v(W.period)}</b></p>
+    <p class="sum">${v(W.summary)}</p><p class="avail">${v(W.period)}</p>
     <p class="acts"><a class="btn fill" href="#work">${t("seeWork")}</a><a class="btn" href="${pdf}">${t("cv")}</a><a class="btn" href="${folio}">${t("folio")}</a></p>
     <ul class="reach"><li>${v(D.city)}</li><li><a href="mailto:${esc(D.email)}">${t("email")}</a></li><li><a href="https://${esc(D.github)}">GitHub</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li></ul></div>
 ${cut("l")}
@@ -121,7 +121,7 @@ ${open("edu", "cells-wrap")}<div class="cells rise"><div class="cell"><h2>${t("e
     <h2 class="next">${t("spoken")}</h2><dl class="spoken">${D.spoken.map(([n, b]) => `<div><dt>${v(n)}</dt><dd>${v(b)}</dd></div>`).join("")}</dl></div>
   <div class="cell"><h2>${t("certs")}</h2>${D.certs.map(([n, b, img]) => `<div class="cert">${img ? pic(...img, { en: n }) : ""}<div><h3>${esc(n)}</h3><p>${v(b)}</p></div></div>`).join("")}</div></div>
 ${cut("l")}
-${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)}<br>${v(W.period)}</p>
+${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)}</p><div class="rise"><p class="avail">${v(W.period)}</p></div>
   <form id="mail" class="rise">
     <p><label for="f-name">${t("fName")}</label><input id="f-name" name="name" autocomplete="name" maxlength="100" required></p>
     <p><label for="f-email">${t("fEmail")}</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></p>
