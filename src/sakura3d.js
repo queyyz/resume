@@ -2,7 +2,7 @@
 // แก้ไฟล์นี้แล้วสร้าง sakura3d.js ใหม่ ในโฟลเดอร์ resume:
 //   npm i --no-save three@0.188.0 esbuild
 //   npx esbuild src/sakura3d.js --bundle --minify --format=iife --outfile=sakura3d.js
-import {
+import { TorusGeometry, EquirectangularReflectionMapping,
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HalfFloatType, HemisphereLight,
   InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, PCFShadowMap, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TubeGeometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget
 } from "three";
@@ -890,36 +890,106 @@ function start() {
     }
     shoot("veil", 1400, 1000, [...veil, ...blooms(drops), loose(10, -2.8, 2.8, -2.2, 0)]);
 
-    // เชือกศาลเจ้ากับกระดาษซิกแซก และกระดิ่งห้อย
-    const straw = speck(128, 512, "#d9b36c", (c, w, h) => { for (let i = 0; i < 900; i++) { c.fillStyle = rnd() < 0.5 ? `rgba(112,70,24,${span(0.12, 0.5)})` : `rgba(255,238,184,${span(0.12, 0.5)})`; c.fillRect(rnd() * w, rnd() * h, span(1, 3), span(20, 120)); } });
-    straw.wrapS = straw.wrapT = RepeatWrapping;
-    const strawMat = real(0xffffff, 0.85, { map: straw, bumpMap: straw, bumpScale: 3 }), sag = x => 1.5 - 1.05 * (1 - (x * x) / 46);
-    const twist = (n, path, out, thick, turns, material) => Array.from({ length: n }, (_, k) => {
-      const pts = Array.from({ length: 121 }, (_, i) => { const u = i / 120, [p, q, r] = path(u), a = u * turns * Math.PI * 2 + (k / n) * Math.PI * 2; return q ? V(p.x, p.y + Math.cos(a) * out * r, p.z + Math.sin(a) * out * r) : V(p.x + Math.cos(a) * out * r, p.y, p.z + Math.sin(a) * out * r); });
-      const m = cord(new CatmullRomCurve3(pts), u => thick * path(u)[2]);
+    // ชุดเชือกศาลเจ้า: เชือกฟางสามเกลียว กระดาษชิเดะคู่ขอบแดงผูกด้วยเชือกมิซึฮิกิ พู่ฟาง และกระดิ่งทอง
+    const lines = (w, h, base, n, inks, long, thick, drift) => { const t = speck(w, h, base, c => { c.lineCap = "round"; for (let i = 0; i < n; i++) { const x = rnd() * w, y = rnd() * h, l = span(...long), d = span(-drift, drift); c.strokeStyle = inks[(rnd() * inks.length) | 0]; c.globalAlpha = span(0.25, 0.85); c.lineWidth = span(...thick); for (const [a, b] of [[0, 0], [0, -h], [w, 0], [-w, 0]]) { c.beginPath(); c.moveTo(x + a, y + b); c.quadraticCurveTo(x + a + d, y + b + l / 2, x + a + d * 0.4, y + b + l); c.stroke(); } } c.globalAlpha = 1; }); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t; };
+    const straw = lines(512, 1024, "#bf9048", 2600, ["#4e2f10", "#7d5422", "#c99a50", "#e8c680", "#fff0c4", "#d9ad62"], [180, 620], [1, 3.4], 9);
+    const strawMat = real(0xffffff, 0.82, { map: straw, bumpMap: straw, bumpScale: 5, vertexColors: true, side: DoubleSide });
+    const sag = x => 1.62 - 0.98 * (1 - (x * x) / 46), girth = x => 1.1 - Math.abs(x) * 0.07;
+    const cord = (curve, r) => {
+      const N = 420, M = 14, pos = [], uv = [], idx = [], fr = curve.computeFrenetFrames(N), len = curve.getLength();
+      for (let i = 0; i <= N; i++) { const p = curve.getPointAt(i / N), rr = r(i / N); for (let j = 0; j <= M; j++) { const a = (j / M) * Math.PI * 2, n = fr.normals[i], b = fr.binormals[i]; pos.push(p.x + (n.x * Math.cos(a) + b.x * Math.sin(a)) * rr, p.y + (n.y * Math.cos(a) + b.y * Math.sin(a)) * rr, p.z + (n.z * Math.cos(a) + b.z * Math.sin(a)) * rr); uv.push(j / M, (i / N) * len * 0.35); if (i < N && j < M) { const q = i * (M + 1) + j; idx.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1); } } }
+      const g = geometry(pos, idx, null, uv); g.computeVertexNormals();
+      return new Mesh(g);
+    };
+    // ร่องระหว่างเกลียวเข้มลง ตามระยะจากแกนเชือก
+    const twist = (n, path, out, thick, turns, material, deep) => Array.from({ length: n }, (_, k) => {
+      const pts = Array.from({ length: 181 }, (_, i) => { const u = i / 180, [p, q, r] = path(u), a = u * turns * Math.PI * 2 + (k / n) * Math.PI * 2; return q ? V(p.x, p.y + Math.cos(a) * out * r, p.z + Math.sin(a) * out * r) : V(p.x + Math.cos(a) * out * r, p.y, p.z + Math.sin(a) * out * r); });
+      const m = cord(new CatmullRomCurve3(pts), u => thick * path(u)[2]), p = m.geometry.attributes.position, col = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) { const t = Math.min(1, Math.max(0, (deep(p.getX(i), p.getY(i), p.getZ(i)) - 0.5) / 0.42)), s = 0.2 + 0.95 * t * t; col[i * 3] = s; col[i * 3 + 1] = s * (0.8 + 0.2 * t); col[i * 3 + 2] = s * (0.66 + 0.34 * t); }
+      m.geometry.setAttribute("color", new BufferAttribute(col, 3));
       m.material = Array.isArray(material) ? material[k % material.length] : material;
       return m;
     });
-    const cord = (curve, r) => {
-      const N = 360, M = 12, pos = [], uv = [], idx = [], fr = curve.computeFrenetFrames(N), len = curve.getLength();
-      for (let i = 0; i <= N; i++) { const p = curve.getPointAt(i / N), rr = r(i / N); for (let j = 0; j <= M; j++) { const a = (j / M) * Math.PI * 2, n = fr.normals[i], b = fr.binormals[i]; pos.push(p.x + (n.x * Math.cos(a) + b.x * Math.sin(a)) * rr, p.y + (n.y * Math.cos(a) + b.y * Math.sin(a)) * rr, p.z + (n.z * Math.cos(a) + b.z * Math.sin(a)) * rr); uv.push(j / M, (i / N) * len * 0.35); if (i < N && j < M) { const q = i * (M + 1) + j; idx.push(q, q + 1, q + M + 1, q + 1, q + M + 2, q + M + 1); } } }
-      const g = geometry(pos, idx); g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2)); g.computeVertexNormals();
-      return new Mesh(g);
-    };
-    const rope = twist(3, u => { const x = -6.9 + u * 13.8; return [V(x, sag(x), 0), true, 1.12 - Math.abs(x) * 0.075]; }, 0.2, 0.225, 11, strawMat), white = real(0xffffff, 0.75, { side: DoubleSide, emissive: 0x6a5048, emissiveIntensity: 0.5 });
-    for (const x of [-4.4, -1.5, 1.5, 4.4]) {
-      const pos = [], idx = [], top = sag(x) - 0.3;
-      for (let i = 0; i < 4; i++) { const b = pos.length / 3, l = x - 0.24 + (i % 2) * 0.2 + i * 0.05, y = top - i * 0.42, z = 0.34 + (i % 2) * 0.09; pos.push(l, y, z, l + 0.4, y - 0.1, z, l + 0.4, y - 0.62, z + 0.07, l, y - 0.52, z + 0.07); idx.push(b, b + 2, b + 1, b, b + 3, b + 2); }
-      const g = geometry(pos, idx); g.computeVertexNormals(); rope.push(new Mesh(g, white));
+    const ROLL = 0.43, tube = (pts, r, material, seg = 40) => new Mesh(new TubeGeometry(new CatmullRomCurve3(pts), seg, r, 8), material);
+    const rope = twist(3, u => { const x = -7.2 + u * 14.4; return [V(x, sag(x), 0), true, girth(x)]; }, 0.205, 0.232, 11, strawMat, (x, y, z) => Math.hypot(y - sag(x), z) / (ROLL * girth(x)));
+    // เส้นฟางแตกปลาย
+    const wisp = [0xf0d090, 0xc79a52, 0x9a6c30].map(c => real(c, 0.8));
+    for (let i = 0; i < 520; i++) {
+      const x = span(-6.8, 6.8), a = span(-1.5, 1.9), R = ROLL * girth(x) * 0.98, l = span(0.18, 0.55), lift = span(0.02, 0.13), at = (d, k) => { const b = a - d * 1.1, r = R + k; return V(x + d, sag(x + d) + Math.sin(b) * r, Math.cos(b) * r); };
+      rope.push(tube([at(0, -0.02), at(l * 0.5, 0.01), at(l, lift)], span(0.0035, 0.0075), wisp[i % 3], 6));
     }
-    for (const x of [-2.95, 0, 2.95]) for (let i = 0; i < 46; i++) { const a = i * 2.4, r = Math.sqrt(i / 46), k = add(new Group(), new CylinderGeometry(0.014, 0.024, 1.15, 5), strawMat, x + Math.cos(a) * r * 0.2, sag(x) - 0.82, Math.sin(a) * r * 0.2); k.rotation.z = Math.cos(a) * r * 0.17; rope.push(k); }
-    shoot("rope", 1700, 660, rope);
-    const bell = twist(4, u => [V(0, 2.8 - u * 3.5, 0), false, 1], 0.1, 0.105, 3.4, [crimson, white]), gong = [], orb = new Mesh(new SphereGeometry(0.72, 48, 32), brass);
-    orb.position.y = -1.35; gong.push(orb);
-    for (const y of [-1.29, -1.41]) { const k = add(new Group(), new CylinderGeometry(0.745, 0.745, 0.045, 48), brass, 0, y, 0); gong.push(k); }
-    gong.push(add(new Group(), new BoxGeometry(0.07, 0.52, 0.1), black, 0, -1.76, 0.6)); gong[3].rotation.x = 0.55;
-    const hole = add(new Group(), new SphereGeometry(0.1, 16, 12), black, 0, -1.55, 0.66); gong.push(hole, add(new Group(), new CylinderGeometry(0.17, 0.24, 0.16, 24), brass, 0, -0.64, 0));
-    shoot("bell", 460, 1100, [...bell, ...gong]);
+    // กระดาษหนึ่งพับ มีลายเส้นใย ขอบแดง และแผ่นล่างสุดพิมพ์ดอกฮิกันบานะ
+    const washiMap = mark => paint(384, 400, (c, w, h) => {
+      c.fillStyle = "#fffdf8"; c.fillRect(0, 0, w, h); c.lineCap = "round";
+      for (let i = 0; i < 420; i++) { const x = rnd() * w, y = rnd() * h; c.strokeStyle = rnd() < 0.45 ? `rgba(190,166,146,${span(0.08, 0.26)})` : `rgba(255,255,255,${span(0.3, 0.9)})`; c.lineWidth = span(0.5, 1.5); c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + span(-22, 22), y + span(-22, 22), x + span(-46, 46), y + span(-46, 46)); c.stroke(); }
+      c.fillStyle = "#c4121c"; c.fillRect(0, 0, 15, h); c.fillRect(w - 15, 0, 15, h); c.fillStyle = "#e2a24c"; c.fillRect(20, 0, 4, h); c.fillRect(w - 24, 0, 4, h);
+      if (mark) { c.fillStyle = "#c4121c"; c.fillRect(0, h - 15, w, 15); c.fillStyle = "#e2a24c"; c.fillRect(20, h - 24, w - 40, 4); crest(c, w / 2, h * 0.7, 100, "#c4121c"); }
+    });
+    const [plainPaper, lastPaper] = [false, true].map(mark => { const map = washiMap(mark); map.anisotropy = 8; return real(0xf0faff, 0.9, { map, vertexColors: true, side: DoubleSide, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.13 }); });
+    const sheet = (nx, ny, at, dim, material) => {
+      const pos = [], uv = [], col = [], idx = [];
+      for (let b = 0; b <= ny; b++) for (let a = 0; a <= nx; a++) { const u = a / nx, v = b / ny, k = dim(u, v); pos.push(...at(u, v)); uv.push(u, 1 - v); col.push(k, k * (0.88 + 0.12 * k), k * (0.84 + 0.16 * k)); if (a < nx && b < ny) { const q = b * (nx + 1) + a; idx.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2); } }
+      const g = geometry(pos, idx, null, uv); g.setAttribute("color", new BufferAttribute(new Float32Array(col), 3)); g.computeVertexNormals();
+      return new Mesh(g, material);
+    };
+    const silkRed = real(0xc8101c, 0.42, { emissive: 0x3a0206 }), bead = real(0xe8a94e, 0.3, { emissive: 0x4a2606 });
+    // ปมโบ: เชือกแดงพันรอบเชือกฟาง หูสองข้าง ชายสองเส้นปลายลูกปัด
+    const bow = (x, y0, R, size) => {
+      const z = R + 0.12, y = y0 - R * 0.35, all = [];
+      for (const d of [-0.075, 0, 0.075]) all.push(tube(Array.from({ length: 22 }, (_, i) => { const a = 1.9 - i * 0.19; return V(x + d, y0 + Math.sin(a) * (R + 0.035), Math.cos(a) * (R + 0.035)); }), 0.036, silkRed));
+      for (const s of [-1, 1]) for (const k of [0, 0.05]) {
+        all.push(tube([V(x, y, z), V(x + s * 0.2 * size, y + (0.16 + k) * size, z + 0.05), V(x + s * (0.42 + k) * size, y + (0.12 + k) * size, z + 0.02), V(x + s * (0.4 + k) * size, y - (0.08 + k) * size, z), V(x + s * 0.18 * size, y - 0.06 * size, z + 0.04), V(x, y, z + 0.03)], 0.026, silkRed));
+        if (!k) { const e = V(x + s * 0.2 * size, y - 0.78 * size, z + 0.12); all.push(tube([V(x, y, z), V(x + s * 0.09 * size, y - 0.2 * size, z + 0.12), V(x + s * 0.22 * size, y - 0.48 * size, z + 0.14), e], 0.024, silkRed), add(new Group(), new SphereGeometry(0.052, 16, 12), bead, e.x, e.y, e.z)); }
+      }
+      const knot = add(new Group(), new SphereGeometry(0.085, 20, 14), silkRed, x, y, z + 0.04); knot.scale.set(1.25, 0.95, 0.9); all.push(knot);
+      return all;
+    };
+    for (const x of [-4.35, -1.45, 1.45, 4.35]) {
+      const R = ROLL * girth(x), y0 = sag(x), wide = 0.43, high = 0.45, step = 0.33;
+      // สองสายแยกซ้ายขวาจากปมเดียวกัน พับบนทิ้งเงาใส่พับล่าง
+      for (const side of [-1, 1]) for (let n = 0; n < 5; n++) {
+        const top = y0 - R * 0.62 - n * step, left = -0.12 + n * 0.125, z0 = 0.5 - n * 0.075 + (side > 0 ? 0.05 : 0);
+        rope.push(sheet(10, 12, (u, v) => {
+          const px = left + u * wide;
+          return [x + side * px, top - v * high - u * 0.15, z0 + (u - 0.5) * (n % 2 ? -0.05 : 0.05) + v * 0.05 + 0.03 * Math.sin(u * 3.14) + (n === 4 ? 0.1 * v * v : 0)];
+        }, (u, v) => (n ? 1 - 0.6 * Math.exp(-v * 5) : 0.96) * (n % 2 ? 0.8 : 1), n === 4 ? lastPaper : plainPaper));
+      }
+      rope.push(...bow(x, y0, R, 0.92));
+    }
+    // พู่ฟาง มัดคอด้วยเชือกแดง ช่องขวาเว้นไว้ให้กระดิ่ง
+    for (const x of [-2.9, 0]) {
+      const y0 = sag(x) - ROLL * girth(x) + 0.08;
+      for (let i = 0; i < 170; i++) {
+        const a = i * 2.4, r = Math.sqrt(i / 170), c = Math.cos(a) * r, s = Math.sin(a) * r, l = span(1.02, 1.2);
+        rope.push(tube([V(x + c * 0.12, y0, s * 0.12), V(x + c * 0.09, y0 - 0.2, s * 0.09), V(x + c * 0.19, y0 - 0.55, s * 0.19), V(x + c * 0.27 + span(-0.02, 0.02), y0 - l, s * 0.27)], span(0.01, 0.017), wisp[(rnd() * 3) | 0], 10));
+      }
+      for (const d of [0, 0.05, 0.1]) { const k = add(new Group(), new TorusGeometry(0.118, 0.03, 10, 32), silkRed, x, y0 - 0.15 - d, 0); k.rotation.x = Math.PI / 2; rope.push(k); }
+    }
+    const wideSun = [sun.shadow.camera.left, sun.shadow.camera.right];
+    sun.shadow.camera.left = -8; sun.shadow.camera.right = 8; sun.shadow.camera.updateProjectionMatrix();
+    shoot("rope", 2200, 854, rope);
+    [sun.shadow.camera.left, sun.shadow.camera.right] = wideSun; sun.shadow.camera.updateProjectionMatrix();
+    // กระดิ่ง: ทองเหลืองขัดสะท้อนห้องมืดกับโคมไฟ ผ่าร่องด้านล่าง
+    const room = paint(512, 256, (c, w, h) => {
+      const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#6a3a22"); g.addColorStop(0.44, "#4a2014"); g.addColorStop(0.54, "#2a0e0a"); g.addColorStop(1, "#6e3018"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (const [x, y, rx, ry, k] of [[128, 60, 70, 26, "255,236,205"], [40, 96, 18, 40, "255,150,80"], [214, 100, 14, 44, "255,170,100"], [330, 90, 60, 30, "255,60,40"], [128, 178, 80, 12, "240,120,60"]]) { c.save(); c.translate(x, y); c.scale(rx, ry); const q = c.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(${k},1)`); q.addColorStop(0.55, `rgba(${k},.8)`); q.addColorStop(1, `rgba(${k},0)`); c.fillStyle = q; c.fillRect(-1, -1, 2, 2); c.restore(); }
+    });
+    room.mapping = EquirectangularReflectionMapping;
+    const etched = paint(1024, 512, (c, w, h) => { c.fillStyle = "#ffffff"; c.fillRect(0, 0, w, h); for (let i = 0; i < 8; i++) crest(c, (i / 8) * w + w / 16 + 64, h * 0.3, 46, "#7a4a20"); });
+    const metal = (more = {}) => new MeshStandardMaterial({ color: 0xffc862, metalness: 1, roughness: 0.25, envMap: room, envMapIntensity: 3.1, ...more }), gilt = metal(), pit = real(0x0a0304, 0.9);
+    const braid = [[0xc8101c, 0x2a0206], [0xf6ede4, 0x3a302a]].map(([c, e]) => real(c, 0.6, { emissive: e, vertexColors: true, bumpMap: straw, bumpScale: 1.6 }));
+    const gong = twist(4, u => [V(0, 2.8 - u * 3.4, 0), false, 1], 0.1, 0.108, 3.6, braid, (x, y, z) => Math.hypot(x, z) / 0.2);
+    const Y = -1.32, orb = new Mesh(new SphereGeometry(0.74, 96, 64), metal({ map: etched, bumpMap: etched, bumpScale: 2 }));
+    orb.position.y = Y; gong.push(orb);
+    for (const [d, r] of [[0.075, 0.03], [0, 0.046], [-0.075, 0.03]]) { const k = add(new Group(), new TorusGeometry(Math.sqrt(0.74 * 0.74 - d * d) + 0.008, r, 14, 96), gilt, 0, Y + d, 0); k.rotation.x = Math.PI / 2; gong.push(k); }
+    // ร่องโค้งตามผิว ปลายสองข้างเป็นรูกลม
+    const skin = (a, b, r) => V(Math.sin(a) * Math.cos(b) * r, Y + Math.sin(b) * r, Math.cos(a) * Math.cos(b) * r), slit = Array.from({ length: 21 }, (_, i) => -0.62 + (i / 20) * 1.24);
+    gong.push(tube(slit.map(a => skin(a, -0.56, 0.722)), 0.046, gilt, 60), tube(slit.map(a => skin(a, -0.56, 0.742)), 0.036, pit, 60));
+    for (const a of [-0.62, 0.62]) { const p = skin(a, -0.56, 0.735), ring = add(new Group(), new TorusGeometry(0.098, 0.018, 12, 36), gilt, p.x, p.y, p.z), hole = add(new Group(), new SphereGeometry(0.094, 20, 14), pit, p.x, p.y, p.z); ring.lookAt(p.clone().multiplyScalar(2).sub(V(0, Y, 0))); hole.scale.setScalar(0.97); gong.push(ring, hole); }
+    for (const [y, r0, r1, l] of [[-0.6, 0.15, 0.25, 0.1], [-0.52, 0.17, 0.15, 0.08]]) gong.push(add(new Group(), new CylinderGeometry(r0, r1, l, 40), gilt, 0, y, 0));
+    gong.push(add(new Group(), new TorusGeometry(0.13, 0.04, 12, 36), gilt, 0, -0.42, 0));
+    for (let i = 0; i < 3; i++) { const k = add(new Group(), new TorusGeometry(0.2, 0.04, 10, 32), silkRed, 0, -0.3 + i * 0.07, 0); k.rotation.x = Math.PI / 2; gong.push(k); }
+    shoot("bell", 460, 1100, gong);
     renderer.shadowMap.enabled = was;
   };
 

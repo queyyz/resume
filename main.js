@@ -60,7 +60,7 @@ const CUTS = {
   shade: [["parasol", "parasol l", "roll"], ["parasol", "parasol small r", "roll"]],
   cranes: [[20, 66, 0], [12, 72, 0.13], [15, 48, -0.12], [8, 60, 0.2], [9, 64, -0.2], [6, 42, 0.08]].map(([wide, y, lag], i) => [i % 2 ? "crane2" : "crane", "crane", "fly", lag, `--w:${wide}vw;top:${y}vh`]),
   veil: [["veil", "veil l", "part"], ["veil", "veil r", "part"]],
-  shrine: [["rope", "rope", "drop", 0], ["bell", "hang bell", "drop", 0.08, "--x:66vw;--w:10vw;--t:0s"]]
+  shrine: [["rope", "rope", "drop", 0], ["bell", "hang bell", "drop", 0.08, "--x:68.500vw;--w:10vw;--t:0s"]]
 };
 const lit = new Set();
 let plain = keep.get("plain") === "1", scene = null, cuts = null, watch = null, rise = null;
