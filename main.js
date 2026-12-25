@@ -34,10 +34,10 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia
 
 // ฉาก 3D อยู่หลังเนื้อหาทั้งหน้า และอยู่นอก #app เปลี่ยนภาษาแล้วจึงไม่ต้องโหลดใหม่
 const make = (c, html = "") => { const e = document.createElement("div"); e.className = c; e.innerHTML = html; return e; };
-const stage = make("stage", '<img class="tree" src="img/sakura-tree.svg" alt="">'), dimmer = make("dim"), grain = make("grain"), ring = make("ring"), load = make("load", '<b>TANAPOL</b><i></i>');
-for (const e of [grain, ring, load]) e.setAttribute("aria-hidden", "true");
+const stage = make("stage", '<img class="tree" src="img/sakura-tree.svg" alt="">'), dimmer = make("dim"), grain = make("grain"), trail = make("trail", '<svg viewBox="-5 -5.500 10 11"><path d="M0 5C-4.600 2-4.200-3-1.300-5L0-3.300 1.300-5C4.200-3 4.600 2 0 5Z"/><path d="M0 4V0"/></svg>'.repeat(36)), load = make("load", '<b>TANAPOL</b><i></i>');
+for (const e of [grain, trail, load]) e.setAttribute("aria-hidden", "true");
 document.body.prepend(stage, dimmer);
-document.body.append(grain, ring);
+document.body.append(grain, trail);
 // โคมไฟหนึ่งดวงต่อหนึ่งส่วน ลำดับต้องตรงกับหน้าเว็บ ช่องสุดท้ายคือตัวอักษรประดับแนวตั้ง
 const PATH = [["about", "about", "自己紹介"], ["skills", "skills", "技芸"], ["work", D.vr.title, "防火"], ["flame", D.flame.title, "炎"], ["fire", D.fire.title, "救難"], ["more", "more", "余録"], ["edu", "edu", "学び"], ["contact", "contact", "ご縁"]];
 // ภาพฉากหน้าของแต่ละช่วงระหว่างบท: [ภาพใน img/scene, คลาส, ท่าเคลื่อนไหวใน MOVES, จังหวะเหลื่อม, ตำแหน่ง]
@@ -374,20 +374,32 @@ const sound = {
 };
 document.addEventListener("visibilitychange", () => { if (sound.on) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
 
-// กลีบซากุระหมุนตามเมาส์ และการ์ดที่เอียงตามเมาส์
-const spot = { x: 0, y: 0, rx: 0, ry: 0, raf: 0, tilt: null };
-function glide() {
-  spot.rx += (spot.x - spot.rx) * 0.2; spot.ry += (spot.y - spot.ry) * 0.2;
-  ring.style.transform = `translate(${spot.rx}px,${spot.ry}px)`;
-  spot.raf = Math.abs(spot.x - spot.rx) + Math.abs(spot.y - spot.ry) > 0.3 ? requestAnimationFrame(glide) : 0;
+// กลีบซากุระร่วงตามทางที่ลากเมาส์ และการ์ดที่เอียงตามเมาส์
+const spot = { x: NaN, y: 0, gone: 0, next: 0, tilt: null }, TINT = ["#ffc3da", "#ffe3ee", "#ff9fc6"];
+function shed(x, y, push) {
+  const p = trail.children[spot.next++ % trail.children.length], some = (a, b) => a + Math.random() * (b - a);
+  const drop = some(90, 190), sway = some(9, 24) * (Math.random() < 0.5 ? -1 : 1), turn = some(0, 360), spin = some(-200, 200), size = some(13, 21);
+  p.style.width = size + "px"; p.style.fill = TINT[Math.floor(Math.random() * 3)];
+  p.getAnimations().forEach(a => a.cancel());
+  // ร่วงช้าก่อนแล้วค่อยเร็วขึ้น ส่ายซ้ายขวา พลิกตัว แล้วจางหาย
+  p.animate(Array.from({ length: 9 }, (_, i) => {
+    const t = i / 8;
+    return { opacity: t < 0.1 ? 0.5 : t < 0.7 ? 1 : (1 - t) * 3.3,
+      transform: `translate(${x + push * t * (2 - t) + Math.sin(t * 7) * sway}px,${y + drop * (0.35 * t + 0.65 * t * t)}px) rotate(${turn + spin * t}deg) rotateY(${Math.sin(t * 6) * 60}deg)` };
+  }), { duration: some(1700, 2900) });
 }
 const flat = c => { if (c) for (const p of ["--rx", "--ry"]) c.style.setProperty(p, "0deg"); };
 addEventListener("pointermove", e => {
   if (e.pointerType !== "mouse" || plain || calm.matches) return;
+  const dx = e.clientX - spot.x, dy = e.clientY - spot.y, far = Math.hypot(dx, dy);
+  if (far && !root.classList.contains("still")) {
+    // หนึ่งกลีบต่อระยะราว 45px ลากเร็วก็กระจายตามเส้นทาง
+    spot.gone += far;
+    const n = Math.min(4, Math.floor(spot.gone / 45));
+    if (n) spot.gone = 0;
+    for (let i = 1; i <= n; i++) shed(spot.x + dx * i / n + 20 + Math.random() * 14, spot.y + dy * i / n + 24, Math.max(-40, Math.min(40, dx * 0.7)));
+  }
   spot.x = e.clientX; spot.y = e.clientY;
-  ring.classList.add("show");
-  ring.classList.toggle("wide", !!e.target.closest?.("a,button,input,textarea"));
-  if (!spot.raf) spot.raf = requestAnimationFrame(glide);
   const c = e.target.closest?.(".tilt");
   if (c !== spot.tilt) { flat(spot.tilt); spot.tilt = c; }
   if (!c) return;
@@ -395,7 +407,7 @@ addEventListener("pointermove", e => {
   c.style.setProperty("--ry", ((x - 0.5) * 9).toFixed(2) + "deg"); c.style.setProperty("--rx", ((0.5 - y) * 9).toFixed(2) + "deg");
   c.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
 }, { passive: true });
-root.addEventListener("mouseleave", () => ring.classList.remove("show"));
+root.addEventListener("mouseleave", () => { spot.x = NaN; spot.gone = 0; });
 
 // ภาพใหญ่ เลื่อนดูภาพในส่วนเดียวกันได้
 let album = [], shown = 0;
