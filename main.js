@@ -65,6 +65,18 @@ const CUTS = {
 const lit = new Set();
 let plain = keep.get("plain") === "1", scene = null, cuts = null, watch = null, rise = null;
 
+// ไอคอนปุ่ม: กระดิ่งศาลเจ้า กลีบคู่แทนปุ่มหยุด และกลีบเดียวแทนปุ่มเล่น
+const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const label = (id, d, k) => { document.getElementById(id).innerHTML = icon(d) + `<span>${t(k)}</span>`; };
+const ICON = Object.entries({
+  scroll: '<path d="M7 4H18.500V17.500M7 4C5 4 5 7.500 7 7.500H9M7 4C9 4 9 5 9 7.500V18C9 20.500 12 20.500 12 18V17.500H20.500C20.500 19 20 20 18.500 20H10.500M12 8.500H15.500M12 12H15.500"/>',
+  folio: '<path d="M12 6.500C9.500 4.500 6 4.500 3 5V18.500C6 18 9.500 18 12 20C14.500 18 18 18 21 18.500V5C18 4.500 14.500 4.500 12 6.500ZM12 6.500V20"/>',
+  code: '<path d="M8 6.500L2.500 12L8 17.500M16 6.500L21.500 12L16 17.500M13.500 4.500L10.500 19.500"/>',
+  gate: '<path d="M2.500 4.500Q12 7 21.500 4.500M4.500 9.500H19.500M7 6V20.500M17 6V20.500M12 6V9.500"/>',
+  play: '<path d="M6 3.500C9 8.500 15 11 21 12C15 13 9 15.500 6 20.500C5 15 5 9 6 3.500Z" fill="currentColor" stroke="none"/>',
+  back: '<path d="M18 3.500C15 8.500 9 11 3 12C9 13 15 15.500 18 20.500C19 15 19 9 18 3.500Z" fill="currentColor" stroke="none"/>',
+  close: '<path d="M5 5C9 9.500 14.500 15 19 19M19 5C15 9.500 9.500 15 5 19"/>'
+}).reduce((o, [k, d]) => (o[k] = icon(d), o), {});
 function fonts() {
   const f = { zh: "Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@700", ja: "Noto+Sans+JP:wght@400;600;700&family=Noto+Serif+JP:wght@700" }[lang];
   if (!f || document.getElementById("font-" + lang)) return;
@@ -77,7 +89,7 @@ function render() {
   const kept = [...document.querySelectorAll("#mail [name]")].map(f => [f.name, f.value]);
   const v = o => esc(pick(o));
   const list = a => `<ul class="points">${pick(a).map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
-  const code = (u, n) => `<a class="btn" href="${esc(u)}">${t("code")}<span class="sr"> ${esc(n)}</span></a>`;
+  const code = (u, n) => `<a class="btn" href="${esc(u)}">${ICON.code}${t("code")}<span class="sr"> ${esc(n)}</span></a>`;
   const stack = s => `<p class="stack"><b>${t("built")}</b> ${esc(s)}</p>`;
   const file = k => `pdf/Tanapol-Treerattananupap-${k}${lang === "th" ? "-TH" : ""}.pdf`, pdf = file("Resume"), folio = file("Portfolio");
   const other = lang === "th" ? "en" : "th";
@@ -99,7 +111,7 @@ function render() {
 <header><nav aria-label="${t("nav")}">
   <a class="brand" href="#top" aria-label="秋山澪 (Tanapol), ${t("home")}"><svg class="flower" viewBox="-20 -22 40 42" width="40" height="42" aria-hidden="true">${bloom}<path d="M0 0Q1.500 10-1 19.500" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></svg><span aria-hidden="true">${NAME.map(d => `<svg viewBox="4 8 92 88" width="27" height="26"><path d="${d}"/></svg>`).join("")}</span></a>
   <div class="links">${links}</div>
-  <button type="button" class="quick" id="quick" aria-pressed="${plain}">${t(plain ? "full" : "quick")}</button>
+  <button type="button" class="quick" id="quick" aria-pressed="${plain}">${plain ? ICON.gate : ICON.scroll}${t(plain ? "full" : "quick")}</button>
   <div class="lang" role="group" aria-label="${t("langs")}">${langs(true)}</div>
   <button type="button" class="burger" id="burger" aria-haspopup="dialog" aria-label="${t("menu")}"><i></i><i></i></button>
 </nav></header>
@@ -117,7 +129,7 @@ ${open("about", "me")}
     <div class="rise"><p class="alt" lang="${other}">${esc(D.name[other])}</p>
     <p class="position" lang="en">${esc(W.position)}</p>
     <p class="sum">${v(W.summary)}</p><p class="avail">${v(W.period)}</p>
-    <p class="acts"><a class="btn fill" href="#work">${t("seeWork")}</a><a class="btn" href="${pdf}">${t("cv")}</a><a class="btn" href="${folio}">${t("folio")}</a></p>
+    <p class="acts"><a class="btn fill" href="#work">${ICON.gate}${t("seeWork")}</a><a class="btn" href="${pdf}">${ICON.scroll}${t("cv")}</a><a class="btn" href="${folio}">${ICON.folio}${t("folio")}</a></p>
     <ul class="reach"><li>${v(D.city)}</li><li><a href="mailto:${esc(D.email)}">${t("email")}</a></li><li><a href="https://${esc(D.github)}">GitHub</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li></ul></div>
 ${cut("grove")}
 ${open("skills")}${h2(t("skills"))}
@@ -131,7 +143,7 @@ ${open("work")}<p class="quest rise">${t("main")}</p>${h2(esc(D.vr.title))}
   <div class="rise">${list(W.vr.points)}</div>
 ${cut("lamps")}
 ${open("flame", "pair")}<div class="rise">${pic(D.flame.img[0], 1280, 720, D.flame.img[1])}</div>
-  <div><p class="quest rise">${t("side")}</p>${h2(esc(D.flame.title))}<div class="rise"><p class="meta">${v(D.flame.meta)}</p><p class="lead">${v(W.flame.lead)}</p>${list(W.flame.points)}${stack(D.flame.stack)}<p class="acts"><a class="btn fill" href="${esc(D.flame.download)}">${t("play")}</a>${code(D.flame.url, D.flame.title)}</p></div></div>
+  <div><p class="quest rise">${t("side")}</p>${h2(esc(D.flame.title))}<div class="rise"><p class="meta">${v(D.flame.meta)}</p><p class="lead">${v(W.flame.lead)}</p>${list(W.flame.points)}${stack(D.flame.stack)}<p class="acts"><a class="btn fill" href="${esc(D.flame.download)}">${ICON.play}${t("play")}</a>${code(D.flame.url, D.flame.title)}</p></div></div>
 ${cut("shade")}
 ${open("fire", "pair even")}<div><p class="quest rise">${t("side")}</p>${h2(esc(D.fire.title))}<div class="rise"><p class="meta">${v(D.fire.meta)}</p><p class="lead">${v(W.fire.lead)}</p>${stack(D.fire.stack)}<p class="note">${v(D.fire.note)}</p><p class="acts">${code(D.fire.url, D.fire.title)}</p></div></div>
   <div class="phones rise">${D.fire.shots.map(([f, a]) => pic(f, 515, 1145, a)).join("")}</div>
@@ -149,7 +161,7 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
     <p class="wide"><label for="f-subject">${t("fSubject")}</label><input id="f-subject" name="subject" maxlength="150" required></p>
     <p class="wide"><label for="f-message">${t("fMessage")}</label><textarea id="f-message" name="message" rows="6" aria-describedby="f-hint" required></textarea></p>
     <p class="wide hint" id="f-hint">${t("hint")}</p>
-    <div class="wide send"><button class="btn go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button></div>
+    <div class="wide send"><button class="btn fill go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button></div>
     <p class="wide status" role="status"></p>
   </form>
   <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li><li><a href="${pdf}">${t("cv")}</a></li><li><a href="${folio}">${t("folio")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
@@ -157,8 +169,8 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
 </main>
 <nav class="path" aria-label="${t("path")}"><svg class="beam" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><path d="M1 1Q28 8 55 1L53 7Q28 12 3 7Z" fill="#1a070a" stroke="#6e1f22" stroke-width=".6"/><path d="M4 7.500Q28 12.500 52 7.500L51 11Q28 15 5 11Z" fill="#c4121c"/><path d="M25 11h6v6h-6z" fill="#d8973f"/><radialGradient id="glow" cx=".5" cy=".58" r=".62"><stop stop-color="#fff3c9"/><stop offset=".38" stop-color="#ffb45e"/><stop offset="1" stop-color="#d8303f"/></radialGradient></svg>${PATH.map(([id, k]) => `<a href="#${id}" data-to="${id}"><svg viewBox="0 0 32 44" width="27" height="37" aria-hidden="true"><path class="paper" d="M10 9C2.500 13 2.500 27 10 31H22C29.500 27 29.500 13 22 9Z"/><path class="fire" d="M10 9C2.500 13 2.500 27 10 31H22C29.500 27 29.500 13 22 9Z" fill="url(#glow)"/><path class="ribs" d="M6.300 13.500Q16 16 25.700 13.500M4.700 18Q16 20.500 27.300 18M4.700 22.500Q16 25 27.300 22.500M6.300 27Q16 29.500 25.700 27"/><path class="caps" d="M10.500 6h11a1 1 0 0 1 1 1v2.200h-13V7a1 1 0 0 1 1-1ZM9.500 30.800h13V33a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1Z"/><path class="tassel" d="M16 34v2.500M14.600 36.500h2.800l.8 6.500h-4.400Z"/></svg><span>${T[k] ? t(k) : esc(k)}</span></a>`).join("")}</nav>
 <p class="toast" role="status"></p>
-<dialog id="menu" aria-label="${t("menu")}"><button type="button" class="x" data-close>${t("close")}</button><svg class="defs" width="0" height="0" aria-hidden="true"><clipPath id="warp" clipPathUnits="objectBoundingBox"><path d="M.018 .012C.3 .03 .7 .024 .985 .004Q1 .006 .998 .03C.988 .3 .984 .7 .998 .965Q1 .992 .98 .99C.7 .975 .35 .978 .02 .998Q.002 .996 .004 .97C.014 .7 .018 .3 .004 .04Q.002 .014 .018 .012Z"/></clipPath></svg><div class="big">${links}</div><div class="lang" role="group" aria-label="${t("langs")}">${langs(false)}</div></dialog>
-<dialog id="view" aria-label="${t("big")}"><img alt=""><p></p><div><button type="button" class="btn" data-step="-1">${t("prev")}</button><button type="button" class="btn" data-step="1">${t("next")}</button><button type="button" class="btn fill" data-close>${t("close")}</button></div></dialog>`;
+<dialog id="menu" aria-label="${t("menu")}"><button type="button" class="x" data-close>${ICON.close}${t("close")}</button><svg class="defs" width="0" height="0" aria-hidden="true"><clipPath id="warp" clipPathUnits="objectBoundingBox"><path d="M.018 .012C.3 .03 .7 .024 .985 .004Q1 .006 .998 .03C.988 .3 .984 .7 .998 .965Q1 .992 .98 .99C.7 .975 .35 .978 .02 .998Q.002 .996 .004 .97C.014 .7 .018 .3 .004 .04Q.002 .014 .018 .012Z"/></clipPath></svg><div class="big">${links}</div><div class="lang" role="group" aria-label="${t("langs")}">${langs(false)}</div></dialog>
+<dialog id="view" aria-label="${t("big")}"><img alt=""><p></p><div><button type="button" class="btn" data-step="-1">${ICON.back}${t("prev")}</button><button type="button" class="btn" data-step="1">${t("next")}${ICON.play}</button><button type="button" class="btn fill" data-close>${ICON.close}${t("close")}</button></div></dialog>`;
   const form = document.getElementById("mail");
   for (const [n, x] of kept) form.elements[n].value = x;
   dress();
@@ -169,8 +181,6 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
 // ภาพฉากหน้าขึ้นเมื่อฉาก 3D พร้อม ภาพระหว่างบทโหลดตอนใกล้ถึง (ดู scrolled)
 function wear(i) { i.src = cuts[i.dataset.cut] || `img/scene/${i.dataset.cut}.webp`; i.hidden = false; }
 function dress() { if (cuts) document.querySelectorAll("[data-cut]:not(.cut)").forEach(wear); }
-// ไอคอนปุ่ม: กระดิ่งศาลเจ้า กลีบคู่แทนปุ่มหยุด และกลีบเดียวแทนปุ่มเล่น
-const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`, label = (id, d, k) => { document.getElementById(id).innerHTML = icon(d) + `<span>${t(k)}</span>`; };
 const BELL = '<path d="M12 2.500v2.500M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14ZM5.200 11.200H18.800M9 15.400H15"/>';
 function toys() {
   if (!scene) return;
