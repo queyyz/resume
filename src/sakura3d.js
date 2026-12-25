@@ -1,10 +1,10 @@
-// ฉากทางเดินศาลเจ้าซากุระกลางคืน (three.js) กล้องเดินไปตามการเลื่อนหน้า
+// ฉากทางเดินศาลเจ้ากลางทุ่งดอกฮิกันบานะใต้พระจันทร์สีเลือด (three.js) กล้องเดินไปตามการเลื่อนหน้า
 // แก้ไฟล์นี้แล้วสร้าง sakura3d.js ใหม่ ในโฟลเดอร์ resume:
 //   npm i --no-save three@0.188.0 esbuild
 //   npx esbuild src/sakura3d.js --bundle --minify --format=iife --outfile=sakura3d.js
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group, HalfFloatType, HemisphereLight,
-  InstancedMesh, LatheGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, PCFShadowMap, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TubeGeometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget
+  InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, PCFShadowMap, RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TubeGeometry, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget
 } from "three";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
@@ -70,7 +70,7 @@ function grow(from, dir, len, r, depth, out, clumps) {
   }
 }
 
-// กลีบเดียว ปลายมีรอยหยักแบบซากุระ
+// กลีบใบเล็กของต้นไม้แดง
 const PETAL = [[0, 0], [0.3, 0.34], [0.36, 0.72], [0.16, 1], [0, 0.86], [-0.16, 1], [-0.36, 0.72], [-0.3, 0.34]];
 const KITE = [[0, 0], [0.34, 0.6], [0, 0.95], [-0.34, 0.6]]; // กลีบแบบหยาบ สำหรับต้นที่อยู่ไกล
 function flower(petals, size, shape = PETAL) {
@@ -89,6 +89,77 @@ function geometry(pos, idx, nor, uv) {
   if (uv) g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
   g.setIndex(idx);
   return g;
+}
+
+// ฮิกันบานะหนึ่งช่อ: ดอกย่อยแผ่ออกรอบก้าน กลีบแคบม้วนกลับหลัง เกสรยาวโค้งขึ้น
+// cols > 1 ให้กลีบมีร่องกลางและขอบหยิกเป็นคลื่น สำหรับดอกที่เห็นใกล้
+const DEEP = new Color(0x7a0510), BLOOD = new Color(0xe0111a), LIT = new Color(0xff5a46), POLLEN = new Color(0xffc070), UP = new Vector3(0, 1, 0);
+function lily(out, M, { florets = 8, petals = 6, segs = 4, cols = 1, whiskers = 5, wsegs = 3, R = 0.3, thin = 0.011 }) {
+  const P = new Vector3(), d = new Vector3(), u = new Vector3(), v = new Vector3(), e = new Vector3(), b = new Vector3(), n = new Vector3(), c = new Color(), dir = new Vector3(), q = new Vector3();
+  const put = (x, y, z, k) => { P.set(x, y, z).applyMatrix4(M); out.pos.push(P.x, P.y, P.z); out.col.push(k.r, k.g, k.b); return out.pos.length / 3 - 1; };
+  const turn = rnd() * 6.28;
+  for (let f = 0; f < florets; f++) {
+    const a = turn + (f / florets) * 6.283 + span(-0.12, 0.12), lift = 0.02 + 0.5 * (f % 2) + span(-0.1, 0.1);
+    d.set(Math.cos(a) * Math.cos(lift), Math.sin(lift), Math.sin(a) * Math.cos(lift));
+    u.crossVectors(d, UP).normalize(); v.crossVectors(d, u);
+    const twist = rnd() * 6.28;
+    for (let p = 0; p < petals; p++) {
+      const w = twist + (p / petals) * 6.283 + span(-0.1, 0.1), L = R * span(1.2, 1.45), curl = span(2.2, 3.1), k0 = rnd() * 9;
+      e.copy(u).multiplyScalar(Math.cos(w)).addScaledVector(v, Math.sin(w)); b.crossVectors(d, e);
+      q.copy(d).multiplyScalar(R * 0.2);
+      let row = 0;
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs, th = 0.42 + Math.pow(t, 1.9) * curl, wide = R * 0.068 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, 0.16 + 0.84 * t))), 0.7);
+        n.copy(e).multiplyScalar(Math.cos(th)).addScaledVector(d, -Math.sin(th));
+        for (let j = 0; j <= cols; j++) {
+          const s = (j / cols) * 2 - 1, off = cols > 1 ? R * (0.03 * s * s + 0.022 * Math.abs(s) * Math.sin(t * 24 + k0 + s)) : 0;
+          t < 0.45 ? c.copy(DEEP).lerp(BLOOD, t / 0.45) : c.copy(BLOOD).lerp(LIT, (t - 0.45) * 1.1);
+          if (cols > 1) c.lerp(LIT, 0.3 * s * s).multiplyScalar(0.82 + 0.18 * Math.abs(s));
+          const at = put(q.x + b.x * s * wide + n.x * off, q.y + b.y * s * wide + n.y * off, q.z + b.z * s * wide + n.z * off, c);
+          if (!j) row = at;
+        }
+        if (i < segs) { for (let j = 0; j < cols; j++) { const k = row + j, m = k + cols + 1; out.idx.push(k, k + 1, m, k + 1, m + 1, m); } }
+        q.addScaledVector(d, Math.cos(th) * L / segs).addScaledVector(e, Math.sin(th) * L / segs);
+      }
+    }
+    for (let p = 0; p < whiskers; p++) {
+      const w = twist + ((p + 0.5) / whiskers) * 6.283, L = R * span(1.7, 2.2), half = R * thin;
+      e.copy(u).multiplyScalar(Math.cos(w)).addScaledVector(v, Math.sin(w));
+      q.copy(d).multiplyScalar(R * 0.2);
+      let last = 0;
+      for (let i = 0; i <= wsegs; i++) {
+        const t = i / wsegs;
+        dir.copy(d).multiplyScalar(1 - 0.35 * t).addScaledVector(e, 0.3).addScaledVector(UP, t * t * 1.5).normalize();
+        b.crossVectors(dir, i % 2 && cols > 1 ? d : e).normalize();
+        c.copy(BLOOD).lerp(LIT, t);
+        const k = put(q.x - b.x * half, q.y - b.y * half, q.z - b.z * half, c); put(q.x + b.x * half, q.y + b.y * half, q.z + b.z * half, c);
+        if (i) out.idx.push(last, last + 1, k, last + 1, k + 1, k);
+        last = k;
+        if (i < wsegs) q.addScaledVector(dir, L / wsegs);
+      }
+      const z = R * 0.034, k = put(q.x - z, q.y, q.z, POLLEN); put(q.x + z, q.y, q.z, POLLEN); put(q.x, q.y + z * 0.8, q.z + z, POLLEN); put(q.x, q.y - z * 0.5, q.z - z, POLLEN);
+      out.idx.push(k, k + 1, k + 2, k, k + 3, k + 1);
+    }
+  }
+}
+// ทั้งต้นสูงหนึ่งหน่วยสำหรับทุ่งดอก
+function plant(opt) {
+  const out = { pos: [], col: [], idx: [] }, low = new Color(0x0c120b), high = new Color(0x3d3a1c);
+  for (const [x, z] of [[1, 0], [0, 1]]) for (let i = 0; i <= 3; i++) {
+    const t = i / 3, w = 0.014 - 0.004 * t, bend = 0.05 * Math.sin(t * 3.14), c = low.clone().lerp(high, t), b = out.pos.length / 3;
+    out.pos.push(bend - x * w, t, -z * w, bend + x * w, t, z * w); out.col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    if (i < 3) out.idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+  }
+  lily(out, new Matrix4().makeTranslation(0, 1, 0), opt);
+  const g = geometry(out.pos, out.idx);
+  g.setAttribute("color", new BufferAttribute(new Float32Array(out.col), 3));
+  return g;
+}
+// กลีบที่หลุดลอย: แคบ ยาว ม้วนงอ
+function ribbon(long, wide) {
+  const pos = [], idx = [];
+  for (let i = 0; i <= 5; i++) { const t = i / 5, a = t * 2.4, w = wide * Math.pow(Math.sin(Math.PI * Math.min(1, 0.1 + 0.9 * t)), 0.7); pos.push(-w, Math.sin(a) * long * 0.42, (1 - Math.cos(a)) * long * 0.42, w, Math.sin(a) * long * 0.42, (1 - Math.cos(a)) * long * 0.42); if (i < 5) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
+  return geometry(pos, idx);
 }
 
 // คานขอบมนที่แอ่นได้: กวาดหน้าตัดไปตามแกน x มุมของหน้าตัดถูกลบให้มนสองรอบ
@@ -123,16 +194,16 @@ function start() {
   const few = small.matches;
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   const canvas = renderer.domElement, scene = new Scene(), camera = new PerspectiveCamera(45, 1, 0.1, 220);
-  const o = new Object3D(), tint = new Color(), FOG = 0x35102a;
+  const o = new Object3D(), tint = new Color(), FOG = 0x1d0407;
   scene.fog = new Fog(FOG, 16, 80);
   scene.background = paint(4, 512, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#07030a"); g.addColorStop(0.3, "#1a0716"); g.addColorStop(0.56, "#4a1636"); g.addColorStop(0.7, "#35102a"); g.addColorStop(1, "#35102a");
+    g.addColorStop(0, "#030102"); g.addColorStop(0.3, "#0d0204"); g.addColorStop(0.56, "#47060b"); g.addColorStop(0.7, "#1d0407"); g.addColorStop(1, "#1d0407");
     c.fillStyle = g; c.fillRect(0, 0, w, h);
   });
-  const sky = new HemisphereLight(0xffc4dc, 0x32101f, 1.5);
+  const sky = new HemisphereLight(0xffa79a, 0x1c0507, 1.35);
   scene.add(sky);
-  const key = new DirectionalLight(0xffd9e8, 2.2);
+  const key = new DirectionalLight(0xffc2b0, 2.1);
   key.position.set(4, 9, 8);
   scene.add(key);
   // เงาคำนวณครั้งเดียวเพราะของในฉากไม่ขยับ จอเล็กใช้เฉพาะเงาวาดใต้ฐาน
@@ -146,7 +217,7 @@ function start() {
     scene.add(key.target);
     Object.assign(key.shadow.camera, { left: -17, right: 17, top: 17, bottom: -13, near: 1, far: 45 });
   }
-  // ผิวนุ่ม: ขอบวัตถุรับแสงจันทร์สีชมพู และโคนที่ติดพื้นค่อย ๆ มืดลง
+  // ผิวนุ่ม: ขอบวัตถุรับแสงจันทร์สีเลือด และโคนที่ติดพื้นค่อย ๆ มืดลง
   const wind = { now: { value: 0 }, blow: { value: 0 } };
   const mat = (color, { rim = 0.32, ground = 0, ...more } = {}) => {
     const m = new MeshLambertMaterial({ color, ...more });
@@ -160,7 +231,7 @@ function start() {
         tallness = (modelMatrix * onEarth).y;`);
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float tallness;\nuniform float rim, ground;").replace("#include <opaque_fragment>", `
         float edge = pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.6);
-        outgoingLight += vec3(1., .42, .62) * edge * rim;
+        outgoingLight += vec3(1., .16, .1) * edge * rim;
         if (ground > 0.) outgoingLight *= mix(.34, 1., smoothstep(-.1, ground, tallness));
         #include <opaque_fragment>`);
     };
@@ -188,11 +259,11 @@ function start() {
     return m;
   };
   const tile = (t, x = 1, y = 1) => { t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(x, y); t.anisotropy = 4; return t; };
-  // ผิววัสดุ: หินมีตะไคร่ ไม้ลงรัก เปลือกซากุระ
+  // ผิววัสดุ: หินมีตะไคร่ ไม้ลงรัก เปลือกไม้
   const stoneMap = tile(paint(256, 256, (c, w) => {
     c.fillStyle = "#dcd6da"; c.fillRect(0, 0, w, w);
     const blot = (n, a, b, rgb, k) => { for (let i = 0; i < n; i++) { const x = rnd() * w, y = rnd() * w, r = span(a, b); for (const dx of [-w, 0, w]) for (const dy of [-w, 0, w]) { const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); g.addColorStop(0, `rgba(${rgb},${k})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x + dx - r, y + dy - r, r * 2, r * 2); } } };
-    blot(22, 24, 70, "120,96,122", 0.34); blot(20, 20, 60, "255,250,252", 0.4); blot(14, 10, 34, "104,124,88", 0.42);
+    blot(22, 24, 70, "92,74,78", 0.4); blot(20, 20, 60, "255,250,252", 0.4); blot(14, 10, 34, "104,124,88", 0.42);
     for (let i = 0; i < 2600; i++) { c.fillStyle = rnd() < 0.5 ? `rgba(70,50,72,${span(0.05, 0.28)})` : `rgba(255,250,255,${span(0.05, 0.3)})`; const d = span(0.6, 2.4); c.fillRect(rnd() * w, rnd() * w, d, d); }
   }));
   const lacquer = tile(paint(256, 256, (c, w) => {
@@ -201,7 +272,7 @@ function start() {
     for (let i = 0; i < 120; i++) { c.fillStyle = `rgba(80,10,30,${span(0.05, 0.2)})`; c.fillRect(rnd() * w, rnd() * w, 1, span(10, 60)); }
   }));
   const barkMap = tile(paint(256, 256, (c, w) => {
-    c.fillStyle = "#c9b2b6"; c.fillRect(0, 0, w, w);
+    c.fillStyle = "#b8a6a4"; c.fillRect(0, 0, w, w);
     for (let i = 0; i < 420; i++) { c.fillStyle = rnd() < 0.6 ? `rgba(56,24,40,${span(0.04, 0.2)})` : `rgba(255,226,230,${span(0.06, 0.24)})`; c.beginPath(); c.ellipse(rnd() * w, rnd() * w, span(4, 20), span(1, 4), span(-0.2, 0.2), 0, 7); c.fill(); }
     for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(40,14,28,${span(0.1, 0.3)})`; c.fillRect(rnd() * w, rnd() * w, span(1, 3), span(16, 70)); }
   }));
@@ -227,18 +298,18 @@ function start() {
   scene.add(far);
   far.add(moon);
   moon.position.set(3, 21, -110);
-  const aura = halo(0xff5f98, 86, 0.75);
+  const aura = halo(0xff1c12, 104, 0.8);
   aura.position.z = -18;
   moon.add(aura);
-  add(moon, new CircleGeometry(13, 64), new MeshBasicMaterial({ fog: false, map: paint(512, 512, (c, w) => {
-    c.fillStyle = "#ffc3d8"; c.fillRect(0, 0, w, w);
+  add(moon, new CircleGeometry(15.5, 72), new MeshBasicMaterial({ fog: false, map: paint(512, 512, (c, w) => {
+    c.fillStyle = "#e01f1a"; c.fillRect(0, 0, w, w);
     for (let i = 0; i < 90; i++) {
       const x = rnd() * w, y = rnd() * w, r = span(12, 90), g = c.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(214,92,140,${span(0.08, 0.3)})`); g.addColorStop(1, "rgba(214,92,140,0)");
+      g.addColorStop(0, `rgba(${i % 4 ? "96,4,10" : "255,84,60"},${span(0.08, 0.32)})`); g.addColorStop(1, `rgba(${i % 4 ? "96,4,10" : "255,84,60"},0)`);
       c.fillStyle = g; c.fillRect(0, 0, w, w);
     }
   }) }), 0, 0, 1);
-  [[-118, 17, 0x35102a, 3], [-100, 10, 0x270a1e, 9]].forEach(([z, high, color, k]) => {
+  [[-118, 17, 0x240508, 3], [-100, 10, 0x120305, 9]].forEach(([z, high, color, k]) => {
     const pos = [], idx = [], n = 80;
     for (let i = 0; i <= n; i++) {
       const x = -150 + (300 * i) / n, y = 3 + high * (0.45 + 0.3 * Math.sin(i * 0.21 + k) + 0.18 * Math.sin(i * 0.53 + k * 2) + 0.07 * rnd());
@@ -253,7 +324,7 @@ function start() {
   for (let i = 0; i < 260; i++) starPos.push(span(-120, 120), span(14, 90), -119);
   const starGeo = new BufferGeometry();
   starGeo.setAttribute("position", new BufferAttribute(new Float32Array(starPos), 3));
-  far.add(new Points(starGeo, new PointsMaterial({ map: glow, color: 0xffd6e6, size: 1.1, transparent: true, opacity: 0.75, depthWrite: false, fog: false })));
+  far.add(new Points(starGeo, new PointsMaterial({ map: glow, color: 0xffb8a4, size: 1.1, transparent: true, opacity: 0.75, depthWrite: false, fog: false })));
 
   // เนินหญ้าสองข้างทางตรงหน้าแรก บังฐานของตัวอักษรใหญ่
   const hill = (x, z) => {
@@ -261,7 +332,7 @@ function start() {
     return e * e * (3 - 2 * e) * Math.exp(-Math.pow((z - 7) / 2.3, 2)) * (x < 0 ? 1.6 : 1) * (0.82 + 0.18 * Math.sin(x * 1.1 + 1));
   };
   // พื้น ทางเดินหิน และกลีบที่ร่วงแล้ว
-  const floor = add(scene, new PlaneGeometry(260, 200), mat(0x1d1219, { rim: 0 }), 0, 0, -60);
+  const floor = add(scene, new PlaneGeometry(260, 200), mat(0x120708, { rim: 0 }), 0, 0, -60);
   floor.rotation.x = -Math.PI / 2;
   const paving = stoneMap.clone();
   paving.repeat.set(1.5, 0.5);
@@ -274,11 +345,11 @@ function start() {
     o.scale.set(b - a, 1, 1);
     o.updateMatrix();
     slabs.setMatrixAt(i, o.matrix);
-    slabs.setColorAt(i, tint.setHex(0x8d6c82).multiplyScalar(span(0.78, 1.12)));
+    slabs.setColorAt(i, tint.setHex(0x6f5f60).multiplyScalar(span(0.78, 1.12)));
   }
   scene.add(slabs);
-  const one = flower(1, 0.13), petalMat = new MeshBasicMaterial({ side: DoubleSide }), LITTER = few ? 700 : 1700, litter = new InstancedMesh(one, petalMat, LITTER);
-  const dark = new Color(0xb23c74), mid = new Color(0xf58fba), pale = new Color(0xffe3ee);
+  const one = ribbon(0.3, 0.024), petalMat = new MeshBasicMaterial({ side: DoubleSide }), LITTER = few ? 700 : 1700, litter = new InstancedMesh(one, petalMat, LITTER);
+  const dark = new Color(0x4a0308), mid = new Color(0xa50a14), pale = new Color(0xf0342a);
   for (let i = 0; i < LITTER; i++) {
     const x = bell() * 9;
     o.position.set(x, Math.abs(x) < 1.75 ? 0.12 : 0.03, span(-58, 12));
@@ -293,14 +364,14 @@ function start() {
   mound.rotateX(-Math.PI / 2);
   for (let i = 0; i < mp.count; i++) mp.setY(i, hill(mp.getX(i), mp.getZ(i) + 7) - 0.03);
   mound.computeVertexNormals();
-  add(scene, mound, mat(0x20241c, { rim: 0 }), 0, 0, 7);
+  add(scene, mound, mat(0x0f0c09, { rim: 0 }), 0, 0, 7);
   // ใบหญ้าโคนเข้มปลายสว่าง
   const BLADE = [[0, 0.021, 0, 0.2], [0.36, 0.019, 0.035, 0.52], [0.7, 0.012, 0.14, 0.92]], bp = [], bc = [];
   for (const [y, half, z, lum] of BLADE) for (const k of [-1, 1]) { bp.push(half * k, y, z); bc.push(lum, lum, lum); }
   bp.push(0, 1, 0.3); bc.push(1.5, 1.42, 1.4);
   const bladeGeo = geometry(bp, [0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4, 4, 5, 6]);
   bladeGeo.setAttribute("color", new BufferAttribute(new Float32Array(bc), 3));
-  const bladeMat = sway(new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }), 0.075, true), moss = new Color(0x2f3f3a), straw = new Color(0x74866a), blush = new Color(0xb06f86), warm = new Color(0xc98a62);
+  const bladeMat = sway(new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }), 0.075, true), moss = new Color(0x161a14), straw = new Color(0x3d4028), blush = new Color(0x7a1a18), warm = new Color(0xb8622e);
   const HILL = few ? 5000 : 13500, turf = new InstancedMesh(bladeGeo, bladeMat, HILL);
   for (let i = 0; i < HILL; i++) {
     const side = rnd() < 0.5 ? -1 : 1, x = side * (1.95 + Math.pow(rnd(), 1.25) * 11), z = span(3.4, 10.6);
@@ -326,10 +397,36 @@ function start() {
     grass.setColorAt(i, tint.copy(moss).lerp(rnd() < 0.7 ? straw : blush, rnd() * 0.5));
   }
   scene.add(grass);
+  // ทุ่งฮิกันบานะ: ริมทางใช้ดอกละเอียด ไกลออกไปใช้ดอกหยาบ แบ่งเป็นช่วงตามทางเดิน ช่วงที่เดินผ่านแล้วไม่ต้องวาด
+  const lilyMat = sway(new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }), 0.06, true), fields = [];
+  const taken = (x, z) => { for (let i = 0; i < 8; i++) if (Math.hypot(Math.abs(x) - 2.75, z - 4.6 + i * 6.3) < 0.62) return true; return Math.hypot(Math.abs(x) - 2.6, z) < 0.6 || [0, 1, 2, 3, 4, 5].some(i => Math.hypot(Math.abs(x) - 2.47, z + 9 + i * 6.6) < 0.5); };
+  const sow = (geo, many, z0, z1, x0, x1, pow, s0, s1) => {
+    const n = Math.round(many), m = new InstancedMesh(geo, lilyMat, n);
+    for (let i = 0; i < n; i++) {
+      let x, z, t = 0;
+      do { x = (rnd() < 0.5 ? -1 : 1) * (x0 + Math.pow(rnd(), pow) * (x1 - x0)); z = span(z0, z1); } while (t++ < 12 && (taken(x, z) || Math.sin(x * 1.3 + z * 0.9) + Math.sin(x * 0.6 - z * 1.4) + span(-1.1, 1.1) < -0.35));
+      const s = span(s0, s1);
+      o.position.set(x, hill(x, z) - 0.04, z);
+      o.rotation.set(span(-0.16, 0.16), rnd() * 6.28, span(-0.16, 0.16));
+      o.scale.setScalar(s);
+      o.updateMatrix();
+      m.setMatrixAt(i, o.matrix);
+      tint.setScalar(span(0.5, 1.05) * (1 - 0.35 * Math.min(1, Math.max(0, (Math.abs(x) - 4) / 9))));
+      const lampGlow = Math.exp(-((Math.abs(x) - 2.75) ** 2 + (z - 4.6) ** 2) / 1.6);
+      m.setColorAt(i, tint.lerp(warm.clone().setRGB(1.3, 0.8, 0.6), 0.6 * lampGlow));
+    }
+    scene.add(m);
+    fields.push(m);
+  };
+  const fine = [0, 1, 2].map(() => plant({ florets: 7, petals: 6, segs: few ? 4 : 6, whiskers: 5, wsegs: 3, R: 0.24 })), coarse = plant({ florets: 6, petals: 5, segs: 3, whiskers: 2, wsegs: 2, R: 0.26, thin: 0.02 }), K = few ? 0.36 : 1;
+  sow(fine[0], 150 * K, 5.6, 10.4, 2, 7.5, 1.1, 0.5, 0.8);
+  sow(fine[1], 190 * K, 2.6, 6, 1.95, 9, 1.2, 0.55, 0.9);
+  for (let i = 0; i < 4; i++) sow(fine[i % 3], 90 * K, 1.5 - (i + 1) * 14, 1.5 - i * 14, 1.9, 4.6, 1.3, 0.6, 1);
+  for (let i = 0; i < 4; i++) sow(coarse, 620 * K, 3 - (i + 1) * 15, 3 - i * 15, 2.6, i ? 17 : 14, 1.1, 0.6, 1.05);
 
-  const stone = mat(0x9a7490, { map: stoneMap, bumpMap: stoneMap, bumpScale: 1.4, ground: 0.5 }), rock = stone, blots = [];
+  const stone = mat(0x7f6f70, { map: stoneMap, bumpMap: stoneMap, bumpScale: 1.4, ground: 0.5 }), rock = stone, blots = [];
   // เสาโทริอิ
-  const red = mat(0xd2324f, { map: lacquer }), ink = mat(0x35162a), gold = mat(0xe8b06a), post3 = mat(0xd2324f, { map: lacquer, ground: 1.3 });
+  const red = mat(0xc4141c, { map: lacquer }), ink = mat(0x170a0c), gold = mat(0xe8a95a), post3 = mat(0xc4141c, { map: lacquer, ground: 1.3 });
   const post = turned([[0.262, 0], [0.262, 0.6], [0.256, 1.6], [0.242, 2.8], [0.214, 3.9], [0.206, 4.2]]);
   const foot = turned([[0.31, -0.1], [0.325, 0.02], [0.315, 0.3], [0.3, 0.52], [0.268, 0.58], [0.25, 0.585]]), base = turned([[0.5, -0.1], [0.5, 0.02], [0.45, 0.1], [0.32, 0.135], [0, 0.14]]);
   const collar = turned([[0.2, 0], [0.275, 0.015], [0.29, 0.06], [0.275, 0.105], [0.2, 0.12]]);
@@ -338,11 +435,11 @@ function start() {
   const kasagi = rail([[-0.12, -0.27], [0.06, -0.34], [0.2, 0], [0.06, 0.34], [-0.12, 0.27]], 7.1, 0.38, 0.03);
   const sign = paint(160, 224, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, "#f3cd86"); g.addColorStop(0.5, "#d89a4c"); g.addColorStop(1, "#a8652f");
+    g.addColorStop(0, "#2a0a0d"); g.addColorStop(0.5, "#16060a"); g.addColorStop(1, "#0b0305");
     c.fillStyle = g; c.fillRect(0, 0, w, h);
-    c.strokeStyle = "rgba(74,20,24,.75)"; c.lineWidth = 4; c.strokeRect(13, 13, w - 26, h - 26);
-    c.fillStyle = "#4a1420"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '700 84px "Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif';
-    c.fillText("桜", w / 2, 72); c.fillText("道", w / 2, 156);
+    c.strokeStyle = "#d8973f"; c.lineWidth = 4; c.strokeRect(13, 13, w - 26, h - 26);
+    c.fillStyle = "#ff4a3a"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '700 84px "Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",serif';
+    c.fillText("彼", w / 2, 72); c.fillText("岸", w / 2, 156);
   });
   const face = new PlaneGeometry(0.42, 0.58), faceMat = mat(0xffffff, { map: sign, rim: 0.1 });
   const inkParts = join([[foot, -2.32, 0, 0], [foot, 2.32, 0, 0], [kasagi, 0, 4.56, 0], [slab(0.58, 0.76, 0.12, 0.05), 0, 3.82, 0.1, 0.1]]);
@@ -405,10 +502,10 @@ function start() {
     return g;
   };
   for (let i = 0; i < PAIRS; i++) {
-    const fire = new MeshBasicMaterial({ color: 0x3a1626, map: shoji }), lights = [], pools = [];
+    const fire = new MeshBasicMaterial({ color: 0x2a0a0c, map: shoji }), lights = [], pools = [];
     for (const x of [-2.75, 2.75]) {
       const g = lantern(fire);
-      const h = halo(0xff9a52, 4.4, 0);
+      const h = halo(0xff6434, 4, 0);
       h.position.y = 1.4;
       g.add(h);
       lights.push(h.material);
@@ -417,7 +514,7 @@ function start() {
       scene.add(g);
       blots.push([x, g.position.y + 0.05, g.position.z, 1.9]);
       // แสงอุ่นที่ตกบนพื้นทางเดิน
-      const pool = add(scene, new PlaneGeometry(5.4, 5.4), new MeshBasicMaterial({ map: glow, color: 0xff8238, opacity: 0, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false }), x * 0.8, 0.15, g.position.z + 0.3);
+      const pool = add(scene, new PlaneGeometry(5.4, 5.4), new MeshBasicMaterial({ map: glow, color: 0xff4a24, opacity: 0, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false }), x * 0.8, 0.15, g.position.z + 0.3);
       pool.rotation.x = -Math.PI / 2;
       pools.push(pool.material);
     }
@@ -426,14 +523,14 @@ function start() {
 
   // ศาลเจ้าปลายทาง
   // กระเบื้องลอนซ้อนเป็นชั้น เงาใต้ขอบแต่ละแผ่น
-  const shrine = new Group(), wall = mat(0x5f2338, { map: lacquer }), tiles = paint(64, 64, (c, w, h) => {
+  const shrine = new Group(), wall = mat(0x3d0d12, { map: lacquer }), tiles = paint(64, 64, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, "#38203a"); g.addColorStop(0.2, "#6b4468"); g.addColorStop(0.46, "#a779a0"); g.addColorStop(0.74, "#6b4468"); g.addColorStop(1, "#38203a");
+    g.addColorStop(0, "#100608"); g.addColorStop(0.2, "#2c1518"); g.addColorStop(0.46, "#6a3a3c"); g.addColorStop(0.74, "#2c1518"); g.addColorStop(1, "#100608");
     c.fillStyle = g; c.fillRect(0, 0, w, h);
     const d = c.createLinearGradient(0, 0, 0, h);
-    d.addColorStop(0, "rgba(255,214,236,.22)"); d.addColorStop(0.3, "rgba(255,214,236,0)"); d.addColorStop(0.72, "rgba(20,6,22,0)"); d.addColorStop(1, "rgba(20,6,22,.62)");
+    d.addColorStop(0, "rgba(255,150,130,.2)"); d.addColorStop(0.3, "rgba(255,150,130,0)"); d.addColorStop(0.72, "rgba(20,6,22,0)"); d.addColorStop(1, "rgba(20,6,22,.62)");
     c.fillStyle = d; c.fillRect(0, 0, w, h);
-  }), roofMat = mat(0xffffff, { side: DoubleSide, map: tiles, rim: 0.4 }), ridge = mat(0x6a4664, { rim: 0.45 });
+  }), roofMat = mat(0xffffff, { side: DoubleSide, map: tiles, rim: 0.4 }), ridge = mat(0x2b1518, { rim: 0.45 });
   const lamplit = paint(128, 128, (c, w) => { const g = c.createRadialGradient(64, 82, 6, 64, 74, 92); g.addColorStop(0, "#fff6dc"); g.addColorStop(0.5, "#ffcf94"); g.addColorStop(1, "#b5633c"); c.fillStyle = g; c.fillRect(0, 0, w, w); });
   const paper = new MeshBasicMaterial({ color: 0xffd9a8, map: lamplit, fog: false }), redBits = [], wallBits = [], ridgeBits = [], stoneBits = [];
   const roof = (w, d, h, y) => {
@@ -480,15 +577,15 @@ function start() {
   add(shrine, join(redBits), red, 0, 0, 0);
   add(shrine, join(wallBits), wall, 0, 0, 0);
   add(shrine, join(ridgeBits), ridge, 0, 0, 0);
-  add(shrine, join(stoneBits), mat(0x9a7490, { map: stoneMap }), 0, 0, 0);
+  add(shrine, join(stoneBits), mat(0x6f5f61, { map: stoneMap }), 0, 0, 0);
   tiles.wrapS = tiles.wrapT = RepeatWrapping;
-  const hearth = halo(0xff8a4a, 17, 0.4);
+  const hearth = halo(0xff4a2a, 17, 0.4);
   hearth.position.set(0, 3, 5);
   shrine.add(hearth);
   shrine.position.z = -63;
   scene.add(shrine);
 
-  // ต้นซากุระ ใช้รูปทรงร่วมกันทั้งสวน
+  // ต้นไม้ดำใบแดงเลือด ใช้รูปทรงร่วมกันทั้งสวน
   const wood = { pos: [], nor: [], idx: [], uv: [] }, clumps = [];
   const trunk = new CatmullRomCurve3([new Vector3(0, -0.3, 0), new Vector3(0.22, 0.7, 0.05), new Vector3(-0.08, 1.5, 0), new Vector3(0.12, 2.1, 0)]);
   limb(trunk, 0.4, 0.25, wood, 0.95);
@@ -498,23 +595,23 @@ function start() {
     grow(trunk.getPointAt(span(0.86, 1)), dir, span(1.15, 1.4), 0.19, 2, wood, clumps);
   }
   grow(trunk.getPointAt(1), new Vector3(0.08, 1, 0).normalize(), 1.1, 0.2, 2, wood, clumps);
-  const woodGeo = geometry(wood.pos, wood.idx, wood.nor, wood.uv), woodMat = mat(0x8a5566, { map: barkMap, bumpMap: barkMap, bumpScale: 0.9, ground: 1.6, rim: 0.4 }), light = new Vector3(0.35, 0.8, 0.5).normalize(), off = new Vector3();
-  // ช่อดอก: วาดดอกซ้อนกันเป็นพวงฟู ๆ หนึ่งแผ่นแทนดอกหลายสิบดอก
+  const woodGeo = geometry(wood.pos, wood.idx, wood.nor, wood.uv), woodMat = mat(0x4a3536, { map: barkMap, bumpMap: barkMap, bumpScale: 0.9, ground: 1.6, rim: 0.4 }), light = new Vector3(0.35, 0.8, 0.5).normalize(), off = new Vector3();
+  // พวงใบเมเปิลแดง: วาดใบซ้อนกัน หนึ่งแผ่นแทนใบหลายสิบใบ
   const puff = paint(512, 512, (c, w) => {
     const blossom = (x, y, r, deep) => {
-      c.save(); c.translate(x, y); c.rotate(rnd() * 6.28); c.scale(1, span(0.72, 1));
-      for (let i = 0; i < 5; i++) {
-        c.rotate(1.2566);
+      c.save(); c.translate(x, y); c.rotate(rnd() * 6.28); c.scale(1, span(0.66, 1));
+      for (const [turn, long] of [[-2.3, 0.6], [2.3, 0.6], [-1.5, 0.82], [1.5, 0.82], [-0.72, 0.96], [0.72, 0.96], [0, 1.08]]) {
+        c.save(); c.rotate(turn); c.scale(long, long);
         const g = c.createRadialGradient(0, 0, r * 0.1, 0, 0, r), k = Math.round(255 - deep * 60);
-        g.addColorStop(0, `rgb(${k - 4},${k - 58},${k - 36})`); g.addColorStop(0.3, `rgb(${k},${k - 22},${k - 13})`); g.addColorStop(1, `rgb(${k},${k - 6},${k - 3})`);
+        g.addColorStop(0, `rgb(${k - 70},${k - 90},${k - 90})`); g.addColorStop(0.35, `rgb(${k - 20},${k - 34},${k - 34})`); g.addColorStop(1, `rgb(${k},${k - 6},${k - 10})`);
         c.fillStyle = g;
-        c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-r * 0.62, -r * 0.3, -r * 0.52, -r * 0.98, -r * 0.12, -r); c.lineTo(0, -r * 0.88); c.lineTo(r * 0.12, -r); c.bezierCurveTo(r * 0.52, -r * 0.98, r * 0.62, -r * 0.3, 0, 0); c.fill();
+        c.beginPath(); c.moveTo(-r * 0.1, r * 0.06); c.bezierCurveTo(-r * 0.26, -r * 0.36, -r * 0.2, -r * 0.62, 0, -r); c.bezierCurveTo(r * 0.2, -r * 0.62, r * 0.26, -r * 0.36, r * 0.1, r * 0.06); c.fill(); c.restore();
       }
       c.restore();
     };
     // เงาบาง ๆ ใต้ดอกแต่ละดอก ขอบช่อเว้าแหว่งไม่กลมดิก
-    c.shadowColor = "rgba(150,44,96,.5)"; c.shadowBlur = 16; c.shadowOffsetY = 5;
-    for (let i = 0; i < 58; i++) { const u = i / 58, a = i * 2.4, edge = 0.8 + 0.2 * Math.cos(a * 3 + 1) + 0.1 * Math.cos(a * 5), d = Math.sqrt(rnd()) * (212 - u * 50) * edge; blossom(w / 2 + Math.cos(a) * d, w / 2 + Math.sin(a) * d, span(34, 56), Math.max(0, 0.9 - u * 1.3)); }
+    c.shadowColor = "rgba(20,0,2,.7)"; c.shadowBlur = 16; c.shadowOffsetY = 5;
+    for (let i = 0; i < 74; i++) { const u = i / 74, a = i * 2.4, edge = 0.8 + 0.2 * Math.cos(a * 3 + 1) + 0.1 * Math.cos(a * 5), d = Math.sqrt(rnd()) * (212 - u * 50) * edge; blossom(w / 2 + Math.cos(a) * d, w / 2 + Math.sin(a) * d, span(44, 68), Math.max(0, 0.9 - u * 1.3)); }
   });
   puff.anisotropy = 4;
   const puffGeo = new PlaneGeometry(1, 1, 2, 2), pp = puffGeo.attributes.position;
@@ -534,14 +631,14 @@ function start() {
       o.scale.setScalar(span(0.75, 1.3) * size);
       o.updateMatrix();
       m.setMatrixAt(n, o.matrix);
-      const lit = 0.5 + (off.dot(light) / r) * 0.44 + (c.y - 3) * 0.2 + 0.05 + span(-0.05, 0.05);
+      const lit = 0.3 + (off.dot(light) / r) * 0.44 + (c.y - 3) * 0.2 + 0.05 + span(-0.05, 0.05);
       lit < 0.5 ? tint.copy(dark).lerp(mid, Math.max(0, lit * 2)) : tint.copy(mid).lerp(pale, Math.min(1, lit * 2 - 1));
       m.setColorAt(n++, tint);
     }
     return m;
   };
   const ray0 = new Vector3();
-  const near = bloom(puffGeo, bloomMat, few ? 8 : 12, 0.62, 1.05, clumps), rough = bloom(puffGeo, bloomMat, few ? 6 : 8, 0.68, 1.05, clumps), loose = bloom(flower(5, 0.06), petalled, few ? 5 : 12, 1, 1.5, clumps);
+  const near = bloom(puffGeo, bloomMat, few ? 6 : 9, 0.62, 1.05, clumps), rough = bloom(puffGeo, bloomMat, few ? 5 : 7, 0.68, 1.05, clumps), loose = bloom(flower(5, 0.07, KITE), petalled, few ? 4 : 10, 1, 1.6, clumps);
   const trees = [];
   [[-6.6, -2.5, 1.55, 0.4], [7.2, -4, 1.7, 2.4], [-6.4, -13, 1.4, 1.2], [6.6, -17, 1.45, 3.6], [-7, -24, 1.5, 5], [6.5, -29, 1.4, 0.9], [-6.5, -36, 1.45, 2.8], [7, -41, 1.5, 4.4], [-9.5, -51, 1.7, 0.2], [9.8, -53, 1.75, 3.1], [-15, -9, 1.7, 2], [15.5, -12, 1.8, 5.2]].forEach(([x, z, s, r], i) => {
     const g = new Group();
@@ -573,7 +670,7 @@ function start() {
   scene.add(sparkle);
   const mist = [];
   for (let i = 0; i < (few ? 5 : 11); i++) {
-    const m = new Sprite(new SpriteMaterial({ map: glow, color: 0xd987b0, opacity: 0.1, transparent: true, depthWrite: false }));
+    const m = new Sprite(new SpriteMaterial({ map: glow, color: 0xa81a1c, opacity: 0.12, transparent: true, depthWrite: false }));
     m.position.set(span(-8, 8), span(0.4, 1.6), -2 - i * 5.4);
     m.scale.set(span(16, 26), span(2.6, 4.5), 1);
     scene.add(m);
@@ -615,13 +712,13 @@ function start() {
   const model = out => {
     const set = new Scene(), eye = new PerspectiveCamera(28, 1, 0.1, 60), K = 1;
     const real = (color, rough, more) => new MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...more });
-    const sun = new DirectionalLight(0xffe4ee, 2.6), rim = new DirectionalLight(0x9fb4ff, 2.8), ember = new PointLight(0xff8f45, 13, 5);
+    const sun = new DirectionalLight(0xffe2d4, 2.5), rim = new DirectionalLight(0xff6a50, 2.6), ember = new PointLight(0xff8f45, 13, 5);
     sun.position.set(3, 6, 8); rim.position.set(5, 6, -5);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.radius = 3; sun.shadow.bias = -0.002; sun.shadow.normalBias = 0.02;
     Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
-    set.add(new HemisphereLight(0xc9c2ff, 0x3a1626, 1.1), sun, rim, ember);
+    set.add(new HemisphereLight(0xffcfc0, 0x2a080c, 0.95), sun, rim, ember);
     const shoot = (name, cw, ch, things) => {
       set.add(...things);
       eye.aspect = cw / ch;
@@ -638,77 +735,8 @@ function start() {
       out[name] = c.toDataURL("image/webp", 0.9);
       set.remove(...things);
     };
-    // เปลือกซากุระมีริ้วแนวขวาง
     const speck = (w, h, base, marks) => paint(w, h, c => { c.fillStyle = base; c.fillRect(0, 0, w, h); marks(c, w, h); });
-    const bark = speck(256, 512, "#6b4a50", (c, w, h) => {
-      for (let i = 0; i < 520; i++) { c.fillStyle = rnd() < 0.62 ? `rgba(26,12,18,${span(0.15, 0.6)})` : `rgba(205,160,160,${span(0.1, 0.45)})`; c.fillRect(rnd() * w, rnd() * h, span(10, 90), span(1, 5)); }
-      for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(15,6,10,${span(0.2, 0.5)})`; c.fillRect(rnd() * w, rnd() * h, span(1, 4), span(12, 70)); }
-    });
-    bark.wrapS = bark.wrapT = RepeatWrapping;
-    const barkMat = real(0xffffff, 0.55, { map: bark, bumpMap: bark, bumpScale: 5 });
-    const bough = (curve, r0, r1) => {
-      const N = 70, M = 14, pos = [], uv = [], idx = [], fr = curve.computeFrenetFrames(N), k = rnd() * 9, len = curve.getLength();
-      for (let i = 0; i <= N; i++) {
-        const u = i / N, p = curve.getPointAt(u), base = r0 + (r1 - r0) * Math.pow(u, 0.75);
-        for (let j = 0; j <= M; j++) {
-          const a = (j / M) * Math.PI * 2, rr = base * (1 + 0.13 * Math.sin(a * 3 + u * 14 + k) + 0.09 * Math.sin(u * len * 11 + k * 2 + Math.cos(a)));
-          pos.push(p.x + (fr.normals[i].x * Math.cos(a) + fr.binormals[i].x * Math.sin(a)) * rr, p.y + (fr.normals[i].y * Math.cos(a) + fr.binormals[i].y * Math.sin(a)) * rr, p.z + (fr.normals[i].z * Math.cos(a) + fr.binormals[i].z * Math.sin(a)) * rr);
-          uv.push(j / M, u * len * 0.6);
-          if (i < N && j < M) { const b = i * (M + 1) + j; idx.push(b, b + 1, b + M + 1, b + 1, b + M + 2, b + M + 1); }
-        }
-      }
-      const g = geometry(pos, idx);
-      g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
-      g.computeVertexNormals();
-      return new Mesh(g, barkMat);
-    };
-    // ดอกซากุระ: กลีบโค้งมีเส้นกลีบ เกสร และกลีบเลี้ยง
-    const petalMap = paint(256, 256, (c, w) => {
-      c.beginPath(); c.moveTo(128, 254); c.bezierCurveTo(60, 220, -8, 96, 58, 30); c.quadraticCurveTo(88, 2, 112, 16); c.lineTo(128, 42); c.lineTo(144, 16); c.quadraticCurveTo(168, 2, 198, 30); c.bezierCurveTo(264, 96, 196, 220, 128, 254); c.closePath(); c.clip();
-      const g = c.createLinearGradient(0, 256, 0, 0);
-      g.addColorStop(0, "#c2316c"); g.addColorStop(0.16, "#ee85ae"); g.addColorStop(0.5, "#ffc9dc"); g.addColorStop(1, "#fff0f5");
-      c.fillStyle = g; c.fillRect(0, 0, w, w);
-      c.strokeStyle = "rgba(208,80,130,.32)"; c.lineWidth = 1.6;
-      for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(128 + i * 2, 250); c.quadraticCurveTo(128 + i * 15, 150, 128 + i * 15, 24 + Math.abs(i) * 7); c.stroke(); }
-    });
-    const leafShape = (n, wide, long, cup, geoTurn) => {
-      const pos = [], uv = [], idx = [];
-      for (let p = 0; p < n; p++) {
-        const a = (p / n) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), b = pos.length / 3;
-        for (let i = 0; i <= 5; i++) for (let j = 0; j <= 4; j++) {
-          const v = i / 5, u = j / 4, x = (u - 0.5) * wide, y = v * long + geoTurn, z = cup * (v * v * 0.9 + (u - 0.5) * (u - 0.5) * 1.1 - Math.pow(v, 5) * 0.55) * long + (p % 2) * 0.004;
-          pos.push(x * c - y * q, x * q + y * c, z); uv.push(u, v);
-          if (i < 5 && j < 4) { const k = b + i * 5 + j; idx.push(k, k + 1, k + 5, k + 1, k + 6, k + 5); }
-        }
-      }
-      const g = geometry(pos, idx);
-      g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
-      g.computeVertexNormals();
-      return g;
-    };
-    const petalReal = real(0xffffff, 0.6, { map: petalMap, alphaTest: 0.5, side: DoubleSide, emissive: 0x4a1028, emissiveIntensity: 0.45 });
-    const blossomGeo = leafShape(5, 0.205, 0.2, 0.42, 0.006), looseGeo = leafShape(1, 0.15, 0.17, 0.7, -0.08);
-    const st = { pos: [], idx: [] };
-    for (let i = 0; i < 16; i++) {
-      const a = i * 2.4, r = 0.028 + (i % 4) * 0.013, x = Math.cos(a) * r, y = Math.sin(a) * r, b = st.pos.length / 3, z = 0.085 + (i % 3) * 0.012;
-      st.pos.push(x * 0.1 - 0.0016, y * 0.1, 0.005, x * 0.1 + 0.0016, y * 0.1, 0.005, x, y, z);
-      st.idx.push(b, b + 1, b + 2);
-      const d = 0.0075;
-      st.pos.push(x - d, y, z, x + d, y, z, x, y + d, z, x, y - d, z, x, y, z + d);
-      st.idx.push(b + 3, b + 6, b + 7, b + 6, b + 4, b + 7, b + 4, b + 5, b + 7, b + 5, b + 3, b + 7);
-    }
-    const stamenGeo = geometry(st.pos, st.idx), budGeo = new SphereGeometry(0.05, 10, 8), cupGeo = new CylinderGeometry(0.03, 0.012, 0.06, 8);
-    stamenGeo.computeVertexNormals();
-    budGeo.scale(0.8, 1.35, 0.8);
-    cupGeo.translate(0, -0.075, 0);
-    const leafMap = paint(128, 256, (c, w, h) => {
-      c.beginPath(); c.moveTo(64, 254); c.bezierCurveTo(-14, 190, 2, 80, 64, 2); c.bezierCurveTo(126, 80, 142, 190, 64, 254); c.closePath(); c.clip();
-      c.fillStyle = "#cfcfcf"; c.fillRect(0, 0, w, h);
-      c.strokeStyle = "#ffffff"; c.lineWidth = 4; c.beginPath(); c.moveTo(64, 254); c.lineTo(64, 6); c.stroke();
-      c.lineWidth = 1.5;
-      for (let y = 230; y > 30; y -= 22) { c.beginPath(); c.moveTo(0, y - 46); c.lineTo(64, y); c.lineTo(128, y - 46); c.stroke(); }
-    });
-    const leafMat = real(0xffffff, 0.38, { map: leafMap, alphaTest: 0.5, side: DoubleSide }), leafGeo = leafShape(1, 0.13, 0.3, 0.5, 0);
+    const petalReal = real(0xffffff, 0.5, { side: DoubleSide, emissive: 0x4a0408, emissiveIntensity: 0.7 }), looseGeo = ribbon(0.34, 0.026);
     const many = (geo, material, list) => {
       const m = new InstancedMesh(geo, material, list.length);
       list.forEach(([p, rx, ry, rz, size, color], i) => {
@@ -718,35 +746,30 @@ function start() {
       });
       return m;
     };
-    const near3 = (p, d) => new Vector3(p.x + span(-d, d), p.y + span(-d, d), p.z + span(0, d) + 0.05);
-    const shade = [0xffffff, 0xffe6ef, 0xffd0e0, 0xffb9d2];
-    const flowers = (tips, each) => {
-      const open = [], buds = [], leaves = [];
-      for (const p of tips) {
-        for (let i = 0; i < each; i++) open.push([near3(p, 0.2), span(-0.85, 0.85), span(-0.85, 0.85), rnd() * 6.28, span(0.75, 1.15), shade[(rnd() * 4) | 0]]);
-        if (rnd() < 0.8) buds.push([near3(p, 0.27), span(-0.5, 0.5), 0, span(-1.2, 1.2), span(0.8, 1.2), 0xe0447f]);
-        if (rnd() < 0.55) leaves.push([near3(p, 0.1), span(-0.6, 0.6), span(-0.6, 0.6), rnd() * 6.28, span(0.7, 1.15), [0x9c4a3a, 0xb8443f, 0x7d5a35][(rnd() * 3) | 0]]);
-      }
-      const cups = buds.map(b => [...b.slice(0, 5), 0x7a2338]);
-      return [many(blossomGeo, petalReal, open), many(stamenGeo, real(0xffffff, 0.6, { side: DoubleSide, emissive: 0x7a4a10 }), open.map(b => [...b.slice(0, 5), 0xffd27a])), many(budGeo, real(0xffffff, 0.45), buds), many(cupGeo, real(0xffffff, 0.6), cups), many(leafGeo, leafMat, leaves)];
-    };
+    const shade = [0xe0141c, 0xb80a14, 0xff3a2c, 0x8a0610];
     const loose = (n, x0, x1, y0, y1) => many(looseGeo, petalReal, Array.from({ length: n }, () => [new Vector3(span(x0, x1), span(y0, y1), span(-0.5, 1.4)), rnd() * 6.28, rnd() * 6.28, rnd() * 6.28, span(0.6, 1.2), shade[(rnd() * 4) | 0]]));
     const V = (x, y, z) => new Vector3(x, y, z);
-    // แตกกิ่งย่อยจากกิ่งหลัก
-    const spray = (main, r0, r1, twigs) => {
-      const parts = [bough(main, r0, r1)], tips = [main.getPointAt(1), main.getPointAt(0.93)];
-      for (const [u, dx, dy, len] of twigs) {
-        const a = main.getPointAt(u), dir = V(dx, dy, span(-0.1, 0.35)).normalize(), side = V(-dir.y, dir.x, 0), bend = span(-0.2, 0.2), thick = (r0 + (r1 - r0) * Math.pow(u, 0.75)) * 0.5;
-        const c = new CatmullRomCurve3([a, a.clone().addScaledVector(dir, len * 0.4).addScaledVector(side, bend * len), a.clone().addScaledVector(dir, len * 0.75).addScaledVector(side, bend * 0.2), a.clone().addScaledVector(dir, len).addScaledVector(side, -bend * len * 0.6)]);
-        parts.push(bough(c, thick, 0.018));
-        tips.push(c.getPointAt(1), c.getPointAt(0.72));
-        for (const k of [0.45, 0.68]) {
-          const b = c.getPointAt(k), t = rnd() < 0.5 ? 1 : -1, e = b.clone().addScaledVector(dir, len * 0.24).addScaledVector(side, t * len * 0.3);
-          parts.push(bough(new CatmullRomCurve3([b, b.clone().lerp(e, 0.5).add(V(0, 0.03, 0.05)), e]), thick * 0.5, 0.012));
-          tips.push(e);
-        }
+    // ช่อฮิกันบานะแบบละเอียด: [ตำแหน่งดอก, ขนาด, แกนที่ดอกหัน, โคนก้าน]
+    const redMat = real(0xffffff, 0.42, { vertexColors: true, side: DoubleSide, emissive: 0x6a0206, emissiveIntensity: 0.6 }), stalk = real(0x3a4a22, 0.6), thorn = real(0x5a1218, 0.6);
+    const blooms = list => list.flatMap(([at3, size, axis, root]) => {
+      const out = { pos: [], col: [], idx: [] }, up = (axis || V(span(-0.25, 0.25), 1, span(0.05, 0.45))).clone().normalize(), m = new Matrix4();
+      o.position.copy(at3); o.quaternion.setFromUnitVectors(UP, up); o.scale.setScalar(1); o.updateMatrix(); m.copy(o.matrix);
+      lily(out, m, { florets: 7, petals: 6, segs: 18, cols: 4, whiskers: 6, wsegs: 9, R: size, thin: 0.0085 });
+      const g = geometry(out.pos, out.idx);
+      g.setAttribute("color", new BufferAttribute(new Float32Array(out.col), 3)); g.computeVertexNormals();
+      const all = [new Mesh(g, redMat), add(new Group(), new SphereGeometry(size * 0.11, 14, 10), thorn, at3.x, at3.y, at3.z)];
+      if (root) { const low = at3.clone().addScaledVector(up, -0.5 * size); all.push(new Mesh(new TubeGeometry(new CatmullRomCurve3([root, root.clone().lerp(low, 0.5).add(V(span(-0.12, 0.12), 0, 0)), low, at3]), 40, 0.02 + size * 0.026, 9), stalk)); }
+      return all;
+    });
+    // ใบเรียวยาวเข้มที่โคนกอ
+    const reeds = (n, x0, x1, y, high) => {
+      const pos = [], idx = [];
+      for (let i = 0; i < n; i++) {
+        const x = span(x0, x1), z = span(-0.8, 0.9), h = high * span(0.5, 1.1), lean = span(-0.55, 0.55) * h, w = span(0.025, 0.055), b = pos.length / 3;
+        for (let k = 0; k <= 8; k++) { const t = k / 8, ww = w * (1 - t * t * 0.96); pos.push(x + lean * t * t - ww, y + h * (t - 0.22 * t * t * t), z + 0.1 * t, x + lean * t * t + ww, y + h * (t - 0.22 * t * t * t), z + 0.1 * t + ww * 0.7); if (k < 8) { const q = b + k * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
       }
-      return [parts, tips];
+      const g = geometry(pos, idx); g.computeVertexNormals();
+      return new Mesh(g, real(0x1d2a1c, 0.5, { side: DoubleSide }));
     };
     const was = renderer.shadowMap.enabled;
     renderer.shadowMap.enabled = true;
@@ -758,39 +781,35 @@ function start() {
     lamp.position.set(-1.95, -2.75, -0.7); lamp.scale.setScalar(1.5); lamp.rotation.y = 0.35;
     shine.position.set(-1.95, -0.7, -0.35);
     ember.position.set(-1.75, -0.75, 0.35);
-    const [boughs, tips] = spray(new CatmullRomCurve3([V(-3.3, -2.9, 0.5), V(-1.9, -1.95, 0.7), V(-0.9, -1.5, 0.6), V(0, -0.75, 0.4), V(0.8, -0.35, 0.3), V(1.5, 0.75, 0.2), V(2.2, 1.35, 0.1)]), 0.25, 0.035,
-      [[0.24, -0.1, 1, 1.35], [0.36, 1, -0.32, 1.7], [0.47, 0.1, 1, 1.5], [0.56, 1, -0.55, 1.25], [0.66, -0.35, 1, 1.35], [0.74, 1, 0.1, 1.2], [0.86, -0.3, 1, 0.8], [0.92, 1, -0.1, 0.65]]);
-    shoot("bough", 1400, 1200, [lamp, shine, ...boughs, ...flowers(tips, 4), loose(16, 0, 2.8, -2.2, 2.2)]);
+    const front = blooms([[V(-0.55, 0.62, 0.3), 0.74, null, V(-0.95, -3, 0.3)], [V(0.85, -0.25, 0.5), 0.8, V(0.3, 1, 0.4), V(0.2, -3, 0.5)], [V(-0.95, -0.95, 1), 0.7, V(-0.15, 1, 0.5), V(-0.8, -3, 0.9)], [V(2.05, -1.15, 0.2), 0.66, V(0.45, 1, 0.3), V(1.1, -3, 0.2)], [V(0.35, -1.5, 1.1), 0.62, V(0.1, 1, 0.6), V(0.2, -3, 1)], [V(-2.75, -1.35, 0.9), 0.62, V(-0.3, 1, 0.5), V(-2.4, -3, 0.8)], [V(1.35, -2.1, 0.9), 0.5, null, V(1.2, -3, 0.8)]]);
+    shoot("bough", 1400, 1200, [lamp, shine, ...front, reeds(46, -3.1, 1.9, -3.05, 1.7), loose(14, 0, 2.8, -1.6, 2.2)]);
     ember.intensity = 0;
-    // กิ่งห้อยจากมุมบนขวาของหน้าแรก
-    const [hang, ends] = spray(new CatmullRomCurve3([V(3.2, 1.7, 0.3), V(2.1, 1.5, 0.4), V(1.1, 0.9, 0.3), V(0, 0.85, 0.2), V(-1.1, 0.2, 0.2), V(-2, -0.1, 0.1)]), 0.17, 0.025,
-      [[0.18, -0.4, -1, 1.5], [0.32, -0.8, 0.6, 1.1], [0.42, -0.25, -1, 1.7], [0.58, -0.9, 0.5, 1.1], [0.68, -0.4, -1, 1.2], [0.84, -1, 0.35, 0.8], [0.9, -0.5, -1, 0.7]]);
-    shoot("twig", 1400, 1000, [...hang, ...flowers(ends, 4), loose(8, -2.8, 1, -2, 0)]);
-    // พุ่มไม้มุมขวาล่าง
-    const bush = [], dots = [], buds = [];
-    for (let i = 0; i < 2100; i++) {
-      const a = rnd() * Math.PI, b = span(-0.2, 1.35), big = i % 3, cx = [1.5, 0.1, 2.6][big], R = [1.7, 1.15, 2][big], rr = R * span(0.72, 1.03);
-      const p = V(cx + Math.cos(a) * Math.cos(b) * rr, -2.75 + Math.sin(a) * Math.cos(b) * rr * [1.15, 0.95, 1.25][big], Math.sin(b) * rr * 0.75);
-      bush.push([p, span(-1.1, 0.5), span(-0.9, 0.9), -Math.cos(a) * 1.1 + span(-0.9, 0.9), span(0.55, 1.05), [0x2f4a4a, 0x3b5a45, 0x24383f, 0x4d6a4a, 0x6b3a4e][(rnd() * 5) | 0]]);
-      if (i % 26 === 0 && p.z > 0.2) dots.push(p.clone().add(V(0, 0.05, 0.22)));
-    }
-    shoot("bush", 1200, 1000, [many(leafGeo, leafMat, bush), ...flowers(dots, 2), loose(15, -2.8, 1.6, -2.3, 1.8)]);
-    // บานประตูโชจิ เงากิ่งซากุระทาบบนกระดาษ
-    const lacquer = real(0x4a1c24, 0.42, { map: speck(256, 256, "#ffffff", (c, w, h) => { for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(20,4,10,${span(0.05, 0.3)})`; c.fillRect(rnd() * w, 0, span(1, 3), h); } }) });
-    const crest = (c, x, y, size, fill) => { c.fillStyle = fill; for (let i = 0; i < 5; i++) { c.save(); c.translate(x, y); c.rotate((i / 5) * Math.PI * 2); c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-size * 0.55, -size * 0.35, -size * 0.42, -size * 0.95, -size * 0.12, -size); c.lineTo(0, -size * 0.84); c.lineTo(size * 0.12, -size); c.bezierCurveTo(size * 0.42, -size * 0.95, size * 0.55, -size * 0.35, 0, 0); c.fill(); c.restore(); } };
+    // กอดอกสูงมุมขวาของหน้าแรก
+    shoot("twig", 1400, 1300, [...blooms([[V(1.75, 1.35, 0.2), 0.8, V(-0.15, 1, 0.4), V(2.35, -3.4, 0.1)], [V(-0.15, 0.55, 0.5), 0.72, V(-0.35, 1, 0.35), V(1.5, -3.4, 0.4)], [V(2.55, 0.05, 0.6), 0.62, V(0.25, 1, 0.5), V(2.6, -3.4, 0.5)], [V(1.05, -0.55, 0.9), 0.66, V(-0.1, 1, 0.55), V(1.7, -3.4, 0.7)], [V(-1.35, -0.85, 0.3), 0.55, V(-0.45, 1, 0.3), V(0.6, -3.4, 0.3)]]), loose(9, -2.9, 0.6, -0.6, 2.4)]);
+    // ทุ่งดอกมุมขวาล่าง
+    const patch = [];
+    for (let i = 0; i < 15; i++) { const x = -1.7 + ((i * 0.618) % 1) * 4.6, high = -2.05 + (x + 1.7) * 0.42 + (i % 4) * 0.36, z = 0.9 - (i % 4) * 0.45; patch.push([V(x, high, z), span(0.44, 0.62), null, V(x + span(-0.2, 0.2), -3, z)]); }
+    shoot("bush", 1200, 1000, [...blooms(patch), reeds(80, -1.8, 3.1, -2.75, 1.9), loose(12, -2.8, 1.6, -1.8, 1.8)]);
+    // บานประตูโชจิ เงาฮิกันบานะทาบบนกระดาษ
+    const lacquer = real(0x1c0a0d, 0.42, { map: speck(256, 256, "#ffffff", (c, w, h) => { for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(20,4,10,${span(0.05, 0.3)})`; c.fillRect(rnd() * w, 0, span(1, 3), h); } }) });
+    // ลายฮิกันบานะ: กลีบม้วนออกสองข้าง เกสรโค้งขึ้น
+    const crest = (c, x, y, size, fill) => {
+      c.save(); c.translate(x, y); c.fillStyle = c.strokeStyle = fill; c.lineCap = "round"; c.lineWidth = Math.max(1, size * 0.045);
+      for (const side of [1, -1]) {
+        c.save(); c.scale(side, 1);
+        for (let i = 0; i < 5; i++) { const k = size * (0.94 - (i === 4 ? 0.2 : 0)); c.save(); c.rotate(0.5 - i * 0.42); c.beginPath(); c.moveTo(0, -k * 0.03); c.bezierCurveTo(k * 0.3, k * 0.1, k * 0.62, -k * 0.34, k * 0.9, -k * 0.2); c.bezierCurveTo(k * 1.06, -k * 0.1, k * 0.98, k * 0.1, k * 0.84, k * 0.06); c.bezierCurveTo(k * 0.98, -k * 0.02, k * 0.92, -k * 0.12, k * 0.8, -k * 0.13); c.bezierCurveTo(k * 0.6, -k * 0.14, k * 0.36, k * 0.22, 0, k * 0.05); c.fill(); c.restore(); }
+        for (let i = 0; i < 4; i++) { const e = size * (1.34 - i * 0.34), t = -size * (0.5 + i * 0.3); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(e * 0.9, t * 0.25, e, t); c.stroke(); c.beginPath(); c.arc(e, t, size * 0.05, 0, 7); c.fill(); }
+        c.restore();
+      }
+      c.restore();
+    };
     const screen = paint(700, 800, (c, w, h) => {
       const g = c.createRadialGradient(w * 0.7, h * 0.62, 40, w * 0.6, h * 0.55, 640);
-      g.addColorStop(0, "#ffe2ad"); g.addColorStop(0.45, "#f3a873"); g.addColorStop(1, "#8f3c4e");
+      g.addColorStop(0, "#ffb08a"); g.addColorStop(0.4, "#d8362a"); g.addColorStop(1, "#4a060c");
       c.fillStyle = g; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 700; i++) { c.strokeStyle = `rgba(255,240,220,${span(0.03, 0.14)})`; c.lineWidth = span(0.6, 1.6); const x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + span(-20, 20), y + span(-20, 20), x + span(-46, 46), y + span(-46, 46)); c.stroke(); }
-      c.filter = "blur(3px)"; c.strokeStyle = "rgba(74,20,40,.62)"; c.lineCap = "round";
-      const twig = (x, y, a, len, wide) => {
-        const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
-        c.lineWidth = wide; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + x2) / 2 + span(-14, 14), (y + y2) / 2 + span(-14, 14), x2, y2); c.stroke();
-        if (wide < 5) { for (let i = 0; i < 3; i++) crest(c, x2 + span(-30, 30), y2 + span(-30, 30), span(15, 27), "rgba(116,28,62,.5)"); return; }
-        for (let i = 0; i < 3; i++) twig(x + (x2 - x) * (0.5 + i * 0.25), y + (y2 - y) * (0.5 + i * 0.25), a + (i % 2 ? 1 : -1) * span(0.35, 0.8), len * span(0.55, 0.75), wide * 0.52);
-      };
-      twig(-10, h * 0.94, -0.95, 380, 30);
+      c.filter = "blur(3px)"; c.lineCap = "round";
+      for (const [x, y, size, lean] of [[190, 300, 122, 40], [430, 190, 140, -30], [600, 420, 112, 26], [330, 520, 96, -44], [80, 560, 92, 20], [520, 640, 84, -16]]) { c.strokeStyle = "rgba(28,2,8,.72)"; c.lineWidth = 9; c.beginPath(); c.moveTo(x + lean, h + 10); c.quadraticCurveTo(x + lean, (y + h) / 2, x, y); c.stroke(); crest(c, x, y, size, "rgba(28,2,8,.74)"); }
     });
     const door = [add(new Group(), new PlaneGeometry(3.1, 3.55), new MeshBasicMaterial({ map: screen }), 0, 0.6, 0)];
     const bar = (w, h, d, x, y, z) => { door.push(add(new Group(), new BoxGeometry(w, h, d), lacquer, x, y, z)); };
@@ -799,7 +818,7 @@ function start() {
     bar(3.1, 1.1, 0.06, 0, -1.8, 0);
     for (let i = 1; i < 4; i++) bar(0.05, 3.5, 0.07, -1.55 + i * 0.775, 0.6, 0.05);
     for (let i = 1; i < 6; i++) bar(3.1, 0.05, 0.06, 0, -1.1 + i * 0.57, 0.05);
-    door.push(add(new Group(), new PlaneGeometry(2.7, 0.76), real(0xffffff, 0.5, { map: paint(710, 200, (c, w, h) => { c.fillStyle = "#3b1220"; c.fillRect(0, 0, w, h); c.strokeStyle = "#c98d4e"; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12); for (let i = 0; i < 9; i++) crest(c, 50 + i * 76 + span(-10, 10), span(50, 150), span(18, 38), i % 3 ? "#d9a05c" : "#e98bb0"); }) }), 0, -1.8, 0.04));
+    door.push(add(new Group(), new PlaneGeometry(2.7, 0.76), real(0xffffff, 0.5, { map: paint(710, 200, (c, w, h) => { c.fillStyle = "#140508"; c.fillRect(0, 0, w, h); c.strokeStyle = "#a8292a"; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12); for (let i = 0; i < 9; i++) crest(c, 50 + i * 76 + span(-10, 10), span(50, 150), span(18, 38), i % 3 ? "#d4161f" : "#ff6a54"); }) }), 0, -1.8, 0.04));
     shoot("door", 700, 1000, door);
 
     // โคมกระดาษแดงแขวนยาว
@@ -807,10 +826,10 @@ function start() {
     for (let i = 0; i <= 90; i++) { const u = i / 90, a = u * Math.PI; spin.push(new Vector2(0.34 + 0.62 * Math.pow(Math.sin(a), 0.62) + 0.022 * Math.abs(Math.sin(u * Math.PI * 13)), -0.98 + u * 1.96)); }
     const silk = paint(1024, 512, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, "#8c1526"); g.addColorStop(0.34, "#e8432f"); g.addColorStop(0.62, "#ff8a45"); g.addColorStop(1, "#b32130");
+      g.addColorStop(0, "#5a060e"); g.addColorStop(0.34, "#d01a1c"); g.addColorStop(0.62, "#ff5a34"); g.addColorStop(1, "#8a0c14");
       c.fillStyle = g; c.fillRect(0, 0, w, h);
       for (let i = 0; i < 13; i++) { c.fillStyle = "rgba(70,6,18,.5)"; c.fillRect(0, (i / 13) * h - 2, w, 4); }
-      for (const x of [0, 0.5, 1]) { c.save(); c.translate(x * w, h * 0.5); c.scale(0.62, 1); crest(c, 0, 0, 122, "#fff1d8"); c.fillStyle = "#e8553a"; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); c.restore(); }
+      for (const x of [0, 0.5, 1]) { c.save(); c.translate(x * w, h * 0.5); c.scale(0.62, 1); crest(c, 0, 26, 132, "#1a0508"); c.restore(); }
     });
     const lampRed = new Mesh(new LatheGeometry(spin, 60), real(0xffffff, 0.6, { map: silk, emissive: 0xffffff, emissiveMap: silk, emissiveIntensity: 0.62 })), black = real(0x241015, 0.35), brass = real(0xe0a04c, 0.32, { emissive: 0x5a2c08 }), crimson = real(0xc3283f, 0.7, { emissive: 0x3a0610 });
     lampRed.position.y = -0.85; lampRed.rotation.y = Math.PI;
@@ -829,9 +848,9 @@ function start() {
     cone.computeVertexNormals();
     const oil = paint(1024, 1024, (c, w) => {
       const m = w / 2, ring = (r, color) => { c.fillStyle = color; c.beginPath(); c.arc(m, m, r * w, 0, 7); c.fill(); };
-      ring(0.5, "#a81836"); ring(0.468, "#d42a49"); ring(0.36, "#ffeef0"); ring(0.262, "#d42a49"); ring(0.12, "#a81836"); ring(0.075, "#f2c477");
-      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, d = i % 2 ? 0.318 : 0.305; crest(c, m + Math.cos(a) * d * w, m + Math.sin(a) * d * w, i % 2 ? 30 : 46, i % 2 ? "#f28fb2" : "#dd4f83"); }
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; crest(c, m + Math.cos(a) * 0.415 * w, m + Math.sin(a) * 0.415 * w, 20, "#ffc3d6"); }
+      ring(0.5, "#7a0a12"); ring(0.468, "#14060a"); ring(0.36, "#c4141c"); ring(0.2, "#14060a"); ring(0.12, "#a80f18"); ring(0.075, "#e8a95a");
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2, d = i % 2 ? 0.318 : 0.305; crest(c, m + Math.cos(a) * d * w, m + Math.sin(a) * d * w, i % 2 ? 34 : 52, "#14060a"); }
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; crest(c, m + Math.cos(a) * 0.415 * w, m + Math.sin(a) * 0.415 * w, 30, "#e0202a"); }
     });
     const parasol = [new Mesh(cone, real(0xffffff, 0.55, { map: oil, side: DoubleSide, emissive: 0xffffff, emissiveMap: oil, emissiveIntensity: 0.22 }))];
     for (let i = 0; i < RIBS; i++) { const a = (i / RIBS) * Math.PI * 2, k = new Mesh(new CylinderGeometry(0.009, 0.013, 2.56, 5), black), arm = new Group(); k.rotation.z = Math.PI / 2; k.rotation.y = 0; k.position.set(1.19, 0, 0.012); const lean = new Group(); lean.add(k); lean.rotation.y = 0.38; lean.position.z = 0.475; k.position.x = 1.28; arm.add(lean); arm.rotation.z = a; parasol.push(arm); }
@@ -854,22 +873,22 @@ function start() {
       const g = new BufferGeometry();
       g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
       g.computeVertexNormals();
-      const m = new Mesh(g, real(0xffffff, 0.62, { map: washi(base, inkColor), side: DoubleSide, emissive: 0x7a4058, emissiveIntensity: 0.55 }));
+      const m = new Mesh(g, real(0xffffff, 0.62, { map: washi(base, inkColor), side: DoubleSide, emissive: 0x6a1814, emissiveIntensity: 0.6 }));
       m.rotation.set(0.95, -0.5, 0.12); m.scale.setScalar(1.36); m.position.y = -0.1;
       return m;
     };
-    shoot("crane", 760, 640, [crane("#fff4f7", "#f3a3c1", 0.8)]);
-    shoot("crane2", 760, 640, [crane("#d32c50", "#f6c67c", 0.25)]);
+    shoot("crane", 760, 640, [crane("#ffe9e0", "#c4101a", 0.8)]);
+    shoot("crane2", 760, 640, [crane("#c4101a", "#1a0508", 0.25)]);
 
-    // ม่านซากุระห้อย ริมนอกยาว ด้านในสั้น
-    const veil = [], drops = [];
-    for (let i = 0; i < 12; i++) {
-      const x = -3.3 + i * 0.55 + span(-0.1, 0.1), len = 4.4 * Math.pow(1 - i / 13.5, 0.75) * (i % 2 ? 0.72 : 1.06), z = span(-0.7, 0.7), lean = span(0.05, 0.3);
-      const c = new CatmullRomCurve3([V(x, 2.7, z), V(x + lean * 0.5, 2.7 - len * 0.35, z + 0.1), V(x + lean * 0.7, 2.7 - len * 0.7, z), V(x + lean * 0.4, 2.7 - len, z)]);
-      veil.push(bough(c, 0.028, 0.008));
-      for (let y = 0.35; y < len; y += 0.25) drops.push(c.getPointAt(Math.min(1, y / len)));
+    // ม่านด้ายแดงร้อยดอก ปลายห้อยกระดิ่งทองกับพู่ ริมนอกยาว ด้านในสั้น
+    const veil = [], drops = [], threadMat = real(0xc0101a, 0.7, { emissive: 0x3a0408 });
+    for (let i = 0; i < 10; i++) {
+      const x = -3.2 + i * 0.66 + span(-0.06, 0.06), len = 4.5 * Math.pow(1 - i / 11.5, 0.7) * (i % 2 ? 0.7 : 1.02), z = (i % 3) * 0.35 - 0.4, size = 0.36 - i * 0.012;
+      veil.push(new Mesh(new TubeGeometry(new CatmullRomCurve3([V(x, 2.8, z), V(x + 0.03, 2.8 - len * 0.5, z), V(x, 2.7 - len, z)]), 30, 0.013, 6), threadMat));
+      for (let y = 0.3 + (i % 3) * 0.24; y < len - 0.3; y += 0.8) drops.push([V(x, 2.7 - y, z + 0.06), size * span(0.9, 1.1), V(span(-0.5, 0.5), span(-0.2, 0.5), 1), null]);
+      veil.push(add(new Group(), new SphereGeometry(0.075, 18, 12), brass, x, 2.66 - len, z), add(new Group(), new ConeGeometry(0.06, 0.34, 12), crimson, x, 2.44 - len, z));
     }
-    shoot("veil", 1400, 1000, [...veil, ...flowers(drops, 2), loose(12, -2.8, 2.8, -2.2, 0)]);
+    shoot("veil", 1400, 1000, [...veil, ...blooms(drops), loose(10, -2.8, 2.8, -2.2, 0)]);
 
     // เชือกศาลเจ้ากับกระดาษซิกแซก และกระดิ่งห้อย
     const straw = speck(128, 512, "#d9b36c", (c, w, h) => { for (let i = 0; i < 900; i++) { c.fillStyle = rnd() < 0.5 ? `rgba(112,70,24,${span(0.12, 0.5)})` : `rgba(255,238,184,${span(0.12, 0.5)})`; c.fillRect(rnd() * w, rnd() * h, span(1, 3), span(20, 120)); } });
@@ -887,7 +906,7 @@ function start() {
       const g = geometry(pos, idx); g.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2)); g.computeVertexNormals();
       return new Mesh(g);
     };
-    const rope = twist(3, u => { const x = -6.9 + u * 13.8; return [V(x, sag(x), 0), true, 1.12 - Math.abs(x) * 0.075]; }, 0.2, 0.225, 11, strawMat), white = real(0xffffff, 0.75, { side: DoubleSide, emissive: 0x6a5560, emissiveIntensity: 0.5 });
+    const rope = twist(3, u => { const x = -6.9 + u * 13.8; return [V(x, sag(x), 0), true, 1.12 - Math.abs(x) * 0.075]; }, 0.2, 0.225, 11, strawMat), white = real(0xffffff, 0.75, { side: DoubleSide, emissive: 0x6a5048, emissiveIntensity: 0.5 });
     for (const x of [-4.4, -1.5, 1.5, 4.4]) {
       const pos = [], idx = [], top = sag(x) - 0.3;
       for (let i = 0; i < 4; i++) { const b = pos.length / 3, l = x - 0.24 + (i % 2) * 0.2 + i * 0.05, y = top - i * 0.42, z = 0.34 + (i % 2) * 0.09; pos.push(l, y, z, l + 0.4, y - 0.1, z, l + 0.4, y - 0.62, z + 0.07, l, y - 0.52, z + 0.07); idx.push(b, b + 2, b + 1, b, b + 3, b + 2); }
@@ -921,8 +940,8 @@ function start() {
       c.font = font(size);
       rows.forEach((t, i) => {
         const base = line * (i + 1) - size * 0.02, sizes = [...t].map(k => c.measureText(k).width), gap = (W - 16 - sizes.reduce((a, b) => a + b)) / (t.length - 1), g = c.createLinearGradient(0, base - cap, 0, base);
-        g.addColorStop(0, "#fff0f5"); g.addColorStop(0.55, "#fbd3e1"); g.addColorStop(1, "#d77fa3");
-        c.fillStyle = g;
+        g.addColorStop(0, "#ffd9cc"); g.addColorStop(0.26, "#ff5a48"); g.addColorStop(0.62, "#d4101c"); g.addColorStop(1, "#4a0409");
+        c.fillStyle = g; c.shadowColor = "rgba(6,0,2,.95)"; c.shadowBlur = 26;
         let x = 8;
         [...t].forEach((k, n) => { c.fillText(k, x, base); x += sizes[n] + gap; });
       });
@@ -975,7 +994,7 @@ function start() {
   }));
   hanabi.frustumCulled = false;
   scene.add(hanabi);
-  const SKY = [[0xff6fa6, 0xffd9e6], [0xffb347, 0xfff0c0], [0xb48bff, 0xff8fd0], [0x63d8ff, 0xe6fbff], [0xff4f6d, 0xffc46b], [0x8dffb8, 0xfff3b0]], shells = [];
+  const SKY = [[0xff2a22, 0xffd0a8], [0xffa53a, 0xfff0c0], [0xff5426, 0xffc46b], [0xffe6d6, 0xff3026], [0xd80f1c, 0xff8a4a]], shells = [];
   let nextStar = 0, flash = 0, kindAt = 0, combo = 0, comboAt = -99;
   const star = (p, v, color, birth, life, size, fall, tails, light = 1.3) => {
     tint.setHex(color);
@@ -988,12 +1007,17 @@ function start() {
     }
   };
   const any = a => a[(Math.random() * a.length) | 0], rand = (a, b) => a + (b - a) * Math.random();
-  // ทิศของดาวแต่ละดวงในพลุหนึ่งลูก: ทรงกลม วงแหวน ดอกซากุระ หัวใจ หลิวทอง
+  // ทิศของดาวแต่ละดวงในพลุหนึ่งลูก: ทรงกลม วงแหวน ดอกฮิกันบานะ หัวใจ หลิวทอง
   const ball = n => Array.from({ length: n }, (_, i) => { const y = 1 - (2 * (i + 0.5)) / n, q = Math.sqrt(1 - y * y), a = i * 2.39996; return [q * Math.cos(a), y, q * Math.sin(a)]; });
   const FORMS = {
     peony: () => [...ball(84).map(v => [v, 0]), ...ball(30).map(v => [v.map(x => x * 0.45), 1])],
     ring: () => { const c = rand(-0.9, 0.9), q = rand(0.35, 0.9); return [...Array.from({ length: 52 }, (_, i) => { const a = (i / 52) * 6.283, x = Math.cos(a), y = Math.sin(a) * q; return [[x * Math.cos(c) - y * Math.sin(c), x * Math.sin(c) + y * Math.cos(c), Math.sin(a) * 0.5], 0]; }), ...ball(34).map(v => [v.map(x => x * 0.5), 1])]; },
-    sakura: () => { const turn = rand(-0.2, 0.2), out = []; for (let p = 0; p < 5; p++) for (let i = 0; i < 20; i++) { const u = i / 20, s = u * 2 - 1, a = 1.5708 + turn + (p / 5) * 6.283 + s * 0.6, d = 0.42 + 0.58 * Math.pow(Math.cos(s * 1.5708), 0.55) - 0.2 * Math.max(0, 1 - Math.abs(s) * 5); out.push([[Math.cos(a) * d, Math.sin(a) * d, 0], 0]); } for (let i = 0; i < 20; i++) out.push([[Math.cos(i * 2.4) * 0.06 * Math.sqrt(i), Math.sin(i * 2.4) * 0.06 * Math.sqrt(i), 0], 1]); return out; },
+    higan: () => { // กลีบม้วนออกสองข้าง เกสรยาวโค้งขึ้นปลายทอง
+      const out = [];
+      for (let p = 0; p < 10; p++) { const a = -0.55 + (p / 9) * 4.24, side = Math.cos(a) < 0 ? 1 : -1; for (let i = 1; i <= 9; i++) { const u = i / 9, t = a + side * 1.5 * Math.pow(Math.max(0, u - 0.35), 1.5), r = 0.78 * Math.sin(u * 1.9); out.push([[Math.cos(t) * r, Math.sin(t) * r, 0], 0]); } }
+      for (let p = 0; p < 9; p++) { const a = 0.15 + (p / 8) * 2.84; for (let i = 5; i <= 9; i++) { const u = i / 9; out.push([[Math.cos(a) * u * 1.05, Math.sin(a) * u * 0.9 + u * u * 0.35, 0], i > 7 ? 1 : 0]); } }
+      return out;
+    },
     heart: () => Array.from({ length: 72 }, (_, i) => { const a = (i / 72) * 6.283; return [[Math.pow(Math.sin(a), 3) * 0.95, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17, 0], i % 3 ? 0 : 1]; }),
     willow: () => ball(76).map(v => [[v[0], v[1] * 0.7 + 0.35, v[2]], 0])
   };
@@ -1002,16 +1026,16 @@ function start() {
     camera.updateMatrixWorld();
     const depth = 53, p = ray.set(nx, ny, 0.5).unproject(camera).sub(camera.position), aim = p.multiplyScalar(-depth / p.z).add(camera.position).clone();
     aim.y = Math.max(aim.y, 5);
-    const birth = time + wait, rise = 0.75 + aim.y * 0.018, lean = rand(-2.5, 2.5), [main, core] = form === "willow" ? [0xffbe5c, 0xffe2a0] : form === "sakura" ? [0xff7fb0, 0xffe08a] : form === "heart" ? [0xff4f7d, 0xffb3d0] : any(SKY);
+    const birth = time + wait, rise = 0.75 + aim.y * 0.018, lean = rand(-2.5, 2.5), [main, core] = form === "willow" ? [0xffbe5c, 0xffe2a0] : form === "higan" ? [0xff1c1c, 0xffc46b] : form === "heart" ? [0xff2434, 0xff9a80] : any(SKY);
     const R = (form === "willow" ? 7.5 : 6.6) * big * Math.min(1, 0.5 + camera.aspect * 0.42);
-    for (let i = 0; i < 34; i++) { const u = i / 34, q = u * (2 - u); star(off.set(aim.x + lean * (1 - q), aim.y * q, aim.z), [rand(-0.4, 0.4), rand(-1.2, 0), 0], 0xffc98a, birth + u * rise, 0.45, 0.42, 1, 1, 0.9); }
+    for (let i = 0; i < 34; i++) { const u = i / 34, q = u * (2 - u); star(off.set(aim.x + lean * (1 - q), aim.y * q, aim.z), [rand(-0.4, 0.4), rand(-1.2, 0), 0], 0xffb070, birth + u * rise, 0.45, 0.42, 1, 1, 0.9); }
     const t = birth + rise, hold = form === "willow" ? 3.1 : 1.9;
     star(aim, [0, 0, 0], main, t, 0.75, 17 * big, 0, 1, 0.34);
     for (const [v, c] of FORMS[form]()) { const k = 1.9 * R * (form === "peony" || form === "willow" ? rand(0.88, 1.06) : 1); star(aim, [v[0] * k, v[1] * k, v[2] * k], c ? core : main, t, hold * rand(0.85, 1.1), form === "willow" ? 0.5 : 0.62, form === "willow" ? 5 : form === "peony" ? 3 : 1.6, TAIL); }
     for (const k in shell) fire.attributes[k].needsUpdate = true;
     shells.push({ t, form, big, pan: Math.max(-1, Math.min(1, nx)) });
   }
-  const DECK = ["sakura", "peony", "ring", "willow", "heart"];
+  const DECK = ["higan", "peony", "ring", "willow", "heart"];
   // กดซ้ำเร็ว ๆ พลุจะเยอะขึ้นเรื่อย ๆ ครั้งที่ห้าเป็นชุดใหญ่
   function show() {
     combo = time - comboAt < 7 ? combo + 1 : 1;
@@ -1021,7 +1045,7 @@ function start() {
     const wide = camera.aspect < 0.8 ? 0.62 : 0.8;
     if (combo >= 5) {
       combo = 0;
-      for (let i = 0; i < 5; i++) launch((i - 2) * wide * 0.48, 0.42 + 0.14 * (2 - Math.abs(i - 2)), Math.abs(i - 2) * 0.28, "sakura", i === 2 ? 1.35 : 0.85);
+      for (let i = 0; i < 5; i++) launch((i - 2) * wide * 0.48, 0.42 + 0.14 * (2 - Math.abs(i - 2)), Math.abs(i - 2) * 0.28, "higan", i === 2 ? 1.35 : 0.85);
       for (let i = 0; i < 8; i++) launch(rand(-wide, wide), rand(0.46, 0.84), 1.5 + i * 0.22, DECK[1 + (i % 4)]);
       for (const x of [-0.7, 0, 0.7]) launch(x * wide, 0.72, 3.7, "willow", 1.3);
       return;
@@ -1184,7 +1208,7 @@ function start() {
       slow = gap > 34 ? slow + 1 : Math.max(0, slow - 1);
       if (slow > 45) {
         slow = 0;
-        if (composer) { composer.dispose(); composer = null; fit(); } else if (ratio > 0.8) { ratio *= 0.75; fit(); } else if (bloomCount > 0.4) { bloomCount *= 0.7; trees.forEach(t => { for (const b of t.children.slice(1)) b.count = Math.floor(b.count * 0.7); }); }
+        if (composer) { composer.dispose(); composer = null; fit(); } else if (ratio > 0.8) { ratio *= 0.75; fit(); } else if (bloomCount > 0.4) { bloomCount *= 0.7; trees.forEach(t => { for (const b of t.children.slice(1)) b.count = Math.floor(b.count * 0.7); }); for (const f of fields) f.count = Math.floor(f.count * 0.7); }
       }
     }
     draw();
