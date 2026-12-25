@@ -43,7 +43,7 @@ document.body.insertAdjacentHTML("afterbegin",`<header><img class="tree" src="im
 <main><h2>${th?"เกี่ยวกับ":"Profile"}</h2><p>${v(W.summary)}<br><b>${v(W.period)}</b></p>
 <h2>${th?"ทักษะ":"Skills"}</h2>${W.skills.map(([k,,items])=>`<p><b>${v(k)}:</b> ${e(items.map(i=>i[1]).join(", "))}</p>`).join("")}
 <h2>${th?"ผลงาน":"Projects"}</h2>${job(D.vr,W.vr.lead,W.vr.points)}${job(D.flame,W.flame.lead,W.flame.points)}${job(D.fire,W.fire.lead)}${D.more.map(p=>job(p,p.text)).join("")}
-<h2>${th?"การศึกษา":"Education"}</h2><p><b>${v(D.edu.degree)}</b></p><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),D.studyStart[l]&&v(D.studyStart),v(D.edu.end),D.gpa&&`${th?"เกรดเฉลี่ย":"GPA"} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p>
+<h2>${th?"การศึกษา":"Education"}</h2><p><b>${v(D.edu.degree)}</b></p><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),D.studyStart[l]&&v(D.studyStart),v(D.edu.end),D.gpa&&`${th?"เกรดเฉลี่ย (GPA)":"GPA"} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p>
 <h2>${th?"ใบรับรองและภาษา":"Certifications and Languages"}</h2>${D.certs.map(([n,b])=>`<p><b>${e(n)}</b>, ${v(b)}</p>`).join("")}<p><b>${th?"ภาษา":"Languages"}:</b> ${D.spoken.map(([n,b])=>`${v(n)} (${v(b)})`).join(", ")}</p></main>`);
 }
 </script></body></html>

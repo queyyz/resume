@@ -7,7 +7,7 @@ window.DATA = {
   name: { th: "ธนพล ตรีรัตนานุภาพ", en: "Tanapol Treerattananupap", zh: "Tanapol Treerattananupap", ja: "Tanapol Treerattananupap" },
   photo: "",            // เช่น "img/photo.jpg"
   phone: "",            // ขึ้นเฉพาะใน PDF ไม่ขึ้นบนเว็บ
-  gpa: "",              // เช่น "3.25"
+  gpa: "3.00",            // เช่น "3.25"
   studyStart: { th: "", en: "" }, // เช่น { th: "เริ่ม มิ.ย. 2567", en: "started Jun 2024" }
   website: "queyyz.github.io/resume", // ขึ้นใน PDF
   email: "melovekamisatoayaka@gmail.com",
@@ -21,7 +21,7 @@ window.DATA = {
       [24, { th: "คู่ไฟกับถังใน FlameMatch", en: "FlameMatch pairings", zh: "FlameMatch 组合", ja: "FlameMatch の組み合わせ" }],
       [10, { th: "เทสต์ใน FireSOSS", en: "FireSOSS tests", zh: "FireSOSS 测试", ja: "FireSOSS のテスト" }]
     ],
-    position: "Game Dev Intern",
+    position: "Game Developer Intern",
     summary: {
       th: "นักศึกษาวิศวกรรมซอฟต์แวร์ ชั้นปีที่ 3 มทร.ล้านนา ถนัดพัฒนาเกมและ VR ด้วย Unity และ C#",
       en: "Third-year Software Engineering student at RMUTL, focused on game and VR development with Unity and C#.",
