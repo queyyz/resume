@@ -6,7 +6,7 @@ const T = {
   skip: ["ข้ามไปที่เนื้อหา", "Skip to content", "跳到正文", "本文へ移動"], nav: ["เมนูหลัก", "Main", "主菜单", "メインメニュー"], langs: ["ภาษา", "Language", "语言", "言語"],
   about: ["แนะนำตัว", "About me", "自我介绍", "自己紹介"], scroll: ["เลื่อนลงเพื่อเดินเข้าสวน", "Scroll to enter", "向下滚动进入", "スクロールして進む"],
   work: ["ผลงาน", "Work", "作品", "作品"], skills: ["ทักษะ", "Skills", "技能", "スキル"], edu: ["การศึกษา", "Education", "教育背景", "学歴"], contact: ["ติดต่อ", "Contact", "联系", "連絡先"], email: ["อีเมล", "Email", "邮箱", "メール"],
-  seeWork: ["ดูผลงาน", "See my work", "查看作品", "作品を見る"], cv: ["ดาวน์โหลด Resume (PDF)", "Download resume (PDF)", "下载英文简历 (PDF)", "英語版履歴書 (PDF)"], code: ["ดูโค้ด", "View code", "查看代码", "コードを見る"],
+  seeWork: ["ดูผลงาน", "See my work", "查看作品", "作品を見る"], cv: ["ดาวน์โหลด Resume (PDF)", "Download resume (PDF)", "下载英文简历 (PDF)", "英語版履歴書 (PDF)"], folio: ["Portfolio (PDF)", "Portfolio (PDF)", "英文作品集 (PDF)", "英語版ポートフォリオ (PDF)"], code: ["ดูโค้ด", "View code", "查看代码", "コードを見る"],
   more: ["ผลงานอื่น", "More work", "其他作品", "その他の作品"], certs: ["ใบรับรอง", "Certifications", "证书", "資格"], spoken: ["ภาษา", "Languages", "语言能力", "語学"], play: ["ดาวน์โหลดเกม", "Download the game", "下载游戏", "ゲームをダウンロード"],
   built: ["สร้างด้วย", "Built with", "使用技术", "使用技術"], gpa: ["เกรดเฉลี่ย (GPA)", "GPA", "GPA", "GPA"], home: ["กลับไปด้านบน", "Back to top", "回到顶部", "ページの先頭へ"],
   shake: ["เรียกลม", "Call the wind", "唤风", "風を呼ぶ"], pause: ["หยุดภาพเคลื่อนไหว", "Pause motion", "暂停动画", "動きを止める"], resume: ["เล่นภาพเคลื่อนไหว", "Play motion", "播放动画", "動きを再生"],
@@ -58,7 +58,7 @@ function render() {
   const list = a => `<ul class="points">${pick(a).map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
   const code = (u, n) => `<a class="btn" href="${esc(u)}">${t("code")}<span class="sr"> ${esc(n)}</span></a>`;
   const stack = s => `<p class="stack"><b>${t("built")}</b> ${esc(s)}</p>`;
-  const pdf = `pdf/Tanapol-Treerattananupap-Resume${lang === "th" ? "-TH" : ""}.pdf`;
+  const file = k => `pdf/Tanapol-Treerattananupap-${k}${lang === "th" ? "-TH" : ""}.pdf`, pdf = file("Resume"), folio = file("Portfolio");
   const other = lang === "th" ? "en" : "th";
   const langs = head => ORDER.map(l => `<button type="button"${head ? ` id="lang-${l}"` : ""} data-lang="${l}" lang="${LANGS[l][1]}" aria-pressed="${l === lang}">${LANGS[l][0]}</button>`).join("");
   const links = `<a href="#about">${t("about")}</a><a href="#skills">${t("skills")}</a><a href="#work">${t("work")}</a><a href="#edu">${t("edu")}</a><a href="#contact">${t("contact")}</a>`;
@@ -97,7 +97,7 @@ ${open("about", "me")}
     <div class="rise"><p class="alt" lang="${other}">${esc(D.name[other])}</p>
     <p class="position" lang="en">${esc(W.position)}</p>
     <p class="sum">${v(W.summary)}<br><b>${v(W.period)}</b></p>
-    <p class="acts"><a class="btn fill" href="#work">${t("seeWork")}</a><a class="btn" href="${pdf}">${t("cv")}</a></p>
+    <p class="acts"><a class="btn fill" href="#work">${t("seeWork")}</a><a class="btn" href="${pdf}">${t("cv")}</a><a class="btn" href="${folio}">${t("folio")}</a></p>
     <ul class="reach"><li>${v(D.city)}</li><li><a href="mailto:${esc(D.email)}">${t("email")}</a></li><li><a href="https://${esc(D.github)}">GitHub</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li></ul></div>
 ${cut("l")}
 ${open("skills")}${h2(t("skills"))}
@@ -132,7 +132,7 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
     <div class="wide send"><button class="btn go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button><button class="btn" type="button" id="copy">${t("copy")}</button></div>
     <p class="wide status" role="status"></p>
   </form>
-  <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li><li><a href="${pdf}">${t("cv")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
+  <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li><li><a href="${pdf}">${t("cv")}</a></li><li><a href="${folio}">${t("folio")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
 </div></section>
 </main>
 <nav class="path" aria-label="${t("path")}">${PATH.map(([id, k]) => `<a href="#${id}" data-to="${id}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2v3M8 5h8M7 8c-1.500 3-1.500 6 0 9h10c1.500-3 1.500-6 0-9ZM8 20h8M12 20v2"/></svg><span>${T[k] ? t(k) : esc(k)}</span></a>`).join("")}</nav>
