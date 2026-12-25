@@ -34,16 +34,33 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)"), narrow = matchMedia
 
 // ฉาก 3D อยู่หลังเนื้อหาทั้งหน้า และอยู่นอก #app เปลี่ยนภาษาแล้วจึงไม่ต้องโหลดใหม่
 const make = (c, html = "") => { const e = document.createElement("div"); e.className = c; e.innerHTML = html; return e; };
-// หน้าโหลด: ลายใบป่าน คลื่น ตราดอกซากุระ และกลีบร่วง ทั้งหมดเป็นเส้นวาด ไม่ต้องรอโหลดรูป
+// หน้าโหลด: คาตานะพุ่งลงมาปักหินใต้พระจันทร์แดง ทั้งหมดเป็นเส้นวาด ไม่ต้องรอโหลดรูป (ฉาก 1000 x 1000 จุดปักอยู่ที่ 500,656)
 const PETAL = "M0 0C-7-4-6.500-12-2-14L0-11.500 2-14C6.500-12 7-4 0 0Z", FIVE = [0, 72, 144, 216, 288];
 const bloom = FIVE.map(a => `<path d="${PETAL}" transform="rotate(${a})"/>`).join("");
-const LOAD = '<s class="hemp"></s><s class="wave"></s>'
+const stops = c => c.split(",").map((s, i, a) => { const [k, p] = s.split(" "); return `<stop offset="${p || (i ? "100%" : "0%")}" stop-color="${k}"/>`; }).join("");
+const spread = (n, f) => Array.from({ length: n }, (_, i) => f(i, (i * .618 + .13) % 1)).join("");
+const HAMON = "M488 262" + spread(26, i => `Q${(i % 2 ? 489 : 497) - Math.sin((i + .5) / 26 * Math.PI) * 9} ${270 + i * 16} ${488 - Math.sin((i + 1) / 26 * Math.PI) * 9} ${278 + i * 16}`);
+const ROCK = "M60 1000 110 915 180 880 222 800 318 768 366 706 440 688 470 664 500 656 540 666 566 690 640 706 690 764 782 796 826 876 892 912 940 1000Z";
+const KATANA = `<g class="sword"><path d="M517 236C506 400 503 540 510 676Q504 706 483 728C474 550 475 400 485 236Z" fill="url(#lk-steel)"/><path d="M503 236C492 400 490 540 497 684Q493 712 483 728C474 550 475 400 485 236Z" fill="url(#lk-edge)"/><path d="${HAMON}" fill="none" stroke="#fff" stroke-width="2" opacity=".85"/><path d="M503 240C492 400 490 540 497 684L510 676" fill="none" stroke="#5d4a6c" stroke-width="1.600"/><path d="M516 240C505 400 502 540 509 674" fill="none" stroke="#ff8fa8" stroke-width="1.800"/><path class="shine" d="M517 236C506 400 503 540 510 676Q504 706 483 728C474 550 475 400 485 236Z" fill="url(#lk-shine)"/>
+<path d="M482 232H520L517 262H485Z" fill="url(#lk-gold)"/><path d="M484 240H518M485 248H517" stroke="#8a4f1c" stroke-width="1.500"/>
+<path d="M484 78H518L520 222H482Z" fill="#f5e3d6"/>${spread(9, i => `<path d="M481 ${76 + i * 16}L501 ${90 + i * 16} 521 ${76 + i * 16}V${84 + i * 16}L501 ${98 + i * 16} 481 ${84 + i * 16}ZM481 ${92 + i * 16}L501 ${78 + i * 16} 521 ${92 + i * 16}V${100 + i * 16}L501 ${86 + i * 16} 481 ${100 + i * 16}Z" fill="${i % 2 ? "#a3163a" : "#bd1f45"}" stroke="#4c0719" stroke-width="1"/>`)}<path d="M481 76H521V230H481Z" fill="url(#lk-round)"/>
+<path d="M479 82V68C479 54 523 54 523 68V82ZM480 214H522V226H480Z" fill="url(#lk-gold)"/><path d="M448 224C448 216 554 216 554 224V231C554 240 448 240 448 231Z" fill="url(#lk-gold)"/><path d="M448 225C448 233 554 233 554 225" fill="none" stroke="#fff0c0" stroke-width="1.500"/><path d="M466 231v4M484 233v4M501 234v4M518 233v4M536 231v4" stroke="#8a4f1c" stroke-width="2"/>
+<g class="sash"><path d="M516 206C560 196 590 226 634 208 668 194 690 210 716 196 700 222 676 226 640 232 592 242 560 222 516 218Z" fill="#c21d42"/><path d="M516 206C560 196 590 226 634 208 668 194 690 210 716 196 690 214 664 206 636 220 596 238 562 212 516 212Z" fill="#ef4a66"/></g><g class="sash b"><path d="M516 212C546 226 560 262 600 262 628 262 640 282 662 284 634 298 616 282 592 280 556 276 544 238 514 222Z" fill="#96132f"/></g><path d="M480 200H523V218H480Z" fill="#c21d42"/><path d="M480 206H523" stroke="#ef4a66" stroke-width="2"/></g>`;
+const LOAD = '<s class="hemp"></s><div class="shake"><svg class="duel" viewBox="0 0 1000 1000"><defs>'
+  + [["steel", "x2=\"1\"", "#e9e3f2,#8f7fa3 45%,#4b3a5c 70%,#a893b8"], ["edge", "x2=\"1\"", "#ffffff,#e6dcef 60%,#c3b4d2"], ["gold", "x2=\"1\"", "#8a4f1c,#ffe2a0 38%,#e2a14c 62%,#7a4217"], ["round", "x2=\"1\"", "#1d0610c0,#1d061000 35%,#1d061000 60%,#1d0610c0"], ["shine", "x2=\"0\" y2=\"1\"", "#ffffff00 35%,#ffffff 50%,#ffffff00 65%"], ["rock", "x2=\"0\" y2=\"1\"", "#4a1a36,#240c1d 32%,#0d0509"]].map(([n, d, c]) => `<linearGradient id="lk-${n}" x1="0" y1="0" ${d.includes("y2") ? d : d + ' y2="0"'}>${stops(c)}</linearGradient>`).join("")
+  + [["moon", "#ffb79a,#f0465a 48%,#b3163f 82%,#8a0f35"], ["glow", "#ff3d5e80,#ff2d5633 55%,#ff2d5600"], ["burst", "#ffffff,#ffc2a0cc 22%,#ff4d6a55 50%,#ff4d6a00"]].map(([n, c]) => `<radialGradient id="lk-${n}">${stops(c)}</radialGradient>`).join("")
+  + '</defs><circle class="halo" cx="500" cy="360" r="440" fill="url(#lk-glow)"/><g class="moon"><circle cx="500" cy="360" r="262" fill="url(#lk-moon)"/><g fill="#7a0c30" opacity=".3"><circle cx="400" cy="270" r="46"/><circle cx="600" cy="440" r="62"/><circle cx="430" cy="470" r="30"/><circle cx="640" cy="280" r="24"/><circle cx="350" cy="390" r="20"/></g></g><g class="turn"><circle cx="500" cy="360" r="296"/><circle cx="500" cy="360" r="280" stroke-dasharray="4 25.300" stroke-width="10"/>'
+  + FIVE.map(a => `<path d="${PETAL}" transform="rotate(${a} 500 360) translate(500 76) scale(1.900)"/>`).join("") + "</g>"
+  + '<g class="haze"><path d="M-1600 300H200a16 16 0 0 1 0 32H90a14 14 0 0 0 0 28H290a16 16 0 0 1 0 32H-1600Z"/><path d="M2600 440H790a16 16 0 0 0 0 32H900a14 14 0 0 1 0 28H700a16 16 0 0 0 0 32H2600Z"/></g>'
+  + `<path class="ray" d="M590 0 501 640"/><path d="M426 694 452 652 500 636 552 648 580 694 500 720Z" fill="#7a3152"/><path d="M452 652 500 636 552 648 500 668Z" fill="#b0567a"/>${KATANA}<path d="${ROCK}" fill="url(#lk-rock)"/><path d="M440 688 500 656 520 760 430 800ZM318 768 366 706 440 688 430 800 340 850ZM690 764 640 706 566 690 520 760 610 830ZM222 800 318 768 340 850 250 930ZM782 796 690 764 610 830 740 900Z" fill="#ff9fc6" fill-opacity=".045" stroke="#ff9fc6" stroke-opacity=".09"/><path d="M110 915 180 880 222 800 318 768 366 706 440 688 470 664 500 656 540 666 566 690 640 706 690 764 782 796 826 876 892 912" fill="none" stroke="#ff7d98" stroke-width="2.400" stroke-linejoin="round" opacity=".75"/>`
+  + '<g class="crack"><path pathLength="1" d="M500 658 488 684 498 704 476 730 484 752"/><path pathLength="1" d="M492 684 456 698 436 726 398 734 372 762"/><path pathLength="1" d="M502 664 528 694 522 716 560 736 580 730 618 762"/><path pathLength="1" d="M456 698 424 694 400 704"/><path pathLength="1" d="M560 736 566 764 592 782"/></g>'
+  + '<ellipse class="ring" cx="500" cy="664" rx="300" ry="46"/><ellipse class="ring b" cx="500" cy="664" rx="300" ry="46"/><circle class="burst" cx="500" cy="650" r="250" fill="url(#lk-burst)"/>'
+  + spread(14, (i, r) => `<path class="chip" style="--x:${Math.round((i / 13 - .5) * 620)}px;--y:${-Math.round(90 + r * 260)}px;--r:${Math.round(r * 700 - 350)}deg;--s:${(.7 + r).toFixed(2)}" d="M492 650 504 640 512 654 498 662Z"/>`)
+  + spread(18, (i, r) => `<g class="fly" style="--x:${Math.round((i / 17 - .5) * 1100)}px;--y:${-Math.round(60 + r * 420)}px;--r:${Math.round(r * 900 - 300)}deg"><path d="${PETAL}" transform="translate(500 656) scale(${(1 + r).toFixed(2)})"/></g>`)
+  + '</svg></div><s class="wave"></s>'
   + `<svg class="nook" viewBox="0 0 120 120"><path d="M4 116V30H30V4H116M14 116V40H40V14H116"/><g transform="translate(17 17) scale(.9)">${bloom}</g></svg>`.repeat(4)
-  + '<div class="mon"><s></s><svg class="turn" viewBox="-100 -100 200 200"><circle r="97"/><circle r="91" stroke-dasharray="1.500 8.027" stroke-width="4"/>'
-  + FIVE.map(a => `<path d="${PETAL}" transform="rotate(${a + 36}) translate(0 -78) scale(.8)"/>`).join("") + "</svg>"
-  + FIVE.map((a, i) => `<svg class="leaf" style="--n:${i}" viewBox="-100 -100 200 200"><g transform="rotate(${a})"><path d="${PETAL}" transform="scale(5.600)" stroke-width=".22"/><path d="M0-14V-44M-3-14-13-40M3-14 13-40"/><circle cy="-46" r="1.800"/><circle cx="-14" cy="-42" r="1.800"/><circle cx="14" cy="-42" r="1.800"/></g></svg>`).join("") + "</div>"
-  + Array.from({ length: 14 }, (_, i) => `<svg class="drift" style="left:${(i * 37 + 5) % 100}%;width:${12 + i * 5 % 13}px;--t:${-(i * 1.700 % 7)}s;--d:${6 + i % 4}s" viewBox="-7 -14.500 14 15"><path d="${PETAL}"/></svg>`).join("")
-  + '<b>TANAPOL</b><i><svg viewBox="-15 -15 30 30">' + bloom + '<circle r="2.600"/></svg></i><em>桜の道</em>';
+  + spread(14, i => `<svg class="drift" style="left:${(i * 37 + 5) % 100}%;width:${12 + i * 5 % 13}px;--t:${-(i * 1.700 % 7)}s;--d:${6 + i % 4}s" viewBox="-7 -14.500 14 15"><path d="${PETAL}"/></svg>`)
+  + `<div class="sign"><b>${[..."TANAPOL"].map((c, i) => `<span style="--n:${Math.abs(i - 3)};--x:${(3 - i) * 14}px">${c}</span>`).join("")}</b><i><svg viewBox="-15 -15 30 30">${bloom}<circle r="2.600"/></svg></i><em>桜の道</em></div>`;
 const stage = make("stage", '<img class="tree" src="img/sakura-tree.svg" alt="">'), dimmer = make("dim"), grain = make("grain"), trail = make("trail", '<svg viewBox="-5 -5.500 10 11"><path d="M0 5C-4.600 2-4.200-3-1.300-5L0-3.300 1.300-5C4.200-3 4.600 2 0 5Z"/><path d="M0 4V0"/></svg>'.repeat(36)), load = make("load", LOAD);
 for (const e of [grain, trail, load]) e.setAttribute("aria-hidden", "true");
 document.body.prepend(stage, dimmer);
@@ -434,23 +451,32 @@ addEventListener("keydown", e => {
 });
 
 // หน้าโหลด: รอฟอนต์กับฉาก ไม่เกิน 6 วินาที แล้วกล้องจึงลดตัวลงมาที่ประตู
-// เปิดครั้งแรกค้างไว้อย่างน้อย 1.8 วินาทีให้ลายบานครบ เปิดซ้ำในแท็บเดิมไม่ต้องรอ
+// เปิดครั้งแรกค้างไว้อย่างน้อย 3 วินาทีให้ดาบปักและชื่อขึ้นครบ เปิดซ้ำในแท็บเดิมไม่ต้องรอ ดาบปักอยู่แล้ว
 let entered = false;
 function enter() {
   if (entered) return;
   entered = true;
   load.classList.add("done");
-  setTimeout(() => load.remove(), 900);
+  setTimeout(() => load.remove(), 1100);
   scene?.begin();
 }
-if (!plain) {
+// สร้างฉาก 3D กินเครื่องราว 2 วินาทีจนภาพค้าง จึงรอให้ดาบปักและชื่อขึ้นครบก่อนค่อยเริ่ม
+const world = wait => new Promise(r => setTimeout(() => {
+  const e = document.createElement("script");
+  e.src = "sakura3d.js"; e.onload = e.onerror = r;
+  document.body.append(e);
+}, wait));
+if (plain) world(0);
+else {
   document.body.append(load);
   setTimeout(enter, 6000);
   const page = new Promise(r => { document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }); });
   let seen = true;
   try { seen = !!sessionStorage.seen; sessionStorage.seen = 1; } catch { /* เบราว์เซอร์ปิดที่เก็บข้อมูลไว้ */ }
-  const bloomed = new Promise(r => setTimeout(r, seen || calm.matches ? 0 : 1800 - performance.now()));
-  Promise.all([page, document.fonts?.ready, bloomed]).then(enter, enter);
+  load.classList.toggle("again", seen);
+  const built = world(seen || calm.matches ? 0 : 2050);
+  const struck = new Promise(r => setTimeout(r, seen || calm.matches ? 0 : 3000));
+  Promise.all([page, document.fonts?.ready, struck, built]).then(enter, enter);
 }
 
 window.sakuraStage = stage;
