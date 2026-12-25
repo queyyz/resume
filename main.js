@@ -7,7 +7,7 @@ const T = {
   about: ["แนะนำตัว", "About me", "自我介绍", "自己紹介"], scroll: ["เลื่อนลงเพื่อเดินเข้าสวน", "Scroll to enter", "向下滚动进入", "スクロールして進む"],
   work: ["ผลงาน", "Work", "作品", "作品"], skills: ["ทักษะ", "Skills", "技能", "スキル"], edu: ["การศึกษา", "Education", "教育背景", "学歴"], contact: ["ติดต่อ", "Contact", "联系", "連絡先"], email: ["อีเมล", "Email", "邮箱", "メール"],
   seeWork: ["ดูผลงาน", "See my work", "查看作品", "作品を見る"], cv: ["ดาวน์โหลด Resume (PDF)", "Download resume (PDF)", "下载英文简历 (PDF)", "英語版履歴書 (PDF)"], code: ["ดูโค้ด", "View code", "查看代码", "コードを見る"],
-  more: ["ผลงานอื่น", "More work", "其他作品", "その他の作品"], certs: ["ใบรับรอง", "Certifications", "证书", "資格"], play: ["ดาวน์โหลดเกม", "Download the game", "下载游戏", "ゲームをダウンロード"],
+  more: ["ผลงานอื่น", "More work", "其他作品", "その他の作品"], certs: ["ใบรับรอง", "Certifications", "证书", "資格"], spoken: ["ภาษา", "Languages", "语言能力", "語学"], play: ["ดาวน์โหลดเกม", "Download the game", "下载游戏", "ゲームをダウンロード"],
   built: ["สร้างด้วย", "Built with", "使用技术", "使用技術"], gpa: ["เกรดเฉลี่ย", "GPA", "GPA", "GPA"], home: ["กลับไปด้านบน", "Back to top", "回到顶部", "ページの先頭へ"],
   shake: ["เรียกลม", "Call the wind", "唤风", "風を呼ぶ"], pause: ["หยุดภาพเคลื่อนไหว", "Pause motion", "暂停动画", "動きを止める"], resume: ["เล่นภาพเคลื่อนไหว", "Play motion", "播放动画", "動きを再生"],
   soundOn: ["เปิดเสียง", "Sound on", "开启声音", "音を出す"], soundOff: ["ปิดเสียง", "Sound off", "关闭声音", "音を消す"], tour: ["เดินชมอัตโนมัติ", "Walk for me", "自动游览", "自動で歩く"], tourStop: ["หยุดเดิน", "Stop walking", "停止游览", "歩くのを止める"],
@@ -118,8 +118,9 @@ ${open("fire", "pair even")}<div><p class="quest rise">${t("side")}</p>${h2(esc(
 ${cut("l")}
 ${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${code(p.url, p.title)}</p></article>`).join("")}</div>
 ${cut("r")}
-${open("edu", "cells-wrap")}<div class="cells rise"><div class="cell"><h2>${t("edu")}</h2><h3>${v(D.edu.degree)}</h3><p>${v(D.edu.school)}</p><p>${[v(D.edu.year), D.studyStart[lang] && v(D.studyStart), v(D.edu.end), D.gpa && `${t("gpa")} ${esc(D.gpa)}`].filter(Boolean).join({ zh: "，", ja: "、" }[lang] || ", ")}</p></div>
-  <div class="cell"><h2>${t("certs")}</h2>${D.certs.map(([n, b]) => `<h3>${esc(n)}</h3><p>${v(b)}</p>`).join("")}</div></div>
+${open("edu", "cells-wrap")}<div class="cells rise"><div class="cell"><h2>${t("edu")}</h2><h3>${v(D.edu.degree)}</h3><p>${v(D.edu.school)}</p><p>${[v(D.edu.year), D.studyStart[lang] && v(D.studyStart), v(D.edu.end), D.gpa && `${t("gpa")} ${esc(D.gpa)}`].filter(Boolean).join({ zh: "，", ja: "、" }[lang] || ", ")}</p>
+    <h2 class="next">${t("spoken")}</h2><dl class="spoken">${D.spoken.map(([n, b]) => `<div><dt>${v(n)}</dt><dd>${v(b)}</dd></div>`).join("")}</dl></div>
+  <div class="cell"><h2>${t("certs")}</h2>${D.certs.map(([n, b, img]) => `<div class="cert">${img ? pic(...img, { en: n }) : ""}<div><h3>${esc(n)}</h3><p>${v(b)}</p></div></div>`).join("")}</div></div>
 ${cut("l")}
 ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)}<br>${v(W.period)}</p>
   <form id="mail" class="rise">

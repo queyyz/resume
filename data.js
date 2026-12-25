@@ -135,8 +135,14 @@ window.DATA = {
     year: { th: "ชั้นปีที่ 3", en: "Year 3", zh: "三年级", ja: "3年次" },
     end: { th: "คาดว่าจะจบปี 2571", en: "expected to graduate in 2028", zh: "预计 2028 年毕业", ja: "2028年卒業予定" }
   },
+  // [ภาษา, ระดับ] ระดับตรงกับ Languages ใน LinkedIn
+  spoken: [
+    [{ th: "ไทย", en: "Thai", zh: "泰语", ja: "タイ語" }, { th: "ภาษาแม่", en: "Native", zh: "母语", ja: "母語" }],
+    [{ th: "อังกฤษ", en: "English", zh: "英语", ja: "英語" }, { th: "ใช้ทำงานได้", en: "Professional working proficiency", zh: "可用于工作", ja: "業務で使用可能" }]
+  ],
+  // [ชื่อ, ผู้ออกและวันที่, [ไฟล์ใน img, กว้าง, สูง]] ภาพขึ้นเฉพาะบนเว็บ
   certs: [
-    ["IC3 Digital Literacy Certification, GS6 Level 1", { th: "Certiport, 23 ม.ค. 2569", en: "Certiport, 23 Jan 2026", zh: "Certiport，2026 年 1 月 23 日", ja: "Certiport、2026年1月23日" }],
-    ["Fortinet NSE 2, Network Security Expert Level 2", { th: "Fortinet", en: "Fortinet", zh: "Fortinet", ja: "Fortinet" }]
+    ["IC3 Digital Literacy Certification, GS6 Level 1", { th: "Certiport, 23 ม.ค. 2569", en: "Certiport, 23 Jan 2026", zh: "Certiport，2026 年 1 月 23 日", ja: "Certiport、2026年1月23日" }, ["cert-ic3.jpg", 1400, 1082]],
+    ["Fortinet NSE 2, Network Security Expert Level 2", { th: "Fortinet, 14 ส.ค. 2569", en: "Fortinet, 14 Aug 2026", zh: "Fortinet，2026 年 8 月 14 日", ja: "Fortinet、2026年8月14日" }, ["cert-fortinet-nse2.jpg", 1400, 990]]
   ]
 };

@@ -26,6 +26,7 @@ h3{font:700 10.500pt/1.4 Sarabun,sans-serif}h3 span{font-weight:400;font-size:9.
 .s{font-size:9.200pt;color:#6b3a4e}
 /* ปิดการสลับรูปสระและวรรณยุกต์ของฟอนต์ ไม่อย่างนั้นข้อความไทยที่คัดลอกจาก PDF จะหายบางตัว ต้องอยู่ท้ายสุดเพราะ font: ล้างค่านี้ */
 html:lang(th) body{font:9.400pt/1.52 "Noto Sans Thai Looped",sans-serif}html:lang(th) h3{font-family:"Noto Sans Thai Looped",sans-serif;font-size:10pt}html:lang(th) :is(.s,h3 span){font-size:8.800pt}
+html:lang(en) h2:not(:first-child){margin-top:2.200mm}html:lang(en) .p{margin-bottom:1.300mm}
 *{font-feature-settings:"ccmp" 0,"liga" 0,"calt" 0!important}
 </style>
 </head>
@@ -43,6 +44,6 @@ document.body.insertAdjacentHTML("afterbegin",`<header><img class="tree" src="im
 <h2>${th?"ทักษะ":"Skills"}</h2>${W.skills.map(([k,,items])=>`<p><b>${v(k)}:</b> ${e(items.map(i=>i[1]).join(", "))}</p>`).join("")}
 <h2>${th?"ผลงาน":"Projects"}</h2>${job(D.vr,W.vr.lead,W.vr.points)}${job(D.flame,W.flame.lead,W.flame.points)}${job(D.fire,W.fire.lead)}${D.more.map(p=>job(p,p.text)).join("")}
 <h2>${th?"การศึกษา":"Education"}</h2><p><b>${v(D.edu.degree)}</b></p><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),D.studyStart[l]&&v(D.studyStart),v(D.edu.end),D.gpa&&`${th?"เกรดเฉลี่ย":"GPA"} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p>
-<h2>${th?"ใบรับรอง":"Certifications"}</h2>${D.certs.map(([n,b])=>`<p><b>${e(n)}</b>, ${v(b)}</p>`).join("")}</main>`);
+<h2>${th?"ใบรับรองและภาษา":"Certifications and Languages"}</h2>${D.certs.map(([n,b])=>`<p><b>${e(n)}</b>, ${v(b)}</p>`).join("")}<p><b>${th?"ภาษา":"Languages"}:</b> ${D.spoken.map(([n,b])=>`${v(n)} (${v(b)})`).join(", ")}</p></main>`);
 }
 </script></body></html>

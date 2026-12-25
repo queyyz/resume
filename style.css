@@ -87,7 +87,9 @@ figure button{display:block;width:100%;height:100%;padding:0;border:0;background
 .pair{display:grid;grid-template-columns:7fr 5fr;gap:32px 56px;align-items:center}.pair.even{grid-template-columns:5fr 6fr}.pair h2{font-size:clamp(36px,4.400vw,60px)}
 .phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.phones figure{border-radius:20px}.phones figure:nth-child(2){translate:0 -22px}
 .cells{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);background:#0b0509a6;margin-top:28px}.cells>*{padding:clamp(24px,3vw,44px)}.cells>*+*{border-left:1px solid var(--line)}
-article p:not(.meta):not(.stack):not(.acts){margin-top:10px}.cell h2{font-size:clamp(28px,3vw,42px)}.cell h3{margin-top:20px}.cells-wrap .kanji{top:auto;bottom:calc(100% + 34vh)}
+article p:not(.meta):not(.stack):not(.acts){margin-top:10px}.cell h2{font-size:clamp(28px,3vw,42px)}.cell h3{margin-top:20px}.cell .next{margin-top:36px}
+.spoken{margin:14px 0 0}.spoken div{display:flex;flex-wrap:wrap;gap:0 14px;padding:4px 0}.spoken dt{font-weight:700;min-width:84px}.spoken dd{margin:0}
+.cert{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:22px}.cert>div{flex:1 1 210px}.cert h3{margin-top:0}.cert figure{width:148px;aspect-ratio:4/3}.cells-wrap .kanji{top:auto;bottom:calc(100% + 34vh)}
 
 /* ติดต่อ */
 .talk{width:min(640px,100%)}.talk .kanji{right:auto;left:calc(100% + 40px)}
