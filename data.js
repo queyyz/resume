@@ -13,6 +13,7 @@ window.DATA = {
   email: "melovekamisatoayaka@gmail.com",
   github: "github.com/queyyz",
   linkedin: "linkedin.com/in/tanapol-treerattananupap-5a3042455",
+  discord: "que.y", // ชื่อผู้ใช้ Discord บนเว็บกดแล้วคัดลอก
   city: { th: "เชียงใหม่", en: "Chiang Mai, Thailand", zh: "泰国清迈", ja: "タイ・チェンマイ" },
   web: {
     stats: [

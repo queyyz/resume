@@ -38,7 +38,7 @@ const job=(p,lead,points)=>`<div class="p"><h3>${e(p.title)} <span>${v(p.meta)}<
 document.documentElement.lang=l;document.title=D.name.en+" - "+W.position;
 document.body.insertAdjacentHTML("afterbegin",`<header><img class="lily" src="img/pdf-band.jpg" alt="">${D.photo?`<img class="photo" src="${e(D.photo)}" alt="">`:""}<div>
 <h1>${v(D.name)}</h1><p class="role">${e(W.position)}</p>
-<p class="con">${[lab(th?"อีเมล":"Email",A("mailto:"+D.email,D.email)),D.phone&&lab(th?"โทร":"Phone",e(D.phone)),lab(th?"ที่อยู่":"Location",v(D.city))].filter(Boolean).join(" ")}<br>${lab("GitHub",A("https://"+D.github,D.github))}${site?" "+lab(th?"เว็บไซต์":"Website",A("https://"+site,site)):""}<br>${lab("LinkedIn",A("https://www."+D.linkedin,D.linkedin))}</p></div></header>
+<p class="con">${[lab(th?"อีเมล":"Email",A("mailto:"+D.email,D.email)),D.phone&&lab(th?"โทร":"Phone",e(D.phone)),lab(th?"ที่อยู่":"Location",v(D.city))].filter(Boolean).join(" ")}<br>${lab("GitHub",A("https://"+D.github,D.github))}${site?" "+lab(th?"เว็บไซต์":"Website",A("https://"+site,site)):""}<br>${lab("LinkedIn",A("https://www."+D.linkedin,D.linkedin))}${D.discord?" "+lab("Discord",e(D.discord)):""}</p></div></header>
 <main><h2>${th?"เป้าหมาย":"Objective"}</h2><p>${v(W.summary)}<br><b>${v(W.period)}</b></p>
 <h2>${th?"ผลงานเด่น":"Featured Projects"}</h2>${job(D.vr,W.vr.lead,W.vr.points)}${job(D.flame,W.flame.lead,W.flame.points)}${job(D.fire,W.fire.lead)}
 <h2>${th?"ผลงานอื่น":"Other Projects"}</h2>${D.more.map(p=>job(p,p.text)).join("")}

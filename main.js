@@ -11,6 +11,7 @@ const T = {
   built: ["สร้างด้วย", "Built with", "使用技术", "使用技術"], gpa: ["เกรดเฉลี่ย (GPA)", "GPA", "GPA", "GPA"], home: ["กลับไปด้านบน", "Back to top", "回到顶部", "ページの先頭へ"],
   hanabi: ["จุดพลุ", "Fireworks", "放烟花", "花火"], aim: ["แตะบนท้องฟ้าเพื่อจุดพลุเอง", "Tap the sky to launch your own", "点击夜空，亲手放烟花", "夜空をタップして花火を打ち上げよう"], pause: ["หยุดภาพเคลื่อนไหว", "Pause motion", "暂停动画", "動きを止める"], resume: ["เล่นภาพเคลื่อนไหว", "Play motion", "播放动画", "動きを再生"],
   soundOn: ["เปิดเสียง", "Sound on", "开启声音", "音を出す"], soundOff: ["ปิดเสียง", "Sound off", "关闭声音", "音を消す"], tour: ["เดินชมอัตโนมัติ", "Walk for me", "自动游览", "自動で歩く"], tourStop: ["หยุดเดิน", "Stop walking", "停止游览", "歩くのを止める"],
+  copied: ["คัดลอกชื่อ Discord แล้ว", "Discord username copied", "已复制 Discord 用户名", "Discord のユーザー名をコピーしました"],
   quick: ["อ่านแบบเร็ว", "Quick read", "快速阅读", "シンプル表示"], full: ["กลับเข้าฉาก", "Back to the scene", "返回场景", "シーンに戻る"], menu: ["เมนู", "Menu", "菜单", "メニュー"], close: ["ปิด", "Close", "关闭", "閉じる"],
   main: ["Main Quest", "Main Quest", "主线任务", "メインクエスト"], side: ["Side Quest", "Side Quest", "支线任务", "サブクエスト"],
   path: ["โคมไฟบอกตำแหน่ง", "Lanterns: page sections", "灯笼：页面章节", "灯籠：ページの章"], allLit: ["จุดโคมครบทุกดวงแล้ว โคมลอยกำลังขึ้นฟ้า", "Every lantern is lit. Watch the sky lanterns rise.", "灯笼已全部点亮，天灯正在升起。", "すべての灯籠に火がともり、天灯が昇り始めました。"],
@@ -90,6 +91,7 @@ function render() {
   const v = o => esc(pick(o));
   const list = a => `<ul class="points">${pick(a).map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
   const code = (u, n) => `<a class="btn" href="${esc(u)}">${ICON.code}${t("code")}<span class="sr"> ${esc(n)}</span></a>`;
+  const discord = () => D.discord ? `<li><button type="button" class="id"><span aria-live="polite">Discord: ${esc(D.discord)}</span></button></li>` : "";
   const stack = s => `<p class="stack"><b>${t("built")}</b> ${esc(s)}</p>`;
   const file = k => `pdf/Tanapol-Treerattananupap-${k}${lang === "th" ? "-TH" : ""}.pdf`, pdf = file("Resume"), folio = file("Portfolio");
   const other = lang === "th" ? "en" : "th";
@@ -130,7 +132,7 @@ ${open("about", "me")}
     <p class="position" lang="en">${esc(W.position)}</p>
     <p class="sum">${v(W.summary)}</p><p class="avail">${v(W.period)}</p>
     <p class="acts"><a class="btn fill" href="#work">${ICON.gate}${t("seeWork")}</a><a class="btn" href="${pdf}">${ICON.scroll}${t("cv")}</a><a class="btn" href="${folio}">${ICON.folio}${t("folio")}</a></p>
-    <ul class="reach"><li>${v(D.city)}</li><li><a href="mailto:${esc(D.email)}">${t("email")}</a></li><li><a href="https://${esc(D.github)}">GitHub</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li></ul></div>
+    <ul class="reach"><li>${v(D.city)}</li><li><a href="mailto:${esc(D.email)}">${t("email")}</a></li><li><a href="https://${esc(D.github)}">GitHub</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li>${discord()}</ul></div>
 ${cut("grove")}
 ${open("skills")}${h2(t("skills"))}
   <dl class="stats rise">${W.stats.map(([n, l]) => `<div><dt>${v(l)}</dt><dd data-n="${n}">${n}</dd></div>`).join("")}</dl>
@@ -164,7 +166,7 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
     <div class="wide send"><button class="btn fill go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button></div>
     <p class="wide status" role="status"></p>
   </form>
-  <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li><li><a href="${pdf}">${t("cv")}</a></li><li><a href="${folio}">${t("folio")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
+  <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li>${discord()}<li><a href="${pdf}">${t("cv")}</a></li><li><a href="${folio}">${t("folio")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
 </div></section>
 </main>
 <nav class="path" aria-label="${t("path")}"><svg class="beam" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><path d="M1 1Q28 8 55 1L53 7Q28 12 3 7Z" fill="#1a070a" stroke="#6e1f22" stroke-width=".6"/><path d="M4 7.500Q28 12.500 52 7.500L51 11Q28 15 5 11Z" fill="#c4121c"/><path d="M25 11h6v6h-6z" fill="#d8973f"/><radialGradient id="glow" cx=".5" cy=".58" r=".62"><stop stop-color="#fff3c9"/><stop offset=".38" stop-color="#ffb45e"/><stop offset="1" stop-color="#d8303f"/></radialGradient></svg>${PATH.map(([id, k]) => `<a href="#${id}" data-to="${id}"><svg viewBox="0 0 32 44" width="27" height="37" aria-hidden="true"><path class="paper" d="M10 9C2.500 13 2.500 27 10 31H22C29.500 27 29.500 13 22 9Z"/><path class="fire" d="M10 9C2.500 13 2.500 27 10 31H22C29.500 27 29.500 13 22 9Z" fill="url(#glow)"/><path class="ribs" d="M6.300 13.500Q16 16 25.700 13.500M4.700 18Q16 20.500 27.300 18M4.700 22.500Q16 25 27.300 22.500M6.300 27Q16 29.500 25.700 27"/><path class="caps" d="M10.500 6h11a1 1 0 0 1 1 1v2.200h-13V7a1 1 0 0 1 1-1ZM9.500 30.800h13V33a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1Z"/><path class="tassel" d="M16 34v2.500M14.600 36.500h2.800l.8 6.500h-4.400Z"/></svg><span>${T[k] ? t(k) : esc(k)}</span></a>`).join("")}</nav>
@@ -515,6 +517,14 @@ const mailto = (s, b) => `mailto:${D.email}?subject=${encodeURIComponent(s)}&bod
 const copy = async s => {
   try { await navigator.clipboard.writeText(s); return true; } catch { return false; }
 };
+// Discord ไม่มีลิงก์จากชื่อผู้ใช้ จึงให้กดคัดลอกแทน
+const copyId = async el => {
+  if (el.dataset.busy) return;
+  const s = el.firstElementChild, old = s.textContent;
+  if (!await copy(D.discord)) { getSelection().selectAllChildren(s); return; }
+  el.dataset.busy = 1; s.textContent = t("copied");
+  setTimeout(() => { s.textContent = old; delete el.dataset.busy; }, 1800);
+};
 const openMail = u => { const a = document.createElement("a"); a.href = u; document.body.append(a); a.click(); a.remove(); };
 // ช่องที่มีแต่เว้นวรรคถือว่ายังไม่ได้กรอก
 function filled() {
@@ -546,6 +556,8 @@ document.addEventListener("click", e => {
   // จุดพลุปุ่มแรกแล้ว แตะที่ว่างบนหน้าแรกเพื่อจุดเองได้
   if (scene && aimed && hit(".hero") && !hit("a, button")) { scene.spark((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); return; }
   if (scene && hit("#motion")) { scene.toggle(); if (!scene.playing) tour.stop(); toys(); return; }
+  const id = hit(".id");
+  if (id) { copyId(id); return; }
   const big = hit("[data-big]");
   if (big) { album = [...big.closest(".pane").querySelectorAll("[data-big]")]; show(album.indexOf(big)); return; }
   const step = hit("[data-step]");

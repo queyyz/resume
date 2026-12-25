@@ -51,7 +51,7 @@ const [play,evac,result]=D.vr.shots,flame=D.flame.img;
 document.documentElement.lang=l;document.title=D.name.en+" - Portfolio";
 document.body.insertAdjacentHTML("afterbegin",
 `<section class="air"><div class="band"><img class="lily" src="img/pdf-band.jpg" alt=""><p class="kick">Portfolio</p><h1>${v(D.name)}</h1><p class="role">${e(W.position)}</p></div>
-<div><p>${v(W.summary)}</p><p><b>${v(W.period)}</b></p><div class="con"><p><b>${T("อีเมล","Email")}</b>${link("mailto:"+D.email)}</p><p><b>${T("เว็บไซต์","Website")}</b>${link(site)}</p><p><b>GitHub</b>${link("https://"+D.github)}</p><p><b>LinkedIn</b>${link("https://www."+D.linkedin)}</p></div></div>
+<div><p>${v(W.summary)}</p><p><b>${v(W.period)}</b></p><div class="con"><p><b>${T("อีเมล","Email")}</b>${link("mailto:"+D.email)}</p><p><b>${T("เว็บไซต์","Website")}</b>${link(site)}</p><p><b>GitHub</b>${link("https://"+D.github)}</p><p><b>LinkedIn</b>${link("https://www."+D.linkedin)}</p>${D.discord?`<p><b>Discord</b>${e(D.discord)}</p>`:""}</div></div>
 <div><img class="shot" style="height:104mm" src="img/${play[0]}" alt=""><p class="cap">${e(D.vr.title)}</p></div>
 <div class="pair"><div><img class="shot" style="height:49mm" src="img/${flame[0]}" alt=""><p class="cap">FlameMatch</p></div><div>${phones("mini")}<p class="cap">FireSOSS</p></div></div></section>`
 +project(D.vr,fig(play[0],play[3],102),`<div class="pair">${fig(evac[0],evac[3],50)}${fig(result[0],result[3],50)}</div>${steps(D.vr.steps)}`)
@@ -61,6 +61,6 @@ document.body.insertAdjacentHTML("afterbegin",
 <div><h2>${T("ทักษะ","Skills")}</h2>${W.skills.map(([k,,items])=>`<div class="row"><b>${v(k)}</b><ul>${items.map(([f,x])=>`<li><img src="img/skills/${f}.svg" alt="">${e(x)}</li>`).join("")}</ul></div>`).join("")}</div>
 <div class="pair"><div><h2>${T("การศึกษา","Education")}</h2><p><b>${v(D.edu.degree)}</b></p><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),v(D.edu.end),D.gpa&&`${T("เกรดเฉลี่ย (GPA)","GPA")} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p></div><div><h2>${T("ภาษา","Languages")}</h2>${D.spoken.map(([a,b])=>`<p><b>${v(a)}</b> ${v(b)}</p>`).join("")}</div></div>
 <div><h2>${T("ใบรับรอง","Certifications")}</h2><div class="pair" style="margin-top:2mm">${D.certs.map(([a,b,i])=>`<div class="cert">${i?`<img src="img/${i[0]}" alt="">`:""}<div><b>${e(a)}</b><p>${v(b)}</p></div></div>`).join("")}</div></div>
-<p class="tools"><b>${T("ติดต่อ","Contact")}</b> ${link("mailto:"+D.email)}</p></section>`);
+<p class="tools"><b>${T("ติดต่อ","Contact")}</b> ${link("mailto:"+D.email)}${D.discord?` &nbsp; <b>Discord</b> ${e(D.discord)}`:""}</p></section>`);
 }
 </script></body></html>
