@@ -138,8 +138,8 @@ window.DATA = {
               en: "A detector for three drinks, from converting Label Studio annotations to training and testing on images, video and a live camera.", zh: "可识别三种饮料的检测模型，工作涵盖转换 Label Studio 标注、训练模型，以及用图片、视频和实时摄像头进行测试。", ja: "3種類の飲み物を検出するモデルです。Label Studio のアノテーション変換から学習、画像・動画・カメラ映像でのテストまで行いました。" },
       stack: "Python, YOLO26, OpenCV, Label Studio", url: "https://github.com/queyyz/AI_YOLO" },
     { title: "VESPERFALL", meta: { th: "เกม Windows · เผยแพร่แล้ว", en: "Windows game · Released", zh: "Windows 游戏 · 已发布", ja: "Windows ゲーム · 公開済み" },
-      text: { th: "เกม souls-like แนวดาร์กแฟนตาซี มีศัตรู 6 แบบและบอสใหญ่ที่สู้ 2 ช่วง ส่วนที่รับผิดชอบคือกำหนดทิศทางและให้ฟีดแบ็ก โดยมี Claude Code เขียนโค้ดและ Codex รีวิว ดาวน์โหลดเล่นได้ฟรี",
-              en: "A dark-fantasy souls-like with 6 enemy types and a two-phase final boss, free to download. I set the direction and gave feedback, while AI coding agents wrote the code (Claude Code) and reviewed it (Codex).", zh: "一款黑暗奇幻类魂游戏，共有 6 种敌人，最终 Boss 分为两个阶段，可免费下载。我负责把控方向并提供反馈，代码由 Claude Code 编写、Codex 审查。", ja: "ダークファンタジーのソウルライクゲームです。敵は6種類、最終ボスは2段階で、無料でダウンロードできます。方向性の決定とフィードバックを担当し、コードは Claude Code が作成、Codex がレビューしました。" },
+      text: { th: "เกม souls-like แนวดาร์กแฟนตาซี มีศัตรู 6 แบบและบอสใหญ่ที่สู้ 2 ช่วง ดาวน์โหลดเล่นได้ฟรี ส่วนที่รับผิดชอบคือกำหนดทิศทาง ออกแบบฉาก ลองเล่น หาบั๊ก และให้ฟีดแบ็ก โดยให้ Claude Code เขียนโค้ดและ Codex รีวิวโค้ด",
+              en: "A dark-fantasy souls-like with 6 enemy types and a two-phase final boss, free to download. I set the direction, designed the scenes, playtested, found bugs and gave feedback. Claude Code wrote the code and Codex reviewed it.", zh: "一款黑暗奇幻类魂游戏，共有 6 种敌人，最终 Boss 分为两个阶段，可免费下载。我负责把控方向、设计场景、试玩、查找 bug 并提供反馈，代码由 Claude Code 编写、Codex 审查。", ja: "ダークファンタジーのソウルライクゲームです。敵は6種類、最終ボスは2段階で、無料でダウンロードできます。方向性の決定、シーンのデザイン、テストプレイ、バグ探し、フィードバックを担当し、コードは Claude Code が作成、Codex がレビューしました。" },
       stack: "Unity 6.3, C#, HLSL, URP", url: "https://github.com/queyyz/vesperfall", download: "https://github.com/queyyz/vesperfall/releases/latest" }
   ],
   edu: {
