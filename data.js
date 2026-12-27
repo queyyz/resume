@@ -78,12 +78,18 @@ window.DATA = {
         ja: ["消火器の使い方を手順ごとに確認し、ラウンド後に結果を解説", "ゲームのルールを Unity から分離し、ゲームを起動せずに24項目のルールを確認可能"]
       }
     },
-    fire: {
+    vesper: {
       lead: {
-        th: "สร้างแอป Android ต้นแบบที่ร่าง SMS พร้อมพิกัดและหาสถานีดับเพลิงในรัศมี 100 กม. มีเทสต์อัตโนมัติ 10 กรณี ด้วย Flutter และ OpenStreetMap",
-        en: "Built an Android prototype that drafts an SMS with your location and finds fire stations within 100 km, covered by 10 automated tests, using Flutter and OpenStreetMap.",
-      zh: "使用 Flutter 和 OpenStreetMap 开发了一款 Android 原型应用，可起草附带位置的短信，并查找 100 公里内的消防站，配有 10 项自动化测试。",
-      ja: "Flutter と OpenStreetMap で開発した Android の試作アプリです。現在地入りの SMS を下書きし、100km 以内の消防署を検索できます。自動テストは10件です。"
+        th: "เกม souls-like ธีมญี่ปุ่นที่โหลดเล่นได้ฟรี เดินผ่านศาลเจ้าเข้าไปดวลกับชิราฮะ บอสที่ใช้ดาบเดียวในเฟสแรกและดาบคู่ในเฟสสอง ส่วนที่รับผิดชอบคือกำหนดทิศทาง ออกแบบฉาก ลองเล่น หาบั๊ก และให้ฟีดแบ็ก โดยให้ Claude Code เขียนโค้ดและ Codex รีวิวโค้ด",
+        en: "A Japanese-themed souls-like, free to download. Walk a path of torii gates to a duel with Shiraha, who fights with one sword in phase 1 and two in phase 2. I set the direction, designed the scenes, playtested, found bugs and gave feedback. Claude Code wrote the code and Codex reviewed it.",
+        zh: "一款日式主题的类魂游戏，可免费下载。玩家穿过千本鸟居，与 Shiraha 决斗：第一阶段她使用单刀，第二阶段使用双刀。我负责把控方向、设计场景、试玩、查找 bug 并提供反馈，代码由 Claude Code 编写、Codex 审查。",
+        ja: "和風のソウルライクゲームで、無料でダウンロードできます。千本鳥居を抜け、第1段階は一刀、第2段階は二刀で戦うシラハ（Shiraha）との決闘に挑みます。方向性の決定、シーンのデザイン、テストプレイ、バグ探し、フィードバックを担当し、コードは Claude Code が作成、Codex がレビューしました。"
+      },
+      points: {
+        th: ["คอมแบทดาบคู่: ฟันต่อเนื่อง ชาร์จ กัน ปัด หลบ และสกิลจันทร์เสี้ยวคู่", "มีคัตซีนและเพลงประกอบแนวญี่ปุ่นที่แต่งใหม่สำหรับเกมนี้"],
+        en: ["Dual-katana combat: chains, charged heavies, guard, parry, dodge and the Twin Moons skill", "Cutscenes and an original soundtrack in the style of old Japanese music"],
+        zh: ["双刀战斗：连击、蓄力重击、格挡、弹反、闪避，以及技能 Twin Moons", "包含过场动画，以及为本作原创的日式古风配乐"],
+        ja: ["二刀流の戦闘：連撃、溜め攻撃、ガード、パリィ、回避、スキル「Twin Moons」", "カットシーンと、このゲームのために作った和風のオリジナル曲を収録"]
       }
     }
   },
@@ -118,29 +124,32 @@ window.DATA = {
     download: "https://github.com/queyyz/FlameMatch/releases/latest",
     img: ["flamematch.jpg", { th: "ดับไฟน้ำมันในกระทะด้วยถังสารเคมีเปียกใน FlameMatch", en: "Putting out a pan fire with a wet chemical extinguisher in FlameMatch", zh: "在 FlameMatch 中用湿化学灭火器扑灭油锅火灾", ja: "FlameMatch でフライパンの火を強化液消火器で消す場面" }]
   },
-  fire: {
-    title: "FireSOSS",
-    study: [{ th: "ตอนเกิดเหตุฉุกเฉิน การบอกตำแหน่งของตัวเองทางโทรศัพท์ทำได้ยาก", en: "In an emergency, it is hard to describe where you are over the phone." },
-            { th: "ปุ่ม SOS ปุ่มเดียว ยืนยันแล้วแอปหาพิกัดและร่าง SMS พร้อมลิงก์แผนที่ ผู้ใช้ตรวจแล้วกดส่งเอง", en: "One SOS button. Once confirmed, the app finds the location and drafts an SMS with a map link for the user to check and send." },
-            { th: "ต้นแบบบน Android ที่ค้นหาสถานีดับเพลิงในรัศมี 100 กม. ได้ และมีเทสต์อัตโนมัติ 10 กรณี", en: "An Android prototype that finds fire stations within 100 km, covered by 10 automated tests." }],
-    flow: [{ th: "ยืนยัน SOS", en: "Confirm SOS" }, { th: "ตรวจตำแหน่ง", en: "Check location" }, { th: "เลือกผู้รับ", en: "Pick a contact" }, { th: "ส่ง SMS เอง", en: "Send the SMS" }],
-    meta: { th: "แอป Android ต้นแบบสำหรับสาธิต", en: "Android prototype for demonstration", zh: "用于演示的 Android 原型", ja: "デモ用の Android 試作アプリ" },
-    note: { th: "ใช้สาธิตเท่านั้น แอปไม่ได้แจ้งหน่วยฉุกเฉิน ชื่อสถานีในภาพเป็นข้อมูลตัวอย่าง", en: "Demonstration only: the app does not alert emergency services. Station names shown are sample data.", zh: "仅供演示：本应用不会通知紧急救援机构。图中的消防站名称为示例数据。", ja: "デモ専用です。緊急機関への通報は行いません。画像内の消防署名はサンプルデータです。" },
-    stack: "Flutter, Dart, Kotlin, OpenStreetMap",
-    url: "https://github.com/queyyz/FireSOSS",
-    shots: [["home.png", { th: "หน้า SOS ของ FireSOSS", en: "FireSOSS home screen with the SOS button", zh: "带有 SOS 按钮的 FireSOSS 主页", ja: "SOS ボタンのある FireSOSS のホーム画面" }],
-            ["sos.png", { th: "หน้าต่างหลังกด SOS", en: "Dialog shown after confirming SOS", zh: "确认 SOS 后显示的对话框", ja: "SOS を確定した後のダイアログ" }],
-            ["stations.png", { th: "รายการสถานีดับเพลิงใกล้เคียง", en: "List of nearby fire stations", zh: "附近消防站列表", ja: "近くの消防署の一覧" }]]
+  vesper: {
+    title: "VESPERFALL",
+    study: [{ th: "เวอร์ชัน 2.0 มีหลายฉากและศัตรู 6 แบบ เวอร์ชัน 3.0 ทำใหม่ทั้งเกมให้เหลือดวลเดียวที่ทำเต็มที่", en: "Version 2.0 had several areas and 6 enemy types. Version 3.0 remakes the whole game around one duel, done properly." },
+            { th: "ทางเดินยาว จุดเซฟหนึ่งจุด แล้วเข้าดวล ชิราฮะมีท่าหน่วง ท่าหลอก ท่าตั้งรับสวน และขว้างดาบ", en: "A long walk in, one save point, then the duel. Shiraha has delayed draws, feints, a counter stance and a thrown blade." },
+            { th: "เปิดให้ดาวน์โหลดฟรีบน Windows แล้ว ปรับกราฟิกได้ 3 ระดับ ตอนนี้ทดสอบบนโน้ตบุ๊กแค่เครื่องเดียว", en: "Released as a free Windows download with 3 graphics presets. Tested on one laptop so far." }],
+    role: [{ th: "กำหนดทิศทาง", en: "Set direction" }, { th: "ออกแบบฉาก", en: "Design scenes" }, { th: "ลองเล่น หาบั๊ก", en: "Playtest" }, { th: "ให้ฟีดแบ็ก", en: "Give feedback" }],
+    agents: { th: "แถบด้านบนคืองานที่รับผิดชอบเอง ส่วนโค้ดเขียนโดย Claude Code และรีวิวโดย Codex", en: "The strip above is my part. Claude Code wrote the code and Codex reviewed it." },
+    meta: { th: "เกม Windows · เผยแพร่แล้ว", en: "Windows game · Released", zh: "Windows 游戏 · 已发布", ja: "Windows ゲーム · 公開済み" },
+    // โมเดลบอสใช้สัญญา CC BY 4.0 ต้องให้เครดิตทุกที่ที่มีภาพบอส
+    credit: { th: "โมเดลบอสดัดแปลงจาก", en: "Boss model based on", zh: "Boss 模型改编自", ja: "ボスのモデルの原作：" },
+    source: ["SHIROVANA // The Pale Ronin", "https://sketchfab.com/3d-models/shirovana-the-pale-ronin-666bc975a87644fab6e2feb9b2d5cc88", "6", "https://sketchfab.com/Atahan3D", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"],
+    stack: "Unity 6.3, C#, HLSL, URP",
+    url: "https://github.com/queyyz/vesperfall",
+    download: "https://github.com/queyyz/vesperfall/releases/latest",
+    shots: [["vesper-duel.jpg", 1280, 536, { th: "ชิราฮะถือดาบคู่ในเฟสสอง กลางดงฮิกันบานะ", en: "Shiraha with both swords in phase 2, among red spider lilies", zh: "第二阶段的 Shiraha 手持双刀，身处彼岸花丛中", ja: "彼岸花の中、第2段階で二刀を構えるシラハ" }],
+            ["vesper-walk.jpg", 930, 522, { th: "ทางเดินใต้ต้นซากุระก่อนเข้าทางพันโทริอิ", en: "The walk under the cherry trees to the torii path", zh: "樱花树下通往千本鸟居的小路", ja: "桜の下、千本鳥居へ続く道" }],
+            ["vesper-hollow.jpg", 1216, 684, { th: "โพรงรากซากุระที่ใช้ดวล", en: "The hollow under the cherry root, where the duel takes place", zh: "决斗之地：樱树根下的洞穴", ja: "決闘の舞台となる桜の根の空洞" }]]
   },
   more: [
     { title: "AI_YOLO", meta: { th: "ตรวจจับวัตถุ", en: "Object detection", zh: "目标检测", ja: "物体検出" },
       text: { th: "โมเดลตรวจจับเครื่องดื่ม 3 ชนิด ตั้งแต่แปลงข้อมูลจาก Label Studio ฝึกโมเดล จนถึงทดสอบกับภาพ วิดีโอ และกล้องสด",
               en: "A detector for three drinks, from converting Label Studio annotations to training and testing on images, video and a live camera.", zh: "可识别三种饮料的检测模型，工作涵盖转换 Label Studio 标注、训练模型，以及用图片、视频和实时摄像头进行测试。", ja: "3種類の飲み物を検出するモデルです。Label Studio のアノテーション変換から学習、画像・動画・カメラ映像でのテストまで行いました。" },
       stack: "Python, YOLO26, OpenCV, Label Studio", url: "https://github.com/queyyz/AI_YOLO" },
-    { title: "VESPERFALL", meta: { th: "เกม Windows · เผยแพร่แล้ว", en: "Windows game · Released", zh: "Windows 游戏 · 已发布", ja: "Windows ゲーム · 公開済み" },
-      text: { th: "เกม souls-like แนวดาร์กแฟนตาซี มีศัตรู 6 แบบและบอสใหญ่ที่สู้ 2 ช่วง ดาวน์โหลดเล่นได้ฟรี ส่วนที่รับผิดชอบคือกำหนดทิศทาง ออกแบบฉาก ลองเล่น หาบั๊ก และให้ฟีดแบ็ก โดยให้ Claude Code เขียนโค้ดและ Codex รีวิวโค้ด",
-              en: "A dark-fantasy souls-like with 6 enemy types and a two-phase final boss, free to download. I set the direction, designed the scenes, playtested, found bugs and gave feedback. Claude Code wrote the code and Codex reviewed it.", zh: "一款黑暗奇幻类魂游戏，共有 6 种敌人，最终 Boss 分为两个阶段，可免费下载。我负责把控方向、设计场景、试玩、查找 bug 并提供反馈，代码由 Claude Code 编写、Codex 审查。", ja: "ダークファンタジーのソウルライクゲームです。敵は6種類、最終ボスは2段階で、無料でダウンロードできます。方向性の決定、シーンのデザイン、テストプレイ、バグ探し、フィードバックを担当し、コードは Claude Code が作成、Codex がレビューしました。" },
-      stack: "Unity 6.3, C#, HLSL, URP", url: "https://github.com/queyyz/vesperfall", download: "https://github.com/queyyz/vesperfall/releases/latest" }
+    { title: "FireSOSS", meta: { th: "แอป Android ต้นแบบสำหรับสาธิต", en: "Android prototype for demonstration", zh: "用于演示的 Android 原型", ja: "デモ用の Android 試作アプリ" },
+      text: { th: "สร้างแอป Android ต้นแบบที่ร่าง SMS พร้อมพิกัดและหาสถานีดับเพลิงในรัศมี 100 กม. มีเทสต์อัตโนมัติ 10 กรณี ด้วย Flutter และ OpenStreetMap ใช้สาธิตเท่านั้น ไม่ได้แจ้งหน่วยฉุกเฉิน", en: "Built an Android prototype that drafts an SMS with your location and finds fire stations within 100 km, covered by 10 automated tests, using Flutter and OpenStreetMap. It does not alert emergency services.", zh: "使用 Flutter 和 OpenStreetMap 开发了一款 Android 原型应用，可起草附带位置的短信，并查找 100 公里内的消防站，配有 10 项自动化测试。仅供演示，不会通知紧急救援机构。", ja: "Flutter と OpenStreetMap で開発した Android の試作アプリです。現在地入りの SMS を下書きし、100km 以内の消防署を検索できます。自動テストは10件です。デモ専用で、緊急機関への通報は行いません。" },
+      stack: "Flutter, Dart, Kotlin, OpenStreetMap", url: "https://github.com/queyyz/FireSOSS" }
   ],
   edu: {
     school: { th: "มหาวิทยาลัยเทคโนโลยีราชมงคลล้านนา เชียงใหม่", en: "Rajamangala University of Technology Lanna, Chiang Mai", zh: "兰纳皇家理工大学（RMUTL），清迈", ja: "ラジャマンガラ工科大学ランナー校（RMUTL）、チェンマイ" },

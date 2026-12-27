@@ -26,8 +26,6 @@ h1{font-size:25pt;line-height:1.3}h1,h2{color:#ff5a4d}h2{font-size:23pt;line-hei
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1mm}
 .steps li{background:#a80d18;color:#fff3ee;padding:2mm 2mm 2mm 7.500mm;clip-path:polygon(0 0,calc(100% - 4mm) 0,100% 50%,calc(100% - 4mm) 100%,0 100%,4mm 50%);display:flex;flex-direction:column;justify-content:center}
 .steps li:first-child{clip-path:polygon(0 0,calc(100% - 4mm) 0,100% 50%,calc(100% - 4mm) 100%,0 100%);padding-left:4mm}
-.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm;background:#2a080c;border-radius:2.500mm;padding:5mm}.phones img{width:100%;border-radius:3mm}
-.mini{height:49mm;overflow:hidden;padding:4mm 7mm 0;gap:4mm}.mini img{border-radius:2mm}
 .row{display:grid;grid-template-columns:34mm 1fr;align-items:center;padding:2mm 0;border-top:.25mm solid #6e1f22}.row ul{display:flex;flex-wrap:wrap;gap:1mm 7mm}.row li{display:flex;align-items:center;gap:2mm}.row img{width:6.400mm;height:6.400mm;padding:.8mm;border-radius:1.400mm;background:#ffece5}
 .pair h3.t{color:inherit}.cert{display:flex;gap:4mm;align-items:center}.cert img{flex:none;width:34mm;border:.25mm solid #6e1f22}
 /* ปิดการสลับรูปสระของฟอนต์ เพื่อให้คัดลอกข้อความไทยจาก PDF ได้ครบ ต้องอยู่ท้ายสุด */
@@ -41,22 +39,21 @@ const D=window.DATA,W=D.web,l=new URLSearchParams(location.search).get("lang")==
 const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),v=o=>e(o[l]).replaceAll("สถานี",'<span style="white-space:nowrap">สถานี</span>');
 const link=(u,s=u.replace(/^(https?:\/\/|mailto:)(www\.)?/,""))=>`<a href="${e(u)}">${e(s)}</a>`,site="https://"+D.website.replace(/^https?:\/\//,"");
 const fig=(f,a,h)=>`<div><img class="shot" style="height:${h}mm" src="img/${f}" alt=""><p class="cap">${v(a)}</p></div>`;
-const phones=c=>`<div class="phones ${c}">${D.fire.shots.map(s=>`<img src="img/${s[0]}" alt="">`).join("")}</div>`;
 const steps=a=>`<ol class="steps">${a.map(s=>`<li>${s.k?`<b>${e(s.k)}</b>`:""}<span>${s.k?v(s):`<b>${v(s)}</b>`}</span></li>`).join("")}</ol>`;
 let n=0;
 const project=(p,main,rest)=>`<section><div class="top"><p class="kick">${T("ผลงานที่","Project")} ${++n}</p><h2>${e(p.title)}</h2><p class="meta">${v(p.meta)}</p><p>${p.download?T("โค้ดและไฟล์เกม","Code and download"):T("โค้ด","Code")} ${link(p.url)}</p></div>${main}
 <div class="study">${p.study.map((s,i)=>`<div><h3>${[T("ปัญหา","Problem"),T("ออกแบบ","Design"),T("ผลลัพธ์","Result")][i]}</h3><p>${v(s)}</p></div>`).join("")}</div>${rest}
 <p class="tools"><b>${T("เครื่องมือที่ใช้","Built with")}</b> ${e(p.stack)}</p></section>`;
-const [play,evac,result]=D.vr.shots,flame=D.flame.img;
+const [play,evac,result]=D.vr.shots,flame=D.flame.img,[duel,walk,hollow]=D.vesper.shots,by=`<p class="cap">${v(D.vesper.credit)} ${(([a,b,c,d,f,g])=>`${link(b,a)} (${link(d,c)}, ${link(g,f)})`)(D.vesper.source)}</p>`;
 document.documentElement.lang=l;document.title=D.name.en+" - Portfolio";
 document.body.insertAdjacentHTML("afterbegin",
 `<section class="air"><div class="band"><img class="lily" src="img/pdf-band.jpg" alt=""><p class="kick">Portfolio</p><h1>${v(D.name)}</h1><p class="role">${e(W.position)}</p></div>
 <div><p>${v(W.summary)}</p><p><b>${v(W.period)}</b></p><div class="con"><p><b>${T("อีเมล","Email")}</b>${link("mailto:"+D.email)}</p><p><b>${T("เว็บไซต์","Website")}</b>${link(site)}</p><p><b>GitHub</b>${link("https://"+D.github)}</p><p><b>LinkedIn</b>${link("https://www."+D.linkedin)}</p>${D.discord?`<p><b>Discord</b>${e(D.discord)}</p>`:""}</div></div>
 <div><img class="shot" style="height:104mm" src="img/${play[0]}" alt=""><p class="cap">${e(D.vr.title)}</p></div>
-<div class="pair"><div><img class="shot" style="height:49mm" src="img/${flame[0]}" alt=""><p class="cap">FlameMatch</p></div><div>${phones("mini")}<p class="cap">FireSOSS</p></div></div></section>`
+<div class="pair"><div><img class="shot" style="height:49mm" src="img/${flame[0]}" alt=""><p class="cap">FlameMatch</p></div><div><img class="shot" style="height:49mm" src="img/${duel[0]}" alt=""><p class="cap">VESPERFALL</p></div></div></section>`
 +project(D.vr,fig(play[0],play[3],102),`<div class="pair">${fig(evac[0],evac[3],50)}${fig(result[0],result[3],50)}</div>${steps(D.vr.steps)}`)
 +project(D.flame,fig(...flame,100),`<div class="wide">${fig(...D.flame.more,68.6)}<ul>${W.flame.points[l].map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>`)
-+project(D.fire,`<div>${phones("")}<p class="cap">${v(D.fire.note)}</p></div>`,steps(D.fire.flow))
++project(D.vesper,`<div>${fig(duel[0],duel[3],74.500)}${by}</div>`,`<div class="pair">${fig(walk[0],walk[3],48)}${fig(hollow[0],hollow[3],48)}</div>${steps(D.vesper.role)}<p>${v(D.vesper.agents)}</p>`)
 +`<section class="air"><h2 style="margin-bottom:-5mm">${T("ผลงานอื่น","More work")}</h2><div class="pair">${D.more.map(p=>`<div><h3>${e(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p><p class="meta">${e(p.stack)}</p><p>${link(p.url)}</p></div>`).join("")}</div>
 <div><h2>${T("ทักษะ","Skills")}</h2>${W.skills.map(([k,,items])=>`<div class="row"><b>${v(k)}</b><ul>${items.map(([f,x])=>`<li><img src="img/skills/${f}.svg" alt="">${e(x)}</li>`).join("")}</ul></div>`).join("")}</div>
 <div class="pair"><div><h2>${T("การศึกษา","Education")}</h2><p><b>${v(D.edu.degree)}</b></p><p>${v(D.edu.school)}</p><p>${[v(D.edu.year),v(D.edu.end),D.gpa&&`${T("เกรดเฉลี่ย (GPA)","GPA")} ${e(D.gpa)}`].filter(Boolean).join(", ")}</p></div><div><h2>${T("ภาษา","Languages")}</h2>${D.spoken.map(([a,b])=>`<p><b>${v(a)}</b> ${v(b)}</p>`).join("")}</div></div>

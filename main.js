@@ -52,7 +52,7 @@ for (const e of [grain, trail, load]) e.setAttribute("aria-hidden", "true");
 document.body.prepend(stage, dimmer);
 document.body.append(grain, trail);
 // โคมไฟหนึ่งดวงต่อหนึ่งส่วน ลำดับต้องตรงกับหน้าเว็บ ช่องสุดท้ายคือตัวอักษรประดับแนวตั้ง
-const PATH = [["about", "about", "自己紹介"], ["skills", "skills", "技芸"], ["work", D.vr.title, "防火"], ["flame", D.flame.title, "炎"], ["fire", D.fire.title, "救難"], ["more", "more", "余録"], ["edu", "edu", "学び"], ["contact", "contact", "ご縁"]];
+const PATH = [["about", "about", "自己紹介"], ["skills", "skills", "技芸"], ["work", D.vr.title, "防火"], ["flame", D.flame.title, "炎"], ["duel", D.vesper.title, "決闘"], ["more", "more", "余録"], ["edu", "edu", "学び"], ["contact", "contact", "ご縁"]];
 // ภาพฉากหน้าของแต่ละช่วงระหว่างบท: [ภาพใน img/scene, คลาส, ท่าเคลื่อนไหวใน MOVES, จังหวะเหลื่อม, ตำแหน่ง]
 const CUTS = {
   grove: [["bough", "bough l", "corner"], ["bush", "bush r", "corner"]],
@@ -147,8 +147,8 @@ ${cut("lamps")}
 ${open("flame", "pair")}<div class="rise">${pic(D.flame.img[0], 1280, 720, D.flame.img[1])}</div>
   <div><p class="quest rise">${t("side")}</p>${h2(esc(D.flame.title))}<div class="rise"><p class="meta">${v(D.flame.meta)}</p><p class="lead">${v(W.flame.lead)}</p>${list(W.flame.points)}${stack(D.flame.stack)}<p class="acts"><a class="btn fill" href="${esc(D.flame.download)}">${ICON.play}${t("play")}</a>${code(D.flame.url, D.flame.title)}</p></div></div>
 ${cut("shade")}
-${open("fire", "pair even")}<div><p class="quest rise">${t("side")}</p>${h2(esc(D.fire.title))}<div class="rise"><p class="meta">${v(D.fire.meta)}</p><p class="lead">${v(W.fire.lead)}</p>${stack(D.fire.stack)}<p class="note">${v(D.fire.note)}</p><p class="acts">${code(D.fire.url, D.fire.title)}</p></div></div>
-  <div class="phones rise">${D.fire.shots.map(([f, a]) => pic(f, 515, 1145, a)).join("")}</div>
+${open("duel", "pair even")}<div><p class="quest rise" lang="en">Boss Quest</p>${h2(esc(D.vesper.title))}<div class="rise"><p class="meta">${v(D.vesper.meta)}</p><p class="lead">${v(W.vesper.lead)}</p>${list(W.vesper.points)}${stack(D.vesper.stack)}<p class="acts"><a class="btn fill" href="${esc(D.vesper.download)}">${ICON.play}${t("play")}</a>${code(D.vesper.url, D.vesper.title)}</p></div></div>
+  <div class="reel rise">${D.vesper.shots.map(s => pic(...s)).join("")}<p class="note">${v(D.vesper.credit)} ${(([a, b, c, d, e, f]) => `<a href="${b}">${esc(a)}</a> (<a href="${d}">${c}</a>, <a href="${f}">${e}</a>)`)(D.vesper.source)}</p></div>
 ${cut("cranes")}
 ${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${p.download ? `<a class="btn fill" href="${esc(p.download)}">${ICON.play}${t("play")}</a>` : ""}${code(p.url, p.title)}</p></article>`).join("")}</div>
 ${cut("veil")}
