@@ -10,7 +10,7 @@ const T = {
   more: ["ผลงานอื่น", "More work", "其他作品", "その他の作品"], certs: ["ใบรับรอง", "Certifications", "证书", "資格"], spoken: ["ภาษา", "Languages", "语言能力", "語学"], play: ["ดาวน์โหลดเกม", "Download the game", "下载游戏", "ゲームをダウンロード"],
   built: ["สร้างด้วย", "Built with", "使用技术", "使用技術"], gpa: ["เกรดเฉลี่ย (GPA)", "GPA", "GPA", "GPA"], home: ["กลับไปด้านบน", "Back to top", "回到顶部", "ページの先頭へ"],
   hanabi: ["จุดพลุ", "Fireworks", "放烟花", "花火"], aim: ["แตะบนท้องฟ้าเพื่อจุดพลุเอง", "Tap the sky to launch your own", "点击夜空，亲手放烟花", "夜空をタップして花火を打ち上げよう"], pause: ["หยุดภาพเคลื่อนไหว", "Pause motion", "暂停动画", "動きを止める"], resume: ["เล่นภาพเคลื่อนไหว", "Play motion", "播放动画", "動きを再生"],
-  soundOn: ["เปิดเสียง", "Sound on", "开启声音", "音を出す"], soundOff: ["ปิดเสียง", "Sound off", "关闭声音", "音を消す"], tour: ["เดินชมอัตโนมัติ", "Walk for me", "自动游览", "自動で歩く"], tourStop: ["หยุดเดิน", "Stop walking", "停止游览", "歩くのを止める"],
+  hear: ["แตะเพื่อเปิดเสียง", "Tap for sound", "点击开启声音", "タップで音を出す"], soundOn: ["เปิดเสียง", "Sound on", "开启声音", "音を出す"], soundOff: ["ปิดเสียง", "Sound off", "关闭声音", "音を消す"], tour: ["เดินชมอัตโนมัติ", "Walk for me", "自动游览", "自動で歩く"], tourStop: ["หยุดเดิน", "Stop walking", "停止游览", "歩くのを止める"],
   copied: ["คัดลอกชื่อ Discord แล้ว", "Discord username copied", "已复制 Discord 用户名", "Discord のユーザー名をコピーしました"],
   quick: ["อ่านแบบเร็ว", "Quick read", "快速阅读", "シンプル表示"], full: ["กลับเข้าฉาก", "Back to the scene", "返回场景", "シーンに戻る"], menu: ["เมนู", "Menu", "菜单", "メニュー"], close: ["ปิด", "Close", "关闭", "閉じる"],
   main: ["Main Quest", "Main Quest", "主线任务", "メインクエスト"], side: ["Side Quest", "Side Quest", "支线任务", "サブクエスト"],
@@ -338,11 +338,9 @@ for (const e of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListe
 
 // เพลงบรรเลงที่แต่งเอง (โน้ตอยู่ใน src/music.js) กับเสียงลม ปิดไว้ก่อนเสมอ เพลงโหลดเมื่อกดเปิดครั้งแรก
 const sound = {
-  on: false, ctx: null, out: null, song: null,
-  set(v) {
-    if (v === sound.on) return;
-    sound.on = v;
-    if (v && !sound.ctx) {
+  on: false, ctx: null, out: null, song: null, intro: null,
+  open() {
+    if (!sound.ctx) {
       const c = sound.ctx = new AudioContext(), n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = b.getChannelData(0), f = c.createBiquadFilter(), g = c.createGain(), slow = c.createOscillator(), depth = c.createGain();
       let x = 0;
       for (let i = 0; i < d.length; i++) { x = x * 0.985 + (Math.random() * 2 - 1) * 0.05; d[i] = x * Math.min(1, i / 9000, (d.length - i) / 9000); }
@@ -352,7 +350,12 @@ const sound = {
       slow.connect(depth).connect(f.frequency); n.connect(f).connect(g).connect(sound.out).connect(c.destination);
       n.start(); slow.start();
     }
-    if (v) sound.ctx.resume();
+    return sound.ctx;
+  },
+  set(v) {
+    if (v === sound.on) return;
+    sound.on = v;
+    if (v) sound.open().resume(); else sound.intro?.hush();
     sound.out?.gain.setTargetAtTime(v ? 0.55 : 0, sound.ctx.currentTime, 0.4);
     if (v) { sound.play(); sound.bell(0); } else setTimeout(() => { if (!sound.on) sound.ctx?.suspend(); }, 2000);
     toys();
@@ -399,7 +402,7 @@ const sound = {
     });
   }
 };
-document.addEventListener("visibilitychange", () => { if (sound.on) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
+document.addEventListener("visibilitychange", () => { if (sound.on || sound.intro?.live) document.hidden ? sound.ctx.suspend() : sound.ctx.resume(); });
 
 // กลีบฮิกันบานะร่วงตามทางที่ลากเมาส์ และการ์ดที่เอียงตามเมาส์
 const spot = { x: NaN, y: 0, gone: 0, next: 0, tilt: null }, TINT = ["#ff3a30", "#d0121c", "#ff6a54"];
@@ -458,7 +461,52 @@ function enter() {
   entered = true;
   load.classList.add("done");
   setTimeout(() => load.remove(), 1100);
+  sound.intro?.end();
   scene?.begin();
+}
+// เสียงหน้าโหลด (แต่งใน src/loading/sound.js) เล่นตามเวลาของวิดีโอ
+// เบราว์เซอร์ส่วนใหญ่ห้ามเล่นเสียงก่อนผู้ชมแตะหน้าเว็บ จึงมีปุ่มให้แตะ แตะแล้ววิดีโอเริ่มใหม่พร้อมเสียง และเพลงเล่นต่อเมื่อเข้าหน้าเว็บ
+// ถ้าเบราว์เซอร์ยอมให้เล่นเลยก็ได้ยินทันที เว้นแต่ครั้งก่อนผู้ชมกดปิดเสียงไว้
+function overture(film, replay) {
+  const c = sound.open(), out = c.createGain(), file = fetch("audio/loading.mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => c.decodeAudioData(b)).catch(() => null);
+  let node = null, zero = 0, asked = false;
+  out.gain.value = 0.62; out.connect(c.destination);
+  const me = sound.intro = { live: keep.get("mute") !== "1", hush() { if (node) { const [n, g] = node; node = null; g.gain.setTargetAtTime(0, c.currentTime, 0.04); n.stop(c.currentTime + 0.3); } } };
+  const voice = (b, from, len) => {
+    me.hush();
+    const n = c.createBufferSource(), g = c.createGain();
+    n.buffer = b; n.connect(g).connect(out); n.start(0, from, len);
+    node = [n, g]; zero = c.currentTime - from;
+  };
+  // วิดีโอสะดุดหรือเริ่มใหม่ เสียงจะตามไปที่เวลาเดียวกัน
+  const sync = async () => {
+    const b = await file, at = film ? film.currentTime + (c.outputLatency || 0) : 3;
+    hint?.classList.toggle("off", !!b && c.state === "running");
+    if (!b || !me.live || entered || document.hidden || c.state !== "running" || (film && (film.paused || film.ended || !film.isConnected))) return;
+    if (!node || (film && Math.abs(c.currentTime - zero - at) > 0.08)) voice(b, at, 8.8 - at);
+  };
+  const hint = film && make("hear", `<button type="button" class="btn">${icon(BELL + '<path d="M2 7.500Q.500 12 2 16.500M22 7.500Q23.500 12 22 16.500"/>')}<span>${t("hear")}</span></button>`);
+  const hear = () => {
+    if (asked || entered || (me.live && c.state === "running")) return;
+    asked = me.live = true;
+    c.resume(); replay();
+  };
+  me.end = async () => {
+    hint?.remove();
+    if (me.live && c.state === "running") { const b = await file; if (b) { const n = c.createBufferSource(); n.buffer = b; n.connect(out); n.start(0, 9); } }
+    if (asked) sound.set(true);
+    setTimeout(() => { me.live = false; if (!sound.on) c.suspend(); }, 2600);
+  };
+  if (film) {
+    document.body.append(hint);
+    for (const e of [hint, load]) e.addEventListener("click", hear);
+    for (const e of ["playing", "seeked"]) film.addEventListener(e, sync);
+    film.addEventListener("waiting", me.hush);
+  }
+  document.addEventListener("visibilitychange", sync);
+  c.addEventListener("statechange", sync);
+  if (!me.live) c.suspend();
+  sync();
 }
 // สร้างฉาก 3D กินเครื่องราว 2 วินาที จึงเริ่มหลังดาบแทงทะลุแล้ว ระหว่างนั้นวิดีโอยังเล่นต่อได้
 const world = wait => new Promise(r => setTimeout(() => {
@@ -469,7 +517,7 @@ const world = wait => new Promise(r => setTimeout(() => {
 if (plain) world(0);
 else {
   document.body.append(load);
-  setTimeout(enter, 8000);
+  let limit = setTimeout(enter, 8000), encore;
   const page = new Promise(r => { document.readyState === "complete" ? r() : addEventListener("load", r, { once: true }); });
   let seen = true;
   try { seen = !!sessionStorage.seen; sessionStorage.seen = 1; } catch { /* เบราว์เซอร์ปิดที่เก็บข้อมูลไว้ */ }
@@ -478,7 +526,7 @@ else {
   load.classList.toggle("again", still);
   const freeze = () => { film.pause(); film.outerHTML = STILL; load.classList.add("go"); };
   const started = still ? Promise.resolve(freeze()) : new Promise(r => {
-    const skip = () => { if (load.classList.contains("go")) return; still = true; freeze(); r(); };
+    const skip = () => { if (load.classList.contains("go") || (encore && film.readyState > 2)) return; still = true; freeze(); r(); };
     // วินาทีที่ .85 คือก่อนดาบถึงพระจันทร์พอดี ชื่อเริ่มนับจากตรงนี้ เน็ตช้าหรือวิดีโอสะดุดก็ยังตรงจังหวะ
     film.addEventListener("timeupdate", () => { if (still || film.currentTime < .85) return; load.classList.add("go"); r(); });
     film.querySelector("source:last-child").addEventListener("error", skip);
@@ -486,9 +534,17 @@ else {
     film.play().catch(skip);
     setTimeout(skip, 4000);
   });
+  if (!navigator.connection?.saveData) overture(still ? null : film, () => {
+    if (still) return;
+    clearTimeout(limit); limit = setTimeout(enter, 9000);
+    const sign = load.querySelector(".sign");
+    load.classList.remove("go"); sign.replaceWith(sign.cloneNode(true));
+    film.currentTime = 0; film.play().catch(() => {});
+    encore = Promise.race([new Promise(r => film.addEventListener("ended", r, { once: true })), rest(6500)]);
+  });
   const built = started.then(() => world(still ? 0 : 300));
   const shown = started.then(() => load.classList.contains("again") ? 0 : still ? rest(1600) : Promise.race([new Promise(r => film.addEventListener("ended", r, { once: true })), rest(4500)]));
-  Promise.all([page, document.fonts?.ready, shown, built]).then(enter, enter);
+  Promise.all([page, document.fonts?.ready, shown, built]).then(() => encore).then(enter, enter);
 }
 
 window.sakuraStage = stage;
@@ -550,7 +606,7 @@ document.addEventListener("click", e => {
   const hit = s => e.target.closest(s);
   if (hit("#quick")) { setPlain(!plain); render(); if (scene && !plain) scene.begin(); document.getElementById("quick").focus({ preventScroll: true }); scrollTo({ top: 0, behavior: "instant" }); return; }
   if (hit("#burger")) { document.getElementById("menu").showModal(); return; }
-  if (hit("#sound")) { sound.set(!sound.on); return; }
+  if (hit("#sound")) { sound.set(!sound.on); keep.set("mute", sound.on ? "0" : "1"); return; }
   if (hit("#tour")) { tour.on ? tour.stop() : tour.start(); return; }
   if (scene && hit("#hanabi")) { scene.show(); toys(); if (!aimed) { aimed = true; tell("aim"); } return; }
   // จุดพลุปุ่มแรกแล้ว แตะที่ว่างบนหน้าแรกเพื่อจุดเองได้

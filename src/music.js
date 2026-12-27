@@ -143,7 +143,7 @@ window.sakuraMusic = (ctx, out) => {
     }
     if (n % 2 === 0) chime(at(n % 4 ? 3 : 0), upper[2] + 24, 0.035, n % 4 ? 0.6 : -0.6);
   }
-  return { bar, BAR, BARS: CHORDS.length };
+  return { bar, BAR, BARS: CHORDS.length, koto, taiko, chime, send, hiss, rnd, hz };
 };
 
 // อัดทั้งเพลงทีละ 4 ห้อง หางเสียงท้ายเพลงวนไปทับต้นเพลง
