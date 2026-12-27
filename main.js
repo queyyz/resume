@@ -150,7 +150,7 @@ ${cut("shade")}
 ${open("fire", "pair even")}<div><p class="quest rise">${t("side")}</p>${h2(esc(D.fire.title))}<div class="rise"><p class="meta">${v(D.fire.meta)}</p><p class="lead">${v(W.fire.lead)}</p>${stack(D.fire.stack)}<p class="note">${v(D.fire.note)}</p><p class="acts">${code(D.fire.url, D.fire.title)}</p></div></div>
   <div class="phones rise">${D.fire.shots.map(([f, a]) => pic(f, 515, 1145, a)).join("")}</div>
 ${cut("cranes")}
-${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${code(p.url, p.title)}</p></article>`).join("")}</div>
+${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${p.download ? `<a class="btn fill" href="${esc(p.download)}">${ICON.play}${t("play")}</a>` : ""}${code(p.url, p.title)}</p></article>`).join("")}</div>
 ${cut("veil")}
 ${open("edu", "cells-wrap")}<div class="cells rise"><div class="cell"><h2>${t("edu")}</h2><h3>${v(D.edu.degree)}</h3><p>${v(D.edu.school)}</p><p>${[v(D.edu.year), D.studyStart[lang] && v(D.studyStart), v(D.edu.end), D.gpa && `${t("gpa")} ${esc(D.gpa)}`].filter(Boolean).join({ zh: "，", ja: "、" }[lang] || ", ")}</p>
     <h2 class="next">${t("spoken")}</h2><dl class="spoken">${D.spoken.map(([n, b]) => `<div><dt>${v(n)}</dt><dd>${v(b)}</dd></div>`).join("")}</dl></div>
