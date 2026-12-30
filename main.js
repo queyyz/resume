@@ -90,7 +90,7 @@ function render() {
   const kept = [...document.querySelectorAll("#mail [name]")].map(f => [f.name, f.value]);
   const v = o => esc(pick(o));
   const list = a => `<ul class="points">${pick(a).map(p => `<li>${esc(p)}</li>`).join("")}</ul>`;
-  const code = (u, n) => `<a class="btn" href="${esc(u)}">${ICON.code}${t("code")}<span class="sr"> ${esc(n)}</span></a>`;
+  const code = (u, n, s = t("code")) => `<a class="btn" href="${esc(u)}">${ICON.code}${s}<span class="sr"> ${esc(n)}</span></a>`;
   const discord = () => D.discord ? `<li><button type="button" class="id"><span aria-live="polite">Discord: ${esc(D.discord)}</span></button></li>` : "";
   const stack = s => `<p class="stack"><b>${t("built")}</b> ${esc(s)}</p>`;
   const file = k => `pdf/Tanapol-Treerattananupap-${k}${lang === "th" ? "-TH" : ""}.pdf`, pdf = file("Resume"), folio = file("Portfolio");
@@ -147,7 +147,7 @@ ${cut("lamps")}
 ${open("flame", "pair")}<div class="rise">${pic(D.flame.img[0], 1280, 720, D.flame.img[1])}</div>
   <div><p class="quest rise">${t("side")}</p>${h2(esc(D.flame.title))}<div class="rise"><p class="meta">${v(D.flame.meta)}</p><p class="lead">${v(W.flame.lead)}</p>${list(W.flame.points)}${stack(D.flame.stack)}<p class="acts"><a class="btn fill" href="${esc(D.flame.download)}">${ICON.play}${t("play")}</a>${code(D.flame.url, D.flame.title)}</p></div></div>
 ${cut("shade")}
-${open("duel", "pair even")}<div><p class="quest rise" lang="en">Boss Quest</p>${h2(esc(D.vesper.title))}<div class="rise"><p class="meta">${v(D.vesper.meta)}</p><p class="lead">${v(W.vesper.lead)}</p>${list(W.vesper.points)}${stack(D.vesper.stack)}<p class="acts"><a class="btn fill" href="${esc(D.vesper.download)}">${ICON.play}${t("play")}</a>${code(D.vesper.url, D.vesper.title)}</p></div></div>
+${open("duel", "pair even")}<div><p class="quest rise" lang="en">Boss Quest</p>${h2(esc(D.vesper.title))}<div class="rise"><p class="meta">${v(D.vesper.meta)}</p><p class="lead">${v(W.vesper.lead)}</p>${list(W.vesper.points)}${stack(D.vesper.stack)}<p class="acts"><a class="btn fill" href="${v(D.vesper.download)}">${ICON.play}${t("play")}</a>${code(D.vesper.url, D.vesper.title, "GitHub")}</p></div></div>
   <div class="reel rise">${D.vesper.shots.map(s => pic(...s)).join("")}<p class="note">${v(D.vesper.credit)} ${(([a, b, c, d, e, f]) => `<a href="${b}">${esc(a)}</a> (<a href="${d}">${c}</a>, <a href="${f}">${e}</a>)`)(D.vesper.source)}</p></div>
 ${cut("cranes")}
 ${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${p.download ? `<a class="btn fill" href="${esc(p.download)}">${ICON.play}${t("play")}</a>` : ""}${code(p.url, p.title)}</p></article>`).join("")}</div>

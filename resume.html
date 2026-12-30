@@ -34,7 +34,7 @@ html:lang(th) body{font:9.400pt/1.52 "Noto Sans Thai Looped",sans-serif}html:lan
 const D=window.DATA,W=D.web,l=new URLSearchParams(location.search).get("lang")==="en"?"en":"th",th=l==="th";
 const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),v=o=>e(o[l]);
 const A=(u,s)=>`<a href="${e(u)}">${e(s)}</a>`,git=u=>A(u,u.replace("https://","")),site=(D.website||"").replace(/^https?:\/\//,"");
-const job=(p,lead,points)=>`<div class="p"><h3>${e(p.title)} <span>${v(p.meta)}</span></h3><p>${v(lead)}</p>${points?`<ul>${points[l].map(x=>`<li>${e(x)}</li>`).join("")}</ul>`:""}<p class="s"><span><b>${th?"เครื่องมือที่ใช้":"Built with"}</b> ${e(p.stack)}</span> <span><b>GitHub</b> ${git(p.url)}</span></p></div>`,lab=(k,x)=>`<span><b>${k}</b> ${x}</span>`;
+const job=(p,lead,points)=>`<div class="p"><h3>${e(p.title)} <span>${v(p.meta)}</span></h3><p>${v(lead)}</p>${points?`<ul>${points[l].map(x=>`<li>${e(x)}</li>`).join("")}</ul>`:""}<p class="s"><span><b>${th?"เครื่องมือที่ใช้":"Built with"}</b> ${e(p.stack)}</span> <span><b>GitHub</b> ${git(p.url)}</span>${p.download?.[l]?` <span><b>${th?"ดาวน์โหลด":"Download"}</b> ${A(p.download[l],p.download[l].replace(/^https:\/\/|\/\?.*/g,""))}</span>`:""}</p></div>`,lab=(k,x)=>`<span><b>${k}</b> ${x}</span>`;
 document.documentElement.lang=l;document.title=D.name.en+" - "+W.position;
 document.body.insertAdjacentHTML("afterbegin",`<header><img class="lily" src="img/pdf-band.jpg" alt="">${D.photo?`<img class="photo" src="${e(D.photo)}" alt="">`:""}<div>
 <h1>${v(D.name)}</h1><p class="role">${e(W.position)}</p>

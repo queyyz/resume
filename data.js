@@ -80,16 +80,16 @@ window.DATA = {
     },
     vesper: {
       lead: {
-        th: "เกม souls-like ธีมญี่ปุ่นที่โหลดเล่นได้ฟรี เดินผ่านศาลเจ้าเข้าไปดวลกับชิราฮะ บอสที่ใช้ดาบเดียวในเฟสแรกและดาบคู่ในเฟสสอง ส่วนที่รับผิดชอบคือกำหนดทิศทาง ออกแบบฉาก ลองเล่น หาบั๊ก และให้ฟีดแบ็ก โดยให้ Claude Code เขียนโค้ดและ Codex รีวิวโค้ด",
-        en: "A Japanese-themed souls-like, free to download. Walk a path of torii gates to a duel with Shiraha, who fights with one sword in phase 1 and two in phase 2. I set the direction, designed the scenes, playtested, found bugs and gave feedback. Claude Code wrote the code and Codex reviewed it.",
-        zh: "一款日式主题的类魂游戏，可免费下载。玩家穿过千本鸟居，与 Shiraha 决斗：第一阶段她使用单刀，第二阶段使用双刀。我负责把控方向、设计场景、试玩、查找 bug 并提供反馈，代码由 Claude Code 编写、Codex 审查。",
-        ja: "和風のソウルライクゲームで、無料でダウンロードできます。千本鳥居を抜け、第1段階は一刀、第2段階は二刀で戦うシラハ（Shiraha）との決闘に挑みます。方向性の決定、シーンのデザイン、テストプレイ、バグ探し、フィードバックを担当し、コードは Claude Code が作成、Codex がレビューしました。"
+        th: "เกม souls-like ธีมญี่ปุ่นที่โหลดเล่นได้ฟรี เล่นเป็นลิงถือดาบเล่มเดียว เดินผ่านทางพันโทริอิไปดวลกับชิราฮะ นักดาบหญิงผู้เฝ้ารากซากุระ ส่วนที่รับผิดชอบคือกำหนดทิศทาง ออกแบบฉาก ลองเล่น หาบั๊ก และให้ฟีดแบ็ก โดยให้ Claude Code เขียนโค้ดและ Codex รีวิวโค้ด",
+        en: "A Japanese-themed souls-like, free to download. Play as a monkey with one plain katana and walk a path of torii gates to a duel with Shiraha, keeper of the cherry root. I set the direction, designed the scenes, playtested, found bugs and gave feedback. Claude Code wrote the code and Codex reviewed it.",
+        zh: "一款日式主题的类魂游戏，可免费下载。玩家扮演一只手持武士刀的猴子，穿过千本鸟居，与守护樱树根的女剑士 Shiraha 决斗。我负责把控方向、设计场景、试玩、查找 bug 并提供反馈，代码由 Claude Code 编写、Codex 审查。",
+        ja: "和風のソウルライクゲームで、無料でダウンロードできます。一本の刀を持った猿となって千本鳥居を抜け、桜の根を守る女剣士シラハとの決闘に挑みます。方向性の決定、シーンのデザイン、テストプレイ、バグ探し、フィードバックを担当し、コードは Claude Code が作成、Codex がレビューしました。"
       },
       points: {
-        th: ["คอมแบทดาบคู่: ฟันต่อเนื่อง ชาร์จ กัน ปัด หลบ และสกิลจันทร์เสี้ยวคู่", "มีคัตซีนและเพลงประกอบแนวญี่ปุ่นที่แต่งใหม่สำหรับเกมนี้"],
-        en: ["Dual-katana combat: chains, charged heavies, guard, parry, dodge and the Twin Moons skill", "Cutscenes and an original soundtrack in the style of old Japanese music"],
-        zh: ["双刀战斗：连击、蓄力重击、格挡、弹反、闪避，以及技能 Twin Moons", "包含过场动画，以及为本作原创的日式古风配乐"],
-        ja: ["二刀流の戦闘：連撃、溜め攻撃、ガード、パリィ、回避、スキル「Twin Moons」", "カットシーンと、このゲームのために作った和風のオリジナル曲を収録"]
+        th: ["คอมแบทดาบเดียว: ฟันต่อเนื่อง ชาร์จ หลบ และปัดดาบให้ตรงจังหวะแล้วสวน เพราะตั้งดาบกันไม่ได้", "ข้อความและซับ 3 ภาษา ไทย อังกฤษ ญี่ปุ่น พร้อมคัตซีนและเพลงแนวญี่ปุ่นที่แต่งใหม่สำหรับเกมนี้"],
+        en: ["Single-katana combat: chains, charged heavies, dodges and a timed parry with a counter. There is no blocking", "Text and subtitles in Thai, English and Japanese, with cutscenes and an original soundtrack in the style of old Japanese music"],
+        zh: ["单刀战斗：连击、蓄力重击、闪避，以及看准时机弹反后反击，不能格挡", "文字与字幕支持泰语、英语和日语，并包含过场动画和原创日式古风配乐"],
+        ja: ["刀一本の戦闘：連撃、溜め攻撃、回避、タイミングを合わせたパリィからの反撃。ガードはできません", "文字と字幕はタイ語、英語、日本語に対応。カットシーンと和風のオリジナル曲も収録"]
       }
     }
   },
@@ -126,9 +126,9 @@ window.DATA = {
   },
   vesper: {
     title: "VESPERFALL",
-    study: [{ th: "เวอร์ชัน 2.0 มีหลายฉากและศัตรู 6 แบบ เวอร์ชัน 3.0 ทำใหม่ทั้งเกมให้เหลือดวลเดียวที่ทำเต็มที่", en: "Version 2.0 had several areas and 6 enemy types. Version 3.0 remakes the whole game around one duel, done properly." },
-            { th: "ทางเดินยาว จุดเซฟหนึ่งจุด แล้วเข้าดวล ชิราฮะมีท่าหน่วง ท่าหลอก ท่าตั้งรับสวน และขว้างดาบ", en: "A long walk in, one save point, then the duel. Shiraha has delayed draws, feints, a counter stance and a thrown blade." },
-            { th: "เปิดให้ดาวน์โหลดฟรีบน Windows แล้ว ปรับกราฟิกได้ 3 ระดับ ตอนนี้ทดสอบบนโน้ตบุ๊กแค่เครื่องเดียว", en: "Released as a free Windows download with 3 graphics presets. Tested on one laptop so far." }],
+    study: [{ th: "เวอร์ชัน 2.0 มีหลายฉากและศัตรู 6 แบบ เวอร์ชัน 3.0 เหลือดวลเดียว เวอร์ชัน 4.0 ทำท่าต่อสู้และหน้าเกมใหม่ บอสยากขึ้น", en: "Version 2.0 had several areas and 6 enemy types. Version 3.0 cut that to one duel. Version 4.0 has new sword moves, a new interface and a harder boss." },
+            { th: "ทางเดินยาว จุดเซฟหนึ่งจุด แล้วเข้าดวล ชิราฮะหน่วงดาบดักคนหลบเร็ว ตั้งท่ารอสวน และฮิลตัวเองได้ในเฟสสอง", en: "A long walk in, one save point, then the duel. Shiraha delays her cuts, waits to counter and can heal herself in phase 2." },
+            { th: "เปิดให้ดาวน์โหลดฟรีบน Windows แล้ว เล่นได้ 3 ภาษา ดวลอาจยาวราว 30 นาที ตอนนี้ทดสอบบนโน้ตบุ๊กแค่เครื่องเดียว", en: "Released as a free Windows download in 3 languages. The duel can last around 30 minutes. Tested on one laptop so far." }],
     role: [{ th: "กำหนดทิศทาง", en: "Set direction" }, { th: "ออกแบบฉาก", en: "Design scenes" }, { th: "ลองเล่น หาบั๊ก", en: "Playtest" }, { th: "ให้ฟีดแบ็ก", en: "Give feedback" }],
     agents: { th: "แถบด้านบนคืองานที่รับผิดชอบเอง ส่วนโค้ดเขียนโดย Claude Code และรีวิวโดย Codex", en: "The strip above is my part. Claude Code wrote the code and Codex reviewed it." },
     meta: { th: "เกม Windows · เผยแพร่แล้ว", en: "Windows game · Released", zh: "Windows 游戏 · 已发布", ja: "Windows ゲーム · 公開済み" },
@@ -137,10 +137,11 @@ window.DATA = {
     source: ["SHIROVANA // The Pale Ronin", "https://sketchfab.com/3d-models/shirovana-the-pale-ronin-666bc975a87644fab6e2feb9b2d5cc88", "6", "https://sketchfab.com/Atahan3D", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"],
     stack: "Unity 6.3, C#, HLSL, URP",
     url: "https://github.com/queyyz/vesperfall",
-    download: "https://github.com/queyyz/vesperfall/releases/latest",
-    shots: [["vesper-duel.jpg", 1280, 536, { th: "ชิราฮะถือดาบคู่ในเฟสสอง กลางดงฮิกันบานะ", en: "Shiraha with both swords in phase 2, among red spider lilies", zh: "第二阶段的 Shiraha 手持双刀，身处彼岸花丛中", ja: "彼岸花の中、第2段階で二刀を構えるシラハ" }],
-            ["vesper-walk.jpg", 930, 522, { th: "ทางเดินใต้ต้นซากุระก่อนเข้าทางพันโทริอิ", en: "The walk under the cherry trees to the torii path", zh: "樱花树下通往千本鸟居的小路", ja: "桜の下、千本鳥居へ続く道" }],
-            ["vesper-hollow.jpg", 1216, 684, { th: "โพรงรากซากุระที่ใช้ดวล", en: "The hollow under the cherry root, where the duel takes place", zh: "决斗之地：樱树根下的洞穴", ja: "決闘の舞台となる桜の根の空洞" }]]
+    // หน้าโหลดเกมมี 3 ภาษา ไม่มีจีน
+    download: { th: "https://queyyz.github.io/vesperfall/?lang=th", en: "https://queyyz.github.io/vesperfall/?lang=en", zh: "https://queyyz.github.io/vesperfall/?lang=en", ja: "https://queyyz.github.io/vesperfall/?lang=ja" },
+    shots: [["vesper-shiraha.jpg", 1280, 552, { th: "ชิราฮะในเฟสสอง คมดาบสว่างเป็นสีขาว กลางดงฮิกันบานะ", en: "Shiraha in phase 2, her blade burning white among red spider lilies", zh: "第二阶段的 Shiraha，刀刃泛着白光，身处彼岸花丛中", ja: "彼岸花の中、第2段階で刃が白く輝くシラハ" }],
+            ["vesper-torii.jpg", 1202, 676, { th: "ลิงถือดาบเดินผ่านทางพันโทริอิใต้ต้นซากุระ", en: "The monkey walking the torii path under the cherry trees", zh: "猴子走在樱花树下的千本鸟居中", ja: "桜の下の千本鳥居を歩く猿" }],
+            ["vesper-parry.jpg", 1202, 676, { th: "ปัดดาบของชิราฮะในโพรงรากซากุระ", en: "Parrying Shiraha in the hollow under the cherry root", zh: "在樱树根下的洞穴中弹开 Shiraha 的刀", ja: "桜の根の空洞でシラハの刀をパリィする場面" }]]
   },
   more: [
     { title: "AI_YOLO", meta: { th: "ตรวจจับวัตถุ", en: "Object detection", zh: "目标检测", ja: "物体検出" },
