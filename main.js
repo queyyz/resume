@@ -611,8 +611,10 @@ async function post(f, form) {
   posting = true;
   say(t("sending"));
   let ok = false;
+  // Web3Forms ใช้ subject เป็นชื่อเรื่องอีเมลเท่านั้น จึงส่ง topic ไปแสดงในเนื้ออีเมลด้วย
+  const { message, ...rest } = f;
   try {
-    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: D.formKey, ...f }), signal: AbortSignal.timeout(20000) });
+    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: D.formKey, ...rest, topic: f.subject, message }), signal: AbortSignal.timeout(20000) });
     ok = r.ok && (await r.json()).success === true;
   } catch { ok = false; }
   posting = false;
