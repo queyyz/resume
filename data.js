@@ -11,7 +11,7 @@ window.DATA = {
   studyStart: { th: "", en: "" }, // เช่น { th: "เริ่ม มิ.ย. 2567", en: "started Jun 2024" }
   website: "queyyz.github.io/resume", // ขึ้นใน PDF
   email: "melovekamisatoayaka@gmail.com",
-  // Access Key จาก web3forms.com (เปิดเผยได้) ใส่แล้วฟอร์มจะส่งเข้าอีเมลโดยตรง เว้นว่างไว้ฟอร์มจะเปิดแอปอีเมลแทน
+  // Access Key จาก web3forms.com (เปิดเผยได้) ฟอร์มติดต่อใช้ส่งข้อความเข้าอีเมล
   formKey: "d2e3cfd3-afdc-4489-b287-6bacf4dec59d",
   github: "github.com/queyyz",
   linkedin: "linkedin.com/in/tanapol-treerattananupap-5a3042455",

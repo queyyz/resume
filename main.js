@@ -18,17 +18,11 @@ const T = {
   big: ["ดูภาพใหญ่", "View larger", "查看大图", "拡大表示"], prev: ["ภาพก่อนหน้า", "Previous image", "上一张", "前の画像"], next: ["ภาพถัดไป", "Next image", "下一张", "次の画像"],
   hire: ["ชวนไปฝึกงานได้เลย", "Get in touch", "欢迎联系我", "お気軽にご連絡ください"], direct: ["ช่องทางอื่น", "Other ways to reach me", "其他联系方式", "その他の連絡方法"],
   fName: ["ชื่อผู้ติดต่อ", "Your name", "您的姓名", "お名前"], fEmail: ["อีเมลของคุณ", "Your email", "您的邮箱", "メールアドレス"], fSubject: ["หัวข้อ", "Subject", "主题", "件名"], fMessage: ["ข้อความ", "Message", "留言", "メッセージ"],
-  send: ["เปิดแอปอีเมล", "Open email app", "打开邮件应用", "メールアプリを開く"],
-  sendNow: ["ส่งข้อความ", "Send message", "发送留言", "送信する"],
-  hintNow: ["ข้อความจะส่งเข้าอีเมลของฉันโดยตรงผ่านบริการ Web3Forms หรือจะส่งจากแอปอีเมลของคุณก็ได้", "Your message goes straight to my inbox through Web3Forms. You can also send it from your own email app.", "留言会通过 Web3Forms 直接发送到我的邮箱，您也可以用自己的邮件应用发送。", "メッセージは Web3Forms を通じて直接私のメールに届きます。ご自身のメールアプリからも送れます。"],
+  send: ["ส่งข้อความ", "Send message", "发送留言", "送信する"],
+  hint: ["ข้อความจะส่งเข้าอีเมลของฉันโดยตรง", "Your message goes straight to my inbox.", "留言会直接发送到我的邮箱。", "メッセージは直接私のメールに届きます。"],
   sending: ["กำลังส่ง…", "Sending…", "正在发送…", "送信中…"],
   sent: ["ส่งข้อความแล้ว ขอบคุณที่ติดต่อมา", "Message sent. Thank you for getting in touch.", "留言已发送，感谢您的联系。", "送信しました。ご連絡ありがとうございます。"],
-  unsent: ["ส่งไม่สำเร็จ ข้อความยังอยู่ครบ ลองอีกครั้ง หรือกดเปิดแอปอีเมล", "It was not sent. Your message is still here. Try again, or use your email app.", "发送失败，内容仍然保留。请重试，或使用邮件应用发送。", "送信できませんでした。入力内容は残っています。もう一度試すか、メールアプリをご利用ください。"],
-  hint: ["ปุ่มนี้จะเปิดแอปอีเมลพร้อมข้อความที่พิมพ์ไว้ แล้วกดส่งจากแอปได้เลย", "This opens your email app with the message filled in. Send it from there.", "此按钮会打开您的邮件应用并填好内容，请在应用中发送。", "入力内容が入った状態でメールアプリが開きます。送信はアプリから行ってください。"],
-  opened: ["ถ้าแอปอีเมลไม่เปิด ให้คัดลอกข้อความแล้วส่งมาที่ ", "If your email app did not open, copy the message and send it to ", "如果邮件应用没有打开，请复制留言并发送至 ", "メールアプリが開かない場合は、メッセージをコピーして次の宛先へお送りください: "],
-  long: ["ข้อความยาวเกินกว่าจะส่งเข้าแอปอีเมลได้ เราคัดลอกไว้ให้แล้ว วางในอีเมลที่เปิดขึ้นมาได้เลย", "The message is too long to pass to your email app, so it has been copied. Paste it into the email that opens.", "留言过长，无法直接传入邮件应用，已为您复制。请粘贴到打开的邮件中。", "メッセージが長いため、メールアプリへ直接渡せません。コピーしましたので、開いたメールに貼り付けてください。"],
-  longFail: ["ข้อความยาวเกินกว่าจะส่งเข้าแอปอีเมลได้ กรุณาคัดลอกข้อความแล้วส่งมาที่ ", "The message is too long to pass to your email app. Please copy it and send it to ", "留言过长，无法传入邮件应用。请复制后发送至 ", "メッセージが長いため、メールアプリへ渡せません。コピーして次の宛先へお送りください: "],
-  paste: ["[วางข้อความที่คัดลอกไว้ตรงนี้]", "[Paste the copied message here]", "[请在此粘贴已复制的留言]", "[コピーしたメッセージをここに貼り付けてください]"]
+  unsent: ["ส่งไม่สำเร็จ ข้อความยังอยู่ครบ ลองอีกครั้ง หรือส่งมาที่ ", "It was not sent. Your message is still here. Try again, or write to ", "发送失败，内容仍然保留。请重试，或发送至 ", "送信できませんでした。入力内容は残っています。もう一度試すか、次の宛先へお送りください: "],
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const keep = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -167,8 +161,8 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
     <p><label for="f-email">${t("fEmail")}</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></p>
     <p class="wide"><label for="f-subject">${t("fSubject")}</label><input id="f-subject" name="subject" maxlength="150" required></p>
     <p class="wide"><label for="f-message">${t("fMessage")}</label><textarea id="f-message" name="message" rows="6" aria-describedby="f-hint" required></textarea></p>
-    <p class="wide hint" id="f-hint">${t(D.formKey ? "hintNow" : "hint")}</p>
-    <div class="wide send">${D.formKey ? `<input type="checkbox" name="botcheck" hidden tabindex="-1"><button class="btn fill" type="submit">${t("sendNow")}${ICON.play}</button>` : ""}<button class="btn${D.formKey ? "" : " fill"} go-mail" type="submit" data-app><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button></div>
+    <p class="wide hint" id="f-hint">${t("hint")}</p>
+    <div class="wide send"><input type="checkbox" name="botcheck" hidden tabindex="-1"><button class="btn fill" type="submit">${t("send")}${ICON.play}</button></div>
     <p class="wide status" role="status"></p>
   </form>
   <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li>${discord()}<li><a href="${pdf}">${t("cv")}</a></li><li><a href="${folio}">${t("folio")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
@@ -591,13 +585,9 @@ window.sakuraReady = s => {
 };
 window.sakuraLost = () => { tour.stop(); scene = null; root.classList.remove("live"); document.querySelector(".toys").hidden = true; };
 
-// ฟอร์มติดต่อ: ส่งผ่าน Web3Forms เมื่อมี formKey หรือเปิดแอปอีเมลของผู้ติดต่อพร้อมข้อความ
-// Windows เปิดลิงก์ mailto ที่ยาวกว่าราว 2,000 ตัวอักษรไม่ได้ (อักษรไทย 1 ตัวนับเป็น 9)
-const LIMIT = /Win/.test(navigator.platform) ? 1900 : 8000;
+// ฟอร์มติดต่อ: ส่งเข้าอีเมลผ่าน Web3Forms
 const say = s => { document.querySelector("#mail .status").textContent = s; };
 const read = () => Object.fromEntries([...new FormData(document.getElementById("mail"))].map(([k, x]) => [k, x.trim()]));
-const letter = f => `${f.message}\n\n${f.name}\n${f.email}`;
-const mailto = (s, b) => `mailto:${D.email}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b.replace(/\r?\n/g, "\r\n"))}`;
 const copy = async s => {
   try { await navigator.clipboard.writeText(s); return true; } catch { return false; }
 };
@@ -609,7 +599,6 @@ const copyId = async el => {
   el.dataset.busy = 1; s.textContent = t("copied");
   setTimeout(() => { s.textContent = old; delete el.dataset.busy; }, 1800);
 };
-const openMail = u => { const a = document.createElement("a"); a.href = u; document.body.append(a); a.click(); a.remove(); };
 // ช่องที่มีแต่เว้นวรรคถือว่ายังไม่ได้กรอก
 function filled() {
   const form = document.getElementById("mail"), f = read(), blank = Object.keys(f).find(k => !f[k]);
@@ -628,19 +617,12 @@ async function post(f, form) {
   } catch { ok = false; }
   posting = false;
   if (ok) form.reset();
-  say(t(ok ? "sent" : "unsent"));
+  say(ok ? t("sent") : t("unsent") + D.email);
 }
-document.addEventListener("submit", async e => {
+document.addEventListener("submit", e => {
   if (e.target.id !== "mail") return;
   e.preventDefault();
-  if (!filled()) return;
-  const f = read();
-  if (D.formKey && !e.submitter?.hasAttribute("data-app")) { post(f, e.target); return; }
-  const full = mailto(f.subject, letter(f));
-  if (full.length <= LIMIT) { openMail(full); say(t("opened") + D.email); return; }
-  const ok = await copy(letter(f));
-  say(ok ? t("long") : t("longFail") + D.email);
-  if (ok) openMail(mailto(f.subject, t("paste")));
+  if (filled()) post(read(), e.target);
 });
 let aimed = false;
 setPlain(plain);
