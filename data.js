@@ -80,10 +80,10 @@ window.DATA = {
     },
     vesper: {
       lead: {
-        th: "เกม souls-like ธีมญี่ปุ่นที่โหลดเล่นได้ฟรี เล่นเป็นลิงถือดาบเล่มเดียว เดินผ่านทางพันโทริอิไปดวลกับชิราฮะ นักดาบหญิงผู้เฝ้ารากซากุระ ส่วนที่รับผิดชอบคือกำหนดทิศทาง ออกแบบฉาก ลองเล่น หาบั๊ก และให้ฟีดแบ็ก โดยให้ Claude Code เขียนโค้ดและ Codex รีวิวโค้ด",
-        en: "A Japanese-themed souls-like, free to download. Play as a monkey with one plain katana and walk a path of torii gates to a duel with Shiraha, keeper of the cherry root. I set the direction, designed the scenes, playtested, found bugs and gave feedback. Claude Code wrote the code and Codex reviewed it.",
-        zh: "一款日式主题的类魂游戏，可免费下载。玩家扮演一只手持武士刀的猴子，穿过千本鸟居，与守护樱树根的女剑士 Shiraha 决斗。我负责把控方向、设计场景、试玩、查找 bug 并提供反馈，代码由 Claude Code 编写、Codex 审查。",
-        ja: "和風のソウルライクゲームで、無料でダウンロードできます。一本の刀を持った猿となって千本鳥居を抜け、桜の根を守る女剣士シラハとの決闘に挑みます。方向性の決定、シーンのデザイン、テストプレイ、バグ探し、フィードバックを担当し、コードは Claude Code が作成、Codex がレビューしました。"
+        th: "เกม souls-like ธีมญี่ปุ่นที่โหลดเล่นได้ฟรี เล่นเป็นลิงถือดาบเล่มเดียว เดินผ่านทางพันโทริอิไปดวลกับชิราฮะ นักดาบหญิงผู้เฝ้ารากซากุระ",
+        en: "A Japanese-themed souls-like, free to download. Play as a monkey with one plain katana and walk a path of torii gates to a duel with Shiraha, keeper of the cherry root.",
+        zh: "一款日式主题的类魂游戏，可免费下载。玩家扮演一只手持武士刀的猴子，穿过千本鸟居，与守护樱树根的女剑士 Shiraha 决斗。",
+        ja: "和風のソウルライクゲームで、無料でダウンロードできます。一本の刀を持った猿となって千本鳥居を抜け、桜の根を守る女剣士シラハとの決闘に挑みます。"
       },
       points: {
         th: ["คอมแบทดาบเดียว: ฟันต่อเนื่อง ชาร์จ หลบ และปัดดาบให้ตรงจังหวะแล้วสวน เพราะตั้งดาบกันไม่ได้", "ข้อความและซับ 3 ภาษา ไทย อังกฤษ ญี่ปุ่น พร้อมคัตซีนและเพลงแนวญี่ปุ่นที่แต่งใหม่สำหรับเกมนี้"],
@@ -129,8 +129,12 @@ window.DATA = {
     study: [{ th: "เวอร์ชัน 2.0 มีหลายฉากและศัตรู 6 แบบ เวอร์ชัน 3.0 เหลือดวลเดียว เวอร์ชัน 4.0 ทำท่าต่อสู้และหน้าเกมใหม่ บอสยากขึ้น", en: "Version 2.0 had several areas and 6 enemy types. Version 3.0 cut that to one duel. Version 4.0 has new sword moves, a new interface and a harder boss." },
             { th: "ทางเดินยาว จุดเซฟหนึ่งจุด แล้วเข้าดวล ชิราฮะหน่วงดาบดักคนหลบเร็ว ตั้งท่ารอสวน และฮิลตัวเองได้ในเฟสสอง", en: "A long walk in, one save point, then the duel. Shiraha delays her cuts, waits to counter and can heal herself in phase 2." },
             { th: "เปิดให้ดาวน์โหลดฟรีบน Windows แล้ว เล่นได้ 3 ภาษา ดวลอาจยาวราว 30 นาที ตอนนี้ทดสอบบนโน้ตบุ๊กแค่เครื่องเดียว", en: "Released as a free Windows download in 3 languages. The duel can last around 30 minutes. Tested on one laptop so far." }],
-    role: [{ th: "กำหนดทิศทาง", en: "Set direction" }, { th: "ออกแบบฉาก", en: "Design scenes" }, { th: "ลองเล่น หาบั๊ก", en: "Playtest" }, { th: "ให้ฟีดแบ็ก", en: "Give feedback" }],
-    agents: { th: "แถบด้านบนคืองานที่รับผิดชอบเอง ส่วนโค้ดเขียนโดย Claude Code และรีวิวโดย Codex", en: "The strip above is my part. Claude Code wrote the code and Codex reviewed it." },
+    // ใช้คำเดียวกับ README ของ queyyz/vesperfall
+    team: [[{ th: "บทบาทของฉัน", en: "My Role", zh: "我的职责", ja: "担当" },
+            { th: "กำหนดทิศทางงานสร้าง ออกแบบฉาก ทดสอบเล่น หาบั๊ก และให้ฟีดแบ็กด้านเกมเพลย์", en: "Creative Direction, Scene Design, Playtesting, Bug Identification, and Gameplay Feedback", zh: "创意指导、场景设计、试玩、查找 bug，以及提供玩法反馈", ja: "クリエイティブディレクション、シーンデザイン、テストプレイ、不具合の発見、ゲームプレイへのフィードバック" }],
+           [{ th: "พัฒนาโดยใช้ AI ช่วย", en: "AI-Assisted Development", zh: "AI 辅助开发", ja: "AIを活用した開発" },
+            { th: "Claude Code เขียนโค้ด และ OpenAI Codex รีวิวโค้ด", en: "Code written by Claude Code and reviewed by OpenAI Codex", zh: "代码由 Claude Code 编写，OpenAI Codex 审查", ja: "コードは Claude Code が書き、OpenAI Codex がレビュー" }]],
+    role: [{ th: "ทิศทางงานสร้าง", en: "Creative Direction" }, { th: "ออกแบบฉาก", en: "Scene Design" }, { th: "ทดสอบเล่น", en: "Playtesting" }, { th: "หาบั๊ก", en: "Bug Identification" }, { th: "ให้ฟีดแบ็ก", en: "Gameplay Feedback" }],
     meta: { th: "เกม Windows · เผยแพร่แล้ว", en: "Windows game · Released", zh: "Windows 游戏 · 已发布", ja: "Windows ゲーム · 公開済み" },
     // โมเดลบอสใช้สัญญา CC BY 4.0 ต้องให้เครดิตทุกที่ที่มีภาพบอส
     credit: { th: "โมเดลบอสดัดแปลงจาก", en: "Boss model based on", zh: "Boss 模型改编自", ja: "ボスのモデルの原作：" },
@@ -146,7 +150,7 @@ window.DATA = {
   more: [
     { title: "AI_YOLO", meta: { th: "ตรวจจับวัตถุ", en: "Object detection", zh: "目标检测", ja: "物体検出" },
       text: { th: "โมเดลตรวจจับเครื่องดื่ม 3 ชนิด ตั้งแต่แปลงข้อมูลจาก Label Studio ฝึกโมเดล จนถึงทดสอบกับภาพ วิดีโอ และกล้องสด",
-              en: "A detector for three drinks, from converting Label Studio annotations to training and testing on images, video and a live camera.", zh: "可识别三种饮料的检测模型，工作涵盖转换 Label Studio 标注、训练模型，以及用图片、视频和实时摄像头进行测试。", ja: "3種類の飲み物を検出するモデルです。Label Studio のアノテーション変換から学習、画像・動画・カメラ映像でのテストまで行いました。" },
+              en: "A detector for three drinks: converting Label Studio data, training, and testing on images, video and a live camera.", zh: "可识别三种饮料的检测模型，工作涵盖转换 Label Studio 标注、训练模型，以及用图片、视频和实时摄像头进行测试。", ja: "3種類の飲み物を検出するモデルです。Label Studio のアノテーション変換から学習、画像・動画・カメラ映像でのテストまで行いました。" },
       stack: "Python, YOLO26, OpenCV, Label Studio", url: "https://github.com/queyyz/AI_YOLO" },
     { title: "FireSOSS", meta: { th: "แอป Android ต้นแบบสำหรับสาธิต", en: "Android prototype for demonstration", zh: "用于演示的 Android 原型", ja: "デモ用の Android 試作アプリ" },
       text: { th: "สร้างแอป Android ต้นแบบที่ร่าง SMS พร้อมพิกัดและหาสถานีดับเพลิงในรัศมี 100 กม. มีเทสต์อัตโนมัติ 10 กรณี ด้วย Flutter และ OpenStreetMap ใช้สาธิตเท่านั้น ไม่ได้แจ้งหน่วยฉุกเฉิน", en: "Built an Android prototype that drafts an SMS with your location and finds fire stations within 100 km, covered by 10 automated tests, using Flutter and OpenStreetMap. It does not alert emergency services.", zh: "使用 Flutter 和 OpenStreetMap 开发了一款 Android 原型应用，可起草附带位置的短信，并查找 100 公里内的消防站，配有 10 项自动化测试。仅供演示，不会通知紧急救援机构。", ja: "Flutter と OpenStreetMap で開発した Android の試作アプリです。現在地入りの SMS を下書きし、100km 以内の消防署を検索できます。自動テストは10件です。デモ専用で、緊急機関への通報は行いません。" },
