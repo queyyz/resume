@@ -11,6 +11,8 @@ window.DATA = {
   studyStart: { th: "", en: "" }, // เช่น { th: "เริ่ม มิ.ย. 2567", en: "started Jun 2024" }
   website: "queyyz.github.io/resume", // ขึ้นใน PDF
   email: "melovekamisatoayaka@gmail.com",
+  // Access Key จาก web3forms.com (เปิดเผยได้) ใส่แล้วฟอร์มจะส่งเข้าอีเมลโดยตรง เว้นว่างไว้ฟอร์มจะเปิดแอปอีเมลแทน
+  formKey: "d2e3cfd3-afdc-4489-b287-6bacf4dec59d",
   github: "github.com/queyyz",
   linkedin: "linkedin.com/in/tanapol-treerattananupap-5a3042455",
   discord: "que.y", // ชื่อผู้ใช้ Discord บนเว็บกดแล้วคัดลอก
@@ -143,9 +145,9 @@ window.DATA = {
     url: "https://github.com/queyyz/vesperfall",
     // หน้าโหลดเกมมี 3 ภาษา ไม่มีจีน
     download: { th: "https://queyyz.github.io/vesperfall/?lang=th", en: "https://queyyz.github.io/vesperfall/?lang=en", zh: "https://queyyz.github.io/vesperfall/?lang=en", ja: "https://queyyz.github.io/vesperfall/?lang=ja" },
-    shots: [["vesper-shiraha.jpg", 1280, 552, { th: "ชิราฮะในเฟสสอง คมดาบสว่างเป็นสีขาว กลางดงฮิกันบานะ", en: "Shiraha in phase 2, her blade burning white among red spider lilies", zh: "第二阶段的 Shiraha，刀刃泛着白光，身处彼岸花丛中", ja: "彼岸花の中、第2段階で刃が白く輝くシラハ" }],
+    shots: [["vesper-shiraha.jpg", 1280, 552, { th: "ชิราฮะในเฟสสอง คมดาบสว่างเป็นสีขาว กลางดงฮิกันบานะ", en: "Shiraha in phase 2, her blade burning white among red spider lilies", zh: "第二阶段的 Shiraha，刀刃泛着白光，身处彼岸花丛中", ja: "彼岸花の中、第2段階で刃が白く輝くシラハ" }, { src: "vesper-rise.mp4", alt: { th: "ชิราฮะเข้าสู่เฟสสอง คมดาบลุกสว่างเป็นสีขาว", en: "Shiraha entering phase 2 as her blade starts to burn white", zh: "Shiraha 进入第二阶段，刀刃燃起白光", ja: "第2段階に入り、刃が白く燃え上がるシラハ" } }],
             ["vesper-torii.jpg", 1202, 676, { th: "ลิงถือดาบเดินผ่านทางพันโทริอิใต้ต้นซากุระ", en: "The monkey walking the torii path under the cherry trees", zh: "猴子走在樱花树下的千本鸟居中", ja: "桜の下の千本鳥居を歩く猿" }],
-            ["vesper-parry.jpg", 1202, 676, { th: "ปัดดาบของชิราฮะในโพรงรากซากุระ", en: "Parrying Shiraha in the hollow under the cherry root", zh: "在樱树根下的洞穴中弹开 Shiraha 的刀", ja: "桜の根の空洞でシラハの刀をパリィする場面" }]]
+            ["vesper-parry.jpg", 1202, 676, { th: "ปัดดาบของชิราฮะในโพรงรากซากุระ", en: "Parrying Shiraha in the hollow under the cherry root", zh: "在樱树根下的洞穴中弹开 Shiraha 的刀", ja: "桜の根の空洞でシラハの刀をパリィする場面" }, { src: "vesper-duel.mp4", frame: 1, alt: { th: "ดวลกับชิราฮะ: ปัดดาบ โจมตีหนักแบบชาร์จ ฟันกลางอากาศ และตอนที่ชิราฮะฮิล", en: "The duel with Shiraha: a parry, a charged heavy attack, an air strike, and Shiraha healing", zh: "与 Shiraha 对决：弹刀、蓄力重击、空中斩击，以及 Shiraha 回复生命", ja: "シラハとの決闘：パリィ、溜め強攻撃、空中攻撃、そしてシラハの回復" } }]]
   },
   more: [
     { title: "AI_YOLO", meta: { th: "ตรวจจับวัตถุ", en: "Object detection", zh: "目标检测", ja: "物体検出" },

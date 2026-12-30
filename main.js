@@ -19,6 +19,11 @@ const T = {
   hire: ["ชวนไปฝึกงานได้เลย", "Get in touch", "欢迎联系我", "お気軽にご連絡ください"], direct: ["ช่องทางอื่น", "Other ways to reach me", "其他联系方式", "その他の連絡方法"],
   fName: ["ชื่อผู้ติดต่อ", "Your name", "您的姓名", "お名前"], fEmail: ["อีเมลของคุณ", "Your email", "您的邮箱", "メールアドレス"], fSubject: ["หัวข้อ", "Subject", "主题", "件名"], fMessage: ["ข้อความ", "Message", "留言", "メッセージ"],
   send: ["เปิดแอปอีเมล", "Open email app", "打开邮件应用", "メールアプリを開く"],
+  sendNow: ["ส่งข้อความ", "Send message", "发送留言", "送信する"],
+  hintNow: ["ข้อความจะส่งเข้าอีเมลของฉันโดยตรงผ่านบริการ Web3Forms หรือจะส่งจากแอปอีเมลของคุณก็ได้", "Your message goes straight to my inbox through Web3Forms. You can also send it from your own email app.", "留言会通过 Web3Forms 直接发送到我的邮箱，您也可以用自己的邮件应用发送。", "メッセージは Web3Forms を通じて直接私のメールに届きます。ご自身のメールアプリからも送れます。"],
+  sending: ["กำลังส่ง…", "Sending…", "正在发送…", "送信中…"],
+  sent: ["ส่งข้อความแล้ว ขอบคุณที่ติดต่อมา", "Message sent. Thank you for getting in touch.", "留言已发送，感谢您的联系。", "送信しました。ご連絡ありがとうございます。"],
+  unsent: ["ส่งไม่สำเร็จ ข้อความยังอยู่ครบ ลองอีกครั้ง หรือกดเปิดแอปอีเมล", "It was not sent. Your message is still here. Try again, or use your email app.", "发送失败，内容仍然保留。请重试，或使用邮件应用发送。", "送信できませんでした。入力内容は残っています。もう一度試すか、メールアプリをご利用ください。"],
   hint: ["ปุ่มนี้จะเปิดแอปอีเมลพร้อมข้อความที่พิมพ์ไว้ แล้วกดส่งจากแอปได้เลย", "This opens your email app with the message filled in. Send it from there.", "此按钮会打开您的邮件应用并填好内容，请在应用中发送。", "入力内容が入った状態でメールアプリが開きます。送信はアプリから行ってください。"],
   opened: ["ถ้าแอปอีเมลไม่เปิด ให้คัดลอกข้อความแล้วส่งมาที่ ", "If your email app did not open, copy the message and send it to ", "如果邮件应用没有打开，请复制留言并发送至 ", "メールアプリが開かない場合は、メッセージをコピーして次の宛先へお送りください: "],
   long: ["ข้อความยาวเกินกว่าจะส่งเข้าแอปอีเมลได้ เราคัดลอกไว้ให้แล้ว วางในอีเมลที่เปิดขึ้นมาได้เลย", "The message is too long to pass to your email app, so it has been copied. Paste it into the email that opens.", "留言过长，无法直接传入邮件应用，已为您复制。请粘贴到打开的邮件中。", "メッセージが長いため、メールアプリへ直接渡せません。コピーしましたので、開いたメールに貼り付けてください。"],
@@ -98,7 +103,7 @@ function render() {
   const langs = head => ORDER.map(l => `<button type="button"${head ? ` id="lang-${l}"` : ""} data-lang="${l}" lang="${LANGS[l][1]}" aria-pressed="${l === lang}">${LANGS[l][0]}</button>`).join("");
   const links = `<a href="#about">${t("about")}</a><a href="#skills">${t("skills")}</a><a href="#work">${t("work")}</a><a href="#edu">${t("edu")}</a><a href="#contact">${t("contact")}</a>`;
   const shot = (s, i, all) => `<div class="shot">${pic(...s)}<p class="cap" aria-hidden="true"><span>${v(s[3])}</span><span>0${i + 1} / 0${all.length}</span></p></div>`;
-  const pic = (f, w, h, a, c = "") => `<figure class="tilt ${c}"><button type="button" data-big="img/${f}" aria-label="${t("big")}: ${v(a)}"><img src="img/${f}" width="${w}" height="${h}" alt="${v(a)}"></button></figure>`;
+  const pic = (f, w, h, a, clip) => `<figure class="tilt${clip?.frame ? " framed" : ""}"><button type="button" data-big="img/${f}"${clip ? ` data-clip="img/${clip.src}"` : ""} aria-label="${t("big")}: ${v(clip?.alt || a)}"><img src="img/${f}" width="${w}" height="${h}" alt="${v(clip?.alt || a)}">${clip ? `<video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>` : ""}</button></figure>`;
   const open = (id, cls = "") => {
     const n = PATH.findIndex(p => p[0] === id);
     return `<section class="ch" data-id="${id}"><div id="${id}" class="pane ${cls}"><span class="kanji rise" lang="ja" aria-hidden="true">${PATH[n][2]}</span>`;
@@ -148,7 +153,7 @@ ${open("flame", "pair")}<div class="rise">${pic(D.flame.img[0], 1280, 720, D.fla
   <div><p class="quest rise">${t("side")}</p>${h2(esc(D.flame.title))}<div class="rise"><p class="meta">${v(D.flame.meta)}</p><p class="lead">${v(W.flame.lead)}</p>${list(W.flame.points)}${stack(D.flame.stack)}<p class="acts"><a class="btn fill" href="${esc(D.flame.download)}">${ICON.play}${t("play")}</a>${code(D.flame.url, D.flame.title)}</p></div></div>
 ${cut("shade")}
 ${open("duel", "pair even")}<div><p class="quest rise" lang="en">Boss Quest</p>${h2(esc(D.vesper.title))}<div class="rise"><p class="meta">${v(D.vesper.meta)}</p><p class="lead">${v(W.vesper.lead)}</p>${list(W.vesper.points)}${D.vesper.team.map(([k, x]) => `<p class="stack"><b>${v(k)}</b> ${v(x)}</p>`).join("")}${stack(D.vesper.stack)}<p class="acts"><a class="btn fill" href="${v(D.vesper.download)}">${ICON.play}${t("play")}</a>${code(D.vesper.url, D.vesper.title, "GitHub")}</p></div></div>
-  <div class="reel rise">${D.vesper.shots.map(s => pic(...s)).join("")}<p class="note">${v(D.vesper.credit)} ${(([a, b, c, d, e, f]) => `<a href="${b}">${esc(a)}</a> (<a href="${d}">${c}</a>, <a href="${f}">${e}</a>)`)(D.vesper.source)}</p></div>
+  <div class="reel rise">${D.vesper.shots.filter(s => s[4]).map(s => pic(...s)).join("")}<p class="note">${v(D.vesper.credit)} ${(([a, b, c, d, e, f]) => `<a href="${b}">${esc(a)}</a> (<a href="${d}">${c}</a>, <a href="${f}">${e}</a>)`)(D.vesper.source)}</p></div>
 ${cut("cranes")}
 ${open("more")}${h2(t("more"))}<div class="cells rise">${D.more.map(p => `<article class="tilt"><h3>${esc(p.title)}</h3><p class="meta">${v(p.meta)}</p><p>${v(p.text)}</p>${stack(p.stack)}<p class="acts">${p.download ? `<a class="btn fill" href="${esc(p.download)}">${ICON.play}${t("play")}</a>` : ""}${code(p.url, p.title)}</p></article>`).join("")}</div>
 ${cut("veil")}
@@ -162,8 +167,8 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
     <p><label for="f-email">${t("fEmail")}</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="200" required></p>
     <p class="wide"><label for="f-subject">${t("fSubject")}</label><input id="f-subject" name="subject" maxlength="150" required></p>
     <p class="wide"><label for="f-message">${t("fMessage")}</label><textarea id="f-message" name="message" rows="6" aria-describedby="f-hint" required></textarea></p>
-    <p class="wide hint" id="f-hint">${t("hint")}</p>
-    <div class="wide send"><button class="btn fill go-mail" type="submit"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button></div>
+    <p class="wide hint" id="f-hint">${t(D.formKey ? "hintNow" : "hint")}</p>
+    <div class="wide send">${D.formKey ? `<input type="checkbox" name="botcheck" hidden tabindex="-1"><button class="btn fill" type="submit">${t("sendNow")}${ICON.play}</button>` : ""}<button class="btn${D.formKey ? "" : " fill"} go-mail" type="submit" data-app><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm-.5 1.500L12 13l8.500-6.500" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg>${t("send")}</button></div>
     <p class="wide status" role="status"></p>
   </form>
   <div class="other rise"><h3>${t("direct")}</h3><ul><li><a href="mailto:${esc(D.email)}">${esc(D.email)}</a></li><li><a href="https://${esc(D.github)}">${esc(D.github)}</a></li><li><a href="https://www.${esc(D.linkedin)}">LinkedIn</a></li>${discord()}<li><a href="${pdf}">${t("cv")}</a></li><li><a href="${folio}">${t("folio")}</a></li><li><a href="#top">${t("home")}</a></li></ul></div>
@@ -172,7 +177,7 @@ ${open("contact", "talk")}${h2(t("hire"))}<p class="lead rise">${esc(W.position)
 <nav class="path" aria-label="${t("path")}"><svg class="beam" viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><path d="M1 1Q28 8 55 1L53 7Q28 12 3 7Z" fill="#1a070a" stroke="#6e1f22" stroke-width=".6"/><path d="M4 7.500Q28 12.500 52 7.500L51 11Q28 15 5 11Z" fill="#c4121c"/><path d="M25 11h6v6h-6z" fill="#d8973f"/><radialGradient id="glow" cx=".5" cy=".58" r=".62"><stop stop-color="#fff3c9"/><stop offset=".38" stop-color="#ffb45e"/><stop offset="1" stop-color="#d8303f"/></radialGradient></svg>${PATH.map(([id, k]) => `<a href="#${id}" data-to="${id}"><svg viewBox="0 0 32 44" width="27" height="37" aria-hidden="true"><path class="paper" d="M10 9C2.500 13 2.500 27 10 31H22C29.500 27 29.500 13 22 9Z"/><path class="fire" d="M10 9C2.500 13 2.500 27 10 31H22C29.500 27 29.500 13 22 9Z" fill="url(#glow)"/><path class="ribs" d="M6.300 13.500Q16 16 25.700 13.500M4.700 18Q16 20.500 27.300 18M4.700 22.500Q16 25 27.300 22.500M6.300 27Q16 29.500 25.700 27"/><path class="caps" d="M10.500 6h11a1 1 0 0 1 1 1v2.200h-13V7a1 1 0 0 1 1-1ZM9.500 30.800h13V33a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1Z"/><path class="tassel" d="M16 34v2.500M14.600 36.500h2.800l.8 6.500h-4.400Z"/></svg><span>${T[k] ? t(k) : esc(k)}</span></a>`).join("")}</nav>
 <p class="toast" role="status"></p>
 <dialog id="menu" aria-label="${t("menu")}"><button type="button" class="x" data-close>${ICON.close}${t("close")}</button><svg class="defs" width="0" height="0" aria-hidden="true"><clipPath id="warp" clipPathUnits="objectBoundingBox"><path d="M.018 .012C.3 .03 .7 .024 .985 .004Q1 .006 .998 .03C.988 .3 .984 .7 .998 .965Q1 .992 .98 .99C.7 .975 .35 .978 .02 .998Q.002 .996 .004 .97C.014 .7 .018 .3 .004 .04Q.002 .014 .018 .012Z"/></clipPath></svg><div class="big">${links}</div><div class="lang" role="group" aria-label="${t("langs")}">${langs(false)}</div></dialog>
-<dialog id="view" aria-label="${t("big")}"><img alt=""><p></p><div><button type="button" class="btn" data-step="-1">${ICON.back}${t("prev")}</button><button type="button" class="btn" data-step="1">${t("next")}${ICON.play}</button><button type="button" class="btn fill" data-close>${ICON.close}${t("close")}</button></div></dialog>`;
+<dialog id="view" aria-label="${t("big")}"><img alt=""><video controls muted loop playsinline hidden></video><p></p><div><button type="button" class="btn" data-step="-1">${ICON.back}${t("prev")}</button><button type="button" class="btn" data-step="1">${t("next")}${ICON.play}</button><button type="button" class="btn fill" data-close>${ICON.close}${t("close")}</button></div></dialog>`;
   const form = document.getElementById("mail");
   for (const [n, x] of kept) form.elements[n].value = x;
   dress();
@@ -188,6 +193,7 @@ function toys() {
   if (!scene) return;
   document.querySelector(".toys").hidden = false;
   root.classList.toggle("still", !scene.playing);
+  roll();
   label("motion", scene.playing ? '<path d="M9 3.500C5.500 8 5.500 16 9 20.500C10.600 16 10.600 8 9 3.500ZM16 3.500C12.500 8 12.500 16 16 20.500C17.600 16 17.600 8 16 3.500Z" fill="currentColor" stroke="none"/>' : '<path d="M6 3.500C9 8.500 15 11 21 12C15 13 9 15.500 6 20.500C5 15 5 9 6 3.500Z" fill="currentColor" stroke="none"/>', scene.playing ? "pause" : "resume");
   label("sound", BELL + (sound.on ? '<path d="M3 3L21 21"/>' : '<path d="M2 7.500Q.500 12 2 16.500M22 7.500Q23.500 12 22 16.500"/>'), sound.on ? "soundOff" : "soundOn");
   document.querySelector("#tour span").textContent = t(tour.on ? "tourStop" : "tour");
@@ -221,8 +227,23 @@ function follow() {
     for (const e of list) if (e.isIntersecting) { e.target.classList.add("on"); rise.unobserve(e.target); if (e.target.matches(".stats")) count(e.target); }
   }, { rootMargin: "0px 0px -9% 0px" });
   document.querySelectorAll(".rise").forEach(e => rise.observe(e));
+  reel?.disconnect();
+  near.clear();
+  reel = new IntersectionObserver(list => { for (const e of list) near[e.isIntersecting ? "add" : "delete"](e.target); roll(); }, { threshold: 0.2 });
+  document.querySelectorAll("[data-clip] video").forEach(m => reel.observe(m));
   mark();
   measure();
+}
+// คลิปเล่นเฉพาะตอนอยู่ในจอ และหยุดตามปุ่มหยุดภาพเคลื่อนไหว ถ้าไม่ได้เล่นจะเห็นภาพนิ่งแทน
+const near = new Set();
+let reel;
+function roll() {
+  const go = scene?.playing && !plain && !navigator.connection?.saveData && !document.getElementById("view")?.open;
+  document.querySelectorAll("[data-clip] video").forEach(m => {
+    if (!go || !near.has(m)) { m.pause(); return; }
+    if (!m.src) { m.onplaying = () => m.classList.add("on"); m.src = m.parentNode.dataset.clip; }
+    m.play().catch(() => {});
+  });
 }
 let hush = 0;
 function tell(k) {
@@ -446,7 +467,14 @@ function show(i) {
   const box = document.getElementById("view"), src = album[shown].querySelector("img");
   box.querySelector("img").src = src.src; box.querySelector("img").alt = src.alt; box.querySelector("p").textContent = src.alt;
   box.querySelectorAll("[data-step]").forEach(b => { b.hidden = album.length < 2; });
+  const m = box.querySelector("video"), clip = album[shown].dataset.clip;
+  box.querySelector("img").hidden = !!clip;
+  m.hidden = !clip;
+  if (clip) { m.poster = src.src; m.src = clip; m.setAttribute("aria-label", src.alt); if (!calm.matches) m.play().catch(() => {}); }
+  else { m.pause(); m.removeAttribute("src"); m.load(); }
+  box.onclose = () => { m.pause(); roll(); };
   if (!box.open) box.showModal();
+  roll();
 }
 addEventListener("keydown", e => {
   const box = document.getElementById("view");
@@ -563,7 +591,7 @@ window.sakuraReady = s => {
 };
 window.sakuraLost = () => { tour.stop(); scene = null; root.classList.remove("live"); document.querySelector(".toys").hidden = true; };
 
-// ฟอร์มติดต่อ: ไม่มีเซิร์ฟเวอร์ เปิดแอปอีเมลของผู้ติดต่อพร้อมข้อความ
+// ฟอร์มติดต่อ: ส่งผ่าน Web3Forms เมื่อมี formKey หรือเปิดแอปอีเมลของผู้ติดต่อพร้อมข้อความ
 // Windows เปิดลิงก์ mailto ที่ยาวกว่าราว 2,000 ตัวอักษรไม่ได้ (อักษรไทย 1 ตัวนับเป็น 9)
 const LIMIT = /Win/.test(navigator.platform) ? 1900 : 8000;
 const say = s => { document.querySelector("#mail .status").textContent = s; };
@@ -588,11 +616,26 @@ function filled() {
   if (blank) form.elements[blank].value = "";
   return form.reportValidity();
 }
+let posting = false;
+async function post(f, form) {
+  if (posting) return;
+  posting = true;
+  say(t("sending"));
+  let ok = false;
+  try {
+    const r = await fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ access_key: D.formKey, ...f }), signal: AbortSignal.timeout(20000) });
+    ok = r.ok && (await r.json()).success === true;
+  } catch { ok = false; }
+  posting = false;
+  if (ok) form.reset();
+  say(t(ok ? "sent" : "unsent"));
+}
 document.addEventListener("submit", async e => {
   if (e.target.id !== "mail") return;
   e.preventDefault();
   if (!filled()) return;
   const f = read();
+  if (D.formKey && !e.submitter?.hasAttribute("data-app")) { post(f, e.target); return; }
   const full = mailto(f.subject, letter(f));
   if (full.length <= LIMIT) { openMail(full); say(t("opened") + D.email); return; }
   const ok = await copy(letter(f));
